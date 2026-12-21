@@ -930,6 +930,7 @@ export class ReadsRepository {
         code: string | null;
         name: string;
         project_id: string;
+        archived_at: Date | null;
         project_code: string;
         project_name: string;
         cat_id: string | null;
@@ -937,7 +938,7 @@ export class ReadsRepository {
         cat_name: string | null;
       }>
     >`
-      SELECT m.id, m.code, m.name, m.project_id,
+      SELECT m.id, m.code, m.name, m.project_id, m.archived_at,
              p.code AS project_code, p.name AS project_name,
              c.id AS cat_id, c.code AS cat_code, c.name AS cat_name
       FROM public.modules m
@@ -954,6 +955,7 @@ export class ReadsRepository {
       code: r.code,
       name: r.name,
       projectId: r.project_id,
+      isArchived: Boolean(r.archived_at),
       project: { id: r.project_id, code: r.project_code, name: r.project_name },
       category: r.cat_id ? { id: r.cat_id, code: r.cat_code, name: r.cat_name ?? '' } : null,
     };
@@ -970,32 +972,137 @@ export class ReadsRepository {
     const demoDate = await this.getDemoDate();
     const { rollup, isClient, rawAlertsFull } = await this.loadProjectRollup(scope, mod.projectId, demoDate);
     const modSummary = assertFoundOrNotFound(rollup.modules.find((m) => m.id === mod.id), 'Module not found.');
-    const visFilter = scope.visibilityFilter(mod.projectId);
 
-    const [recentDocs, deps] = await Promise.all([
-      this.prisma.artifact.findMany({
-        where: { projectId: mod.projectId, moduleId: mod.id, type: 'document', archivedAt: null, ...visFilter },
-        orderBy: { code: 'asc' },
-        select: { id: true, code: true, key: true, title: true, status: true, visibility: true },
-        take: 10,
-      }),
-      this.prisma.$queryRaw<Array<{ id: string; code: string | null; name: string; kind: string }>>`
-        SELECT m2.id, m2.code, m2.name, md.kind
-        FROM public.module_dependencies md
-        JOIN public.modules m2 ON m2.id = md.to_module_id
-        WHERE md.project_id = ${mod.projectId}::uuid AND md.from_module_id = ${mod.id}::uuid
-      `,
-    ]);
+    const bundleRows = await this.prisma.$queryRaw<
+      Array<{
+        documents: Array<{
+          id: string;
+          code: string | null;
+          key: string;
+          title: string;
+          status: string | null;
+          visibility: 'internal' | 'shared';
+        }>;
+        dependencies: Array<{ id: string; code: string | null; name: string; kind: string }>;
+        recent_activity: Array<{
+          id: string;
+          eventDate: string | null;
+          verb: string;
+          targetRef: string | null;
+          summary: string;
+          actorName: string | null;
+          visibility: 'internal' | 'shared';
+        }>;
+        members: Array<{
+          id: string;
+          personCode: string | null;
+          name: string;
+          email: string | null;
+          jobTitle: string | null;
+          side: 'vendor' | 'client';
+          role: 'project_manager' | 'developer' | 'tester' | 'designer' | 'client_approver' | 'client_viewer';
+          phases: PhaseName[];
+        }>;
+      }>
+    >`
+      SELECT
+        COALESCE(
+          (SELECT json_agg(d ORDER BY d.code ASC)
+           FROM (
+             SELECT a.id, a.code, a.key, a.title, a.status, a.visibility
+             FROM public.artifacts a
+             WHERE a.project_id = ${mod.projectId}::uuid
+               AND a.module_id = ${mod.id}::uuid
+               AND a.type = 'document'
+               AND a.archived_at IS NULL
+               AND (${!isClient} OR a.visibility = 'shared')
+             ORDER BY a.code ASC
+             LIMIT 10
+           ) d),
+          '[]'::json
+        ) AS documents,
+        COALESCE(
+          (SELECT json_agg(json_build_object('id', m2.id, 'code', m2.code, 'name', m2.name, 'kind', md.kind))
+           FROM public.module_dependencies md
+           JOIN public.modules m2 ON m2.id = md.to_module_id
+           WHERE md.project_id = ${mod.projectId}::uuid AND md.from_module_id = ${mod.id}::uuid),
+          '[]'::json
+        ) AS dependencies,
+        COALESCE(
+          (SELECT json_agg(ev)
+           FROM (
+             SELECT ae.id,
+                    ae.event_date::text AS "eventDate",
+                    ae.verb,
+                    ae.target_ref AS "targetRef",
+                    ae.summary,
+                    p.display_name AS "actorName",
+                    ae.visibility
+             FROM public.activity_events ae
+             LEFT JOIN public.people p ON p.id = ae.actor_id
+             WHERE ae.project_id = ${mod.projectId}::uuid
+               AND ae.module_id = ${mod.id}::uuid
+               AND (${!isClient} OR ae.visibility = 'shared')
+             ORDER BY ae.event_date DESC, ae.created_at DESC
+             LIMIT 10
+           ) ev),
+          '[]'::json
+        ) AS recent_activity,
+        COALESCE(
+          (SELECT json_agg(mem ORDER BY mem."side" DESC, mem."name" ASC)
+           FROM (
+             SELECT pm.id,
+                    p.code AS "personCode",
+                    p.display_name AS "name",
+                    CASE WHEN ${isClient} THEN NULL ELSE p.email END AS "email",
+                    p.job_title AS "jobTitle",
+                    p.platform_side AS "side",
+                    pm.role,
+                    CASE WHEN ${isClient} THEN '[]'::json
+                    ELSE COALESCE(
+                      (SELECT json_agg(tp.phase ORDER BY tp.phase_no ASC)
+                       FROM (
+                         SELECT DISTINCT pi.phase, pi.phase_no
+                         FROM public.tasks t
+                         JOIN public.phase_instances pi ON pi.id = t.phase_instance_id
+                         WHERE t.project_id = ${mod.projectId}::uuid
+                           AND t.module_id = ${mod.id}::uuid
+                           AND (t.assignee_id = pm.person_id OR t.reviewer_id = pm.person_id)
+                       ) tp),
+                      '[]'::json
+                    )
+                    END AS "phases"
+             FROM public.project_members pm
+             JOIN public.people p ON p.id = pm.person_id
+             WHERE pm.project_id = ${mod.projectId}::uuid
+               AND pm.removed_at IS NULL
+               AND pm.status = 'active'
+               AND p.deleted_at IS NULL
+               AND (
+                 pm.module_restricted = false
+                 OR EXISTS (
+                   SELECT 1 FROM public.member_module_access mma
+                   WHERE mma.project_member_id = pm.id AND mma.module_id = ${mod.id}::uuid
+                 )
+               )
+           ) mem),
+          '[]'::json
+        ) AS members
+    `;
+    const bundle = bundleRows[0] ?? { documents: [], dependencies: [], recent_activity: [], members: [] };
     const alerts = rawAlertsFull.filter((a) => a.moduleId === mod.id);
 
     return {
       demoDate,
+      isArchived: mod.isArchived,
       project: mod.project,
       category: mod.category,
       module: modSummary,
-      dependencies: deps,
+      dependencies: bundle.dependencies,
       alerts: alerts.map((a) => this.shapeAlert(a, isClient)),
-      documents: recentDocs,
+      documents: bundle.documents,
+      members: bundle.members,
+      recentActivity: bundle.recent_activity,
       permissions: getResourcePermissions(identity, { projectRole: scope.roleFor(mod.projectId) }),
     };
   }

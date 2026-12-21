@@ -487,6 +487,7 @@ export const projectMembersResponseDto = z.object({
 // 9. ModuleOverviewResponse
 export const moduleOverviewResponseDto = z.object({
   demoDate: z.string(),
+  isArchived: z.boolean(),
   project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
   category: z.object({ id: z.string(), code: z.string().nullable(), name: z.string() }).nullable(),
   module: moduleSummaryDto,
@@ -509,6 +510,19 @@ export const moduleOverviewResponseDto = z.object({
       visibility: visibilitySchema,
     })
   ),
+  members: z.array(
+    z.object({
+      id: z.string(),
+      personCode: z.string().nullable(),
+      name: z.string(),
+      email: z.string().nullable(),
+      jobTitle: z.string().nullable(),
+      side: z.enum(['vendor', 'client']),
+      role: z.enum(['project_manager', 'developer', 'tester', 'designer', 'client_approver', 'client_viewer']),
+      phases: z.array(phaseNameSchema),
+    })
+  ),
+  recentActivity: z.array(activityEventDto),
   permissions: resourcePermissionsSchema,
 });
 

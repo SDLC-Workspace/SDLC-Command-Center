@@ -3,6 +3,7 @@ export * from './Cards';
 export * from './Chips';
 export * from './Comments';
 export * from './Forms';
+export * from './MarkdownViewer';
 export * from './Navigation';
 export * from './Overlays';
 export * from './PeopleFiles';

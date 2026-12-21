@@ -7,7 +7,7 @@ import { ForbiddenPage } from './pages/ForbiddenPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ModuleOverviewPage } from './pages/ModuleOverviewPage';
-import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
+import { PhaseWorkspacePage } from './pages/PhaseWorkspacePage';
 import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 
@@ -84,7 +84,7 @@ export default function App() {
             path="/projects/:projectId/modules/:moduleId/phases/:phase"
             element={
               <ProtectedRoute>
-                <PhasePlaceholderPage />
+                <PhaseWorkspacePage />
               </ProtectedRoute>
             }
           />

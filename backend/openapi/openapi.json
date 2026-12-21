@@ -2076,6 +2076,9 @@
                     "demoDate": {
                       "type": "string"
                     },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
                     "project": {
                       "type": "object",
                       "properties": {
@@ -2511,6 +2514,122 @@
                         "additionalProperties": false
                       }
                     },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "personCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "jobTitle": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "side": {
+                            "type": "string",
+                            "enum": [
+                              "vendor",
+                              "client"
+                            ]
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "project_manager",
+                              "developer",
+                              "tester",
+                              "designer",
+                              "client_approver",
+                              "client_viewer"
+                            ]
+                          },
+                          "phases": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "planning",
+                                "analysis",
+                                "design",
+                                "development",
+                                "testing",
+                                "deployment",
+                                "maintenance"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "personCode",
+                          "name",
+                          "email",
+                          "jobTitle",
+                          "side",
+                          "role",
+                          "phases"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "recentActivity": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "verb": {
+                            "type": "string"
+                          },
+                          "targetRef": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "actorName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "internal",
+                              "shared"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "verb",
+                          "targetRef",
+                          "summary",
+                          "actorName",
+                          "visibility"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "permissions": {
                       "type": "object",
                       "properties": {
@@ -2546,12 +2665,15 @@
                   },
                   "required": [
                     "demoDate",
+                    "isArchived",
                     "project",
                     "category",
                     "module",
                     "dependencies",
                     "alerts",
                     "documents",
+                    "members",
+                    "recentActivity",
                     "permissions"
                   ],
                   "additionalProperties": false

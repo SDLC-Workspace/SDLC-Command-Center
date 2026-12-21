@@ -835,6 +835,7 @@ export interface paths {
                     content: {
                         "application/json": {
                             demoDate: string;
+                            isArchived: boolean;
                             project: {
                                 id: string;
                                 code: string;
@@ -924,6 +925,28 @@ export interface paths {
                                 key: string;
                                 title: string;
                                 status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                            }[];
+                            members: {
+                                id: string;
+                                personCode: string | null;
+                                name: string;
+                                email: string | null;
+                                jobTitle: string | null;
+                                /** @enum {string} */
+                                side: "vendor" | "client";
+                                /** @enum {string} */
+                                role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                                phases: ("planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance")[];
+                            }[];
+                            recentActivity: {
+                                id: string;
+                                eventDate: string | null;
+                                verb: string;
+                                targetRef: string | null;
+                                summary: string;
+                                actorName: string | null;
                                 /** @enum {string} */
                                 visibility: "internal" | "shared";
                             }[];

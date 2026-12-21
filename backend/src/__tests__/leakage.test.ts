@@ -266,7 +266,27 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
       expect(msRes.statusCode).toBe(200);
       expect(msRes.json().items.length).toBe(14);
       expect(msRes.json().timeline.length).toBeGreaterThanOrEqual(14);
+
+      // Step 6B Part B: Module overview new fields (isArchived, recentActivity visibility, members email/phases redacted)
+      const modOv = (await callAs(client, '/api/v1/modules/CONT/overview')).res;
+      expect(modOv.statusCode).toBe(200);
+      const ovBody = modOv.json();
+      expect(typeof ovBody.isArchived).toBe('boolean');
+      expect(ovBody.isArchived).toBe(false);
+      expect(ovBody.recentActivity.every((ev: { visibility: string }) => ev.visibility === 'shared')).toBe(true);
+      expect(ovBody.members.length).toBeGreaterThan(0);
+      expect(ovBody.members.every((m: { email: string | null }) => m.email === null)).toBe(true);
+      expect(ovBody.members.every((m: { phases: string[] }) => m.phases.length === 0)).toBe(true);
     }
+
+    // Team sees emails and task-derived phases on module overview
+    const teamModOv = (await callAs('U02', '/api/v1/modules/CONT/overview')).res;
+    expect(teamModOv.statusCode).toBe(200);
+    const teamOvBody = teamModOv.json();
+    expect(teamOvBody.isArchived).toBe(false);
+    expect(teamOvBody.members.some((m: { email: string | null }) => Boolean(m.email))).toBe(true);
+    expect(teamOvBody.members.some((m: { phases: string[] }) => m.phases.length > 0)).toBe(true);
+    expect(teamOvBody.recentActivity.length).toBeLessThanOrEqual(10);
 
     // Team sees all 11 meetings
     const teamMeetings = (await callAs('U02', '/api/v1/projects/PR-001/meetings')).res;
@@ -302,6 +322,13 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
 
     const lib = (await callAs('C05', '/api/v1/projects/PR-001/library?limit=200')).res.json();
     expect(lib.items.every((i: { moduleCode: string | null }) => i.moduleCode === 'HOME')).toBe(true);
+
+    // Restricted member C05 must not appear in members of a module they cannot access (SUST),
+    // and must appear on HOME.
+    const adminSust = (await callAs('ADMIN', '/api/v1/modules/SUST/overview')).res.json();
+    expect(adminSust.members.some((m: { personCode: string | null }) => m.personCode === 'C05')).toBe(false);
+    const adminHome = (await callAs('ADMIN', '/api/v1/modules/HOME/overview')).res.json();
+    expect(adminHome.members.some((m: { personCode: string | null }) => m.personCode === 'C05')).toBe(true);
   }, 30_000);
 
   it('stays <= 12 queries, < 300 KB payload, and logs team-vs-client diff & timings', async () => {

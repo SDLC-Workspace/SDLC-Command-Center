@@ -8,12 +8,14 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
 import {
+  ActivityRow,
   ArchivedBanner,
   AttentionRow,
   Button,
   CompactDocumentCard,
   ErrorState,
   IconButton,
+  MemberRow,
   MetaPill,
   MilestoneRow,
   PermissionDeniedState,
@@ -101,7 +103,7 @@ export function ModuleOverviewPage() {
   const projectCode = project.code;
   const modParam = encodeURIComponent(mod.code ?? mod.id);
   const projectBase = `/projects/${encodeURIComponent(projectCode)}`;
-  const isArchived = mod.statusRollup === 'on_hold'; // Honest signal; project archive flag not exposed on module dto
+  const isArchived = data.isArchived;
   const plannedStart = mod.phases.find((p) => p.plannedStart)?.plannedStart ?? null;
   const plannedEnd = [...mod.phases].reverse().find((p) => p.plannedEnd)?.plannedEnd ?? null;
 
@@ -341,6 +343,27 @@ export function ModuleOverviewPage() {
               </dl>
             </SurfaceCard>
 
+            <SurfaceCard title="Members" padding="md">
+              {data.members.length === 0 ? (
+                <p className="font-ui-14 text-secondary">No active members recorded.</p>
+              ) : (
+                <div className="flex flex-col divide-y divide-border">
+                  {data.members.slice(0, 6).map((m) => (
+                    <MemberRow
+                      key={m.id}
+                      name={m.name}
+                      role={m.role}
+                      detail={
+                        m.phases.length > 0
+                          ? m.phases.map((p) => getPhaseLabel(p)).join(', ')
+                          : m.jobTitle ?? m.side
+                      }
+                    />
+                  ))}
+                </div>
+              )}
+            </SurfaceCard>
+
             <SurfaceCard title="Dependencies" padding="md">
               {data.dependencies.length === 0 ? (
                 <p className="font-ui-14 text-secondary">No module dependencies recorded.</p>
@@ -372,6 +395,25 @@ export function ModuleOverviewPage() {
                       status={doc.status}
                       visibility={doc.visibility}
                       meta={doc.key}
+                    />
+                  ))}
+                </div>
+              )}
+            </SurfaceCard>
+
+            <SurfaceCard title="Recent activity" padding="md">
+              {data.recentActivity.length === 0 ? (
+                <p className="font-ui-14 text-secondary">
+                  {isClientView ? 'No client-visible activity yet.' : 'No recent activity for this module.'}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-[var(--space-8)]">
+                  {data.recentActivity.slice(0, 5).map((ev) => (
+                    <ActivityRow
+                      key={ev.id}
+                      actorName={ev.actorName}
+                      summary={ev.summary}
+                      eventDate={ev.eventDate}
                     />
                   ))}
                 </div>

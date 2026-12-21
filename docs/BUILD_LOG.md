@@ -163,3 +163,26 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Right-column lists capped at `5` deadlines / `5` activity rows (`6` attention rows on Home) to match Figma vertical balance.
   - One transient `500` occurred during parallel scratch DB dump (likely Supabase Session pooler drop; re-run succeeded cleanly) — reinforces `connection_limit=5` on Render.
 - **Open questions:** Confirm manual login/password check + review Part 6A screens at `http://localhost:5173` before starting Part 6B. Confirm `D-92` repo path before Step 6C deploy checkpoint.
+
+
+---
+
+## Step 6B — Phase Workspace (All 7 Phases), 3 API Gap Fixes, Local Commits (`D-101` / `D-102`)
+- **Date:** 2026-12-21
+- **Summary:**
+  - **Part A (housekeeping):** Committed Step 5C (`7621f45`, `feat(api): step 5C typed contracts, milestones, ESLint`) and Step 6A (`6dbe1c7`, `feat(ui): step 6A components, sidebar, dashboards`) locally on `main` (NO push per `D-92`). Confirmed `AuthProvider.tsx` lint warning already resolved (`LINT=0`). Verified Playwright snapshot tooling & PNGs live strictly outside the repo in `<appDataDir>/brain/f1d674f8-2df9-4a04-8aec-82eb1c9c31d1/scratch/` (zero app imports).
+  - **Part B (3 API gaps on `GET /modules/:id/overview`):** Added `isArchived` (from `modules.archived_at`), `recentActivity` (last 10 module events, visibility-filtered), and `members` (active module-allowed members; `email: null` and `phases: []` for client roles so internal emails and task assignments never leak). Batched `documents`, `dependencies`, `recentActivity`, and `members` into 1 parameterized Postgres query, dropping `moduleOverview` query count from `11` → **`10`** (`<= 12`). Regenerated `backend/openapi/openapi.json` (`34` paths) and `frontend/src/api/schema.d.ts`. Updated `docs/API_CONTRACT.md` and added team/client/restricted-member leakage tests (`34/34` pass). Updated S09 `ModuleOverviewPage` to use real `isArchived` and render `Members` + `Recent activity`.
+  - **Part C (decisions):** Stakeholder inputs renders project-level meetings under `"Project-level meetings"` (`11` team / `9` client); Timeline renders `/phases/:id/milestones` union; `design_gallery`, `implementation`, `test_runs`, and `environments` render honest Figma empty states with API reason (`no_data`); `tasks` stays internal (`no_shared_items` for clients); referenced `D-101` (5C) and `D-102` (6A).
+  - **Part D (all 7 SDLC phases, read-only):** Built `MarkdownViewer` (escape-first + `DOMPurify` allow-list), `tabConfig.ts`, `CommonTabs.tsx` (`Overview`, `Tasks`, `Exit criteria`, `Discussion`, `Approvals`, `History`, `Documents` defaulting to latest version), `ArtifactTabs.tsx` (`ArtifactRegisterTab` + detail `SlideOver`, `StakeholderInputsTab`, `CoverageMatrixTab`, `TimelineTab`, `BudgetTab`, `ResourcesTab`, `MonitoringTab`, `EnvironmentsGapTab`, `EmptyGapTab`), and `PhaseWorkspacePage.tsx` (S10 shell synced to `?tab=`, internal tabs stripped via backend `availableTabs`, write controls inert with tooltip `"Available in the next step"`). Deleted replaced `PhasePlaceholderPage.tsx`.
+  - **Manual 5A login status (reported by user):** Email/password PASS, wrong password PASS, sign out PASS, persona switcher PASS; Google OAuth not enabled yet in Supabase Dashboard (`validation_failed: provider is not enabled`).
+  - **Visual & a11y fixes caught in 6B:** Fixed `ExitCriteriaTab` `aria-prohibited-attr` axe violation + inline `Add criterion` alignment; fixed `DocumentsTab` defaulting to `versionNo: 1` (empty `0.1`) instead of latest version (`1.3` with full Markdown).
+- **Migrations applied:** None.
+- **Verification:**
+  - Backend: `openapi:generate` (`34` paths), `api:types`, `lint` (`0` errors/warnings), `build` (`PASS`), `vitest run` (`6/6` files, **`34/34` pass**; `home 11q`, `dashboard 11q`, `moduleOverview 10q` / `11,383` B / p50 `639 ms`).
+  - Frontend: `tsc --noEmit` (`0`), `eslint .` (`0` errors/warnings), `vite build` (`dist/assets/index-BUMV6R7b.js` `780.33 kB`, `index-BxNWTPNg.css` `26.82 kB`).
+  - Scans: forbidden strings **0 hits**, raw hex colors **0 hits**, `< 12px` text **0 nodes**, secret scan **0 hits** (`636` repo files + `frontend/dist`).
+  - Playwright & axe (`1440×900`, real DB snapshot): **`0` total / `0` critical / `0` serious violations** on all 6 audited views (`Requirements register`, `Exit criteria`, `Approvals` × team & client), **`0` horizontal overflow** across all 15 screenshots, computed styles match Figma (`bodyBg rgb(255,255,255)`, `h1 Newsreader 32/40`, `h2 Inter 20/28`, `tablistH 49px`).
+- **Deviations / open items:**
+  - Google OAuth still disabled in Supabase Dashboard (`validation_failed: provider is not enabled`).
+  - `PROJECT_CONTEXT.md` v2.1 stays at `PROJECT_CONTEXT (1).md` per user instruction (`docs/PROJECT_CONTEXT.md` left untouched).
+  - Ready for **Part 6C** (S07, S19, S20, S25, S03, S04, S29 404/500/offline) and then **6D deploy** after approval.
