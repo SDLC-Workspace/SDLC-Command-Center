@@ -73,6 +73,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     });
 
   const app = Fastify({
+    trustProxy: true,
     bodyLimit: 1_048_576,
     logger:
       deps.logger === false
@@ -179,6 +180,23 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
       demoDate: env.DEFAULT_DEMO_DATE,
       timestamp: new Date().toISOString(),
     };
+  });
+
+  app.get('/api/v1/health/db', async (_req, reply) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      return {
+        status: 'ok',
+        db: 'connected',
+        timestamp: new Date().toISOString(),
+      };
+    } catch {
+      return reply.status(503).send({
+        status: 'error',
+        db: 'unreachable',
+        timestamp: new Date().toISOString(),
+      });
+    }
   });
 
   const authenticate = async (req: FastifyRequest) => {

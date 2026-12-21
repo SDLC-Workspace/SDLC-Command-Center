@@ -219,3 +219,22 @@ Chronological record of every completed Helium step, migrations applied, known i
   - `S20 Document Library` fetches up to `limit=200` (backend max page size); cursor chaining for items `201..351` can be added in Step 7/10 if needed.
   - Conflict dialog (`ConflictDialog`) remains ready in `components/ui/States.tsx` to be wired when mutations arrive in Step 7A.
   - Ready for Step 6C approval and **Step 6D (`HELIUM_STEP_06D_DEPLOY.md`)**.
+
+
+---
+
+## Step 6D-1 — Deploy Preparation (Hygiene Scan, Render/Vercel Configs, `health/db`, Runbook)
+- **Date:** 2026-12-21
+- **Summary:**
+  - Committed Step 6C locally on `main` (`75665e8`, `feat(ui): step 6C remaining screens, code splitting, axe audit`).
+  - **Full git-history scan (`7` commits, `877` unique paths, `803` unique text blobs):** `0` forbidden files (`.env*`, `accounts.local.json`, `Mini Project Keys.txt`, KB zip), `0` JWT-like strings, `0` `sb_secret_` tokens, `0` `gsk_` tokens, `0` exact matches for local `.env` secrets (`dbPass`, `serviceRoleKey`, `groqKey`). The `3` `SUPABASE_SERVICE_ROLE_KEY=` regex hits are solely the `YOUR_SUPABASE_SERVICE_ROLE_KEY` placeholder in `backend/.env.example`; the `4` non-`example.com` email-pattern hits are solely the `DATABASE_URL` placeholder in `backend/.env.example` and the JSDoc example in `backend/seed/accounts/mask.ts`.
+  - **Frontend dist scan (all `assets/*.js` chunks):** `0` real secrets (`1` bare library prefix literal `sb_secret_` inside `@supabase/supabase-js` key-prefix guard).
+  - **Backend Render prep:** Added `backend/.node-version` (`22`), `engines.node` `">=22 <25"`, Prisma `binaryTargets = ["native", "debian-openssl-3.0.x"]` (regenerated cleanly, `PRISMA=0`), `trustProxy: true` in Fastify, and public `GET /api/v1/health/db` (`SELECT 1`, returns `200`/`503` with zero data). Confirmed `SUPABASE_SERVICE_ROLE_KEY` is NOT needed at runtime on Render.
+  - **Frontend Vercel & backup prep:** Added `frontend/vercel.json` (SPA rewrite to `/index.html`), `scripts/run-local.ps1`, and `docs/DEPLOY_RUNBOOK.md` (personal private repo, Render Singapore, Vercel Hobby, Supabase URL Configuration, 5-min uptime monitor, rollback, local backup).
+  - **Remote note (`D-92`):** User provided `https://github.com/SDLC-Workspace/SDLC-Command-Center` (already configured as `origin`), which is an **organization** repo — NOT a personal-account repo. Left `origin` unchanged and did NOT push; runbook covers creating a personal private repo (or manual Vercel CLI fallback).
+- **Migrations applied:** None.
+- **Verification:**
+  - `prisma generate` (native + `debian-openssl-3.0.x`): **PASS (`0`)**.
+  - `backend` `lint` (`0` errors/warnings), `build` (`PASS`), `vitest run` (`6/6` files, **`34/34` pass**; `home 11q`, `dashboard 11q`, `moduleOverview 10q`).
+  - `NODE_ENV=production` local smoke test on `dist/server.js` (`--max-old-space-size=384`, **no** service-role key): `testIdentityResolver` refused (`SECURITY VIOLATION`), `/api/v1/health` `200` (`nosniff`, `x-request-id`), `/api/v1/health/db` `200` (`db: connected`), `/api/v1/me` `401`, CORS refused for disallowed origin (`403`) and allowed for explicit Vercel origin (`200`).
+- **Pending (Phase 6D-2):** User to create personal private repo (or confirm Vercel CLI option), push `main`, deploy Render + Vercel, configure Supabase URLs, and reply with the two live URLs for smoke testing.
