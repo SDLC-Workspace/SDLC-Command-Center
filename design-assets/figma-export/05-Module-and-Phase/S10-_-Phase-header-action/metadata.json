@@ -1,0 +1,25 @@
+{
+  "id": "96:3568",
+  "name": "S10 / Phase header action",
+  "type": "frame",
+  "pageId": "9:275",
+  "pageName": "05 Module and Phase",
+  "group": "B",
+  "bounds": {
+    "x": 7624,
+    "y": 0,
+    "width": 1120,
+    "height": 120
+  },
+  "childrenCount": 4,
+  "flags": [],
+  "xmlPreviewLineCount": 6,
+  "xmlTree": [
+    "  <frame id=\"96:3568\" name=\"S10 / Phase header action\" x=\"7624\" y=\"0\" width=\"1120\" height=\"120\">",
+    "    <symbol id=\"96:3528\" name=\"Phase status=Not started\" x=\"24\" y=\"24\" width=\"256\" height=\"40\" />",
+    "    <symbol id=\"96:3537\" name=\"Phase status=In progress\" x=\"296\" y=\"24\" width=\"256\" height=\"72\" />",
+    "    <symbol id=\"96:3550\" name=\"Phase status=In review\" x=\"568\" y=\"24\" width=\"256\" height=\"40\" />",
+    "    <symbol id=\"96:3559\" name=\"Phase status=Completed\" x=\"840\" y=\"24\" width=\"256\" height=\"40\" />",
+    "  </frame>"
+  ]
+}

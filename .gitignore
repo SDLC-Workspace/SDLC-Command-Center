@@ -1,0 +1,57 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+build/
+**/build/
+*.tsbuildinfo
+
+# Prisma caches
+.prisma/
+**/.prisma/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.local.json
+**/*.local.json
+Mini Project Keys.txt
+
+# Raw/duplicate root files (canonical copies live in docs/ and design-assets/)
+/PEPSICO_IBM_KNOWLEDGE_BASE.zip
+/test.css
+/ARCHITECTURE (1).md
+/DATA_MODEL.md
+/DECISIONS.md
+/HELIUM_PROMPT_01.md
+/HELIUM_ROADMAP (1).md
+/HELIUM_ROADMAP.md
+/HELIUM_STEP_02B_FIGMA_EXPORT.md
+/HELIUM_STEP_03_SCHEMA.md
+/HELIUM_STEP_04_SEED_PIPELINE.md
+/HELIUM_STEP_05A_AUTH.md
+/KB_TO_DB_AND_LIVE_DEMO_PLAN.md
+/MOCK_DATA_SPEC.md
+/OPEN_QUESTIONS.md
+/PROJECT_CONTEXT (1).md
+/UI_DESIGN_SPEC.md
+/UI_SPEC.md
+
+# Logs & temp
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+coverage/
+.vite/
+
+# IDE
+.vscode/
+.idea/

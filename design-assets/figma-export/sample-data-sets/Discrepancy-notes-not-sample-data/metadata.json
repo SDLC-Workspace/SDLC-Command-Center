@@ -1,0 +1,30 @@
+{
+  "id": "76:1264",
+  "name": "Discrepancy notes — not sample data",
+  "type": "spec-block",
+  "pageId": "76:478",
+  "pageName": "sample data sets",
+  "group": "SKIP",
+  "bounds": {
+    "x": 1828,
+    "y": 2328,
+    "width": 850,
+    "height": 1100
+  },
+  "childrenCount": 7,
+  "flags": [
+    "reference-doc-page"
+  ],
+  "xmlPreviewLineCount": 9,
+  "xmlTree": [
+    "  <spec-block id=\"76:1264\" name=\"Discrepancy notes — not sample data\" x=\"1828\" y=\"2328\" width=\"850\" height=\"1100\">",
+    "    <spec-block id=\"76:1265\" name=\"Heading 1\" x=\"1828\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1266\" x=\"1828\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1267\" x=\"1828\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1268\" x=\"1828\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1269\" x=\"1828\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"77:478\" x=\"0\" y=\"0\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"77:479\" x=\"0\" y=\"0\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "  </spec-block>"
+  ]
+}

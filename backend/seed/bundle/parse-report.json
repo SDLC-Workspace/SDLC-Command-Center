@@ -1,0 +1,1471 @@
+{
+  "counts": {
+    "activityEvents": 587,
+    "alertEvents": 17,
+    "alertRuleConfigs": 5,
+    "alerts": 7,
+    "approvals": 64,
+    "artifactLinks": 336,
+    "artifactVersions": 175,
+    "artifacts": 351,
+    "artifactsByType": {
+      "business_requirement": 8,
+      "change_request": 5,
+      "defect": 18,
+      "design_element": 49,
+      "document": 71,
+      "incident": 2,
+      "nonfunctional_requirement": 8,
+      "pull_request": 40,
+      "release": 5,
+      "requirement": 62,
+      "test_case": 50,
+      "user_story": 33
+    },
+    "budgetLines": 8,
+    "categories": 4,
+    "clients": 3,
+    "comments": 24,
+    "decisions": 11,
+    "documentChunks": 514,
+    "exitCriteria": 280,
+    "exitCriteriaTemplates": 28,
+    "maintenanceRequests": 4,
+    "meetingParticipants": 58,
+    "meetings": 11,
+    "moduleDependencies": 16,
+    "modules": 10,
+    "people": 18,
+    "phaseEvents": 136,
+    "phaseInstances": 71,
+    "projectMembers": 18,
+    "projects": 4,
+    "riskModules": 19,
+    "risks": 10,
+    "sloMeasures": 7,
+    "taskArtifactLinks": 61,
+    "taskDependencies": 69,
+    "taskEvents": 310,
+    "tasks": 95
+  },
+  "filesAccounted": 209,
+  "filesScanned": 209,
+  "jsonFiles": 12,
+  "markdownFiles": 197,
+  "rejectedTotal": 0,
+  "report": [
+    {
+      "file": "00_PLATFORM_OVERVIEW/client_directory.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "00_PLATFORM_OVERVIEW/organization_and_team.md",
+      "found": 18,
+      "kind": "markdown",
+      "notes": [
+        "Rachel Kim (U01) mapped as project_manager in project_members; Platform Admin flag lives on users.is_platform_admin in Step 5."
+      ],
+      "parsed": 18,
+      "rejected": 0
+    },
+    {
+      "file": "00_PLATFORM_OVERVIEW/platform_overview.md",
+      "found": 4,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 4,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/client_profile.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/budget/PCW-BUD-001_Project_Budget.md",
+      "found": 8,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 8,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-CHG-001_Project_Change_Log.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [
+        "Matched 5 descriptions from change_requests.md"
+      ],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md",
+      "found": 11,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 11,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md",
+      "found": 16,
+      "kind": "markdown",
+      "notes": [
+        "Primary BR-01..08 & NFR-01..08 definition tables parsed; ## Business-to-functional coverage summary table is derived (not duplicated)."
+      ],
+      "parsed": 16,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md",
+      "found": 10,
+      "kind": "markdown",
+      "notes": [
+        "riskModules=19"
+      ],
+      "parsed": 10,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/category_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 4,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 4,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/04_Development_Implementation/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/05_Testing/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md",
+      "found": 6,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 6,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/04_Development_Implementation/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/05_Testing/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/06_Deployment/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/category_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/06_Deployment/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/07_Maintenance/maintenance_report.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/07_Maintenance/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/05_Testing/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/modules.json",
+      "found": 10,
+      "kind": "json",
+      "notes": [
+        "Derived 70 phases, 280 criteria, 16 module deps"
+      ],
+      "parsed": 10,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 6,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 6,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/category_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 7,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 7,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/06_Deployment/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/maintenance_report.md",
+      "found": 6,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 6,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/category_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 4,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 4,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/04_Development_Implementation/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/06_Deployment/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/maintenance_report.md",
+      "found": 4,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 4,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/01_Planning/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md",
+      "found": 3,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 3,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md",
+      "found": 2,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 2,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/04_Development_Implementation/implementation_notes_and_code_review_record.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Pull requests table"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/04_Development_Implementation/phase_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/05_Testing/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/06_Deployment/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/07_Maintenance/phase_overview.md",
+      "found": 0,
+      "kind": "markdown",
+      "notes": [
+        "No ## Status history table present"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/module_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/role_mapping.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/workload.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROJECT_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SRCH_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/task_register.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/tasks.json",
+      "found": 95,
+      "kind": "json",
+      "notes": [
+        "deps=69, frLinks=61, events=310"
+      ],
+      "parsed": 95,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/activity_log.md",
+      "found": 587,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 587,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.json",
+      "found": 64,
+      "kind": "json",
+      "notes": [],
+      "parsed": 64,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.json",
+      "found": 24,
+      "kind": "json",
+      "notes": [],
+      "parsed": 24,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md",
+      "found": 11,
+      "kind": "markdown",
+      "notes": [
+        "participants=58"
+      ],
+      "parsed": 11,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/06_DEPENDENCIES/module_dependencies.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/06_DEPENDENCIES/task_dependencies.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/06_DEPENDENCIES/traceability_matrix.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/06_DEPENDENCIES/traceability.json",
+      "found": 62,
+      "kind": "json",
+      "notes": [
+        "Added 62 FR->Release included_in links"
+      ],
+      "parsed": 62,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/alerts.json",
+      "found": 7,
+      "kind": "json",
+      "notes": [
+        "rules=5"
+      ],
+      "parsed": 7,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/category_dashboards.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/module_dashboards.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/status_reports/PCW-RPT-001_Project_Status_Report_2026_09_30.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/status_reports/PCW-RPT-002_Project_Status_Report_2026_10_30.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/status_reports/PCW-RPT-003_Project_Status_Report_2026_12_11.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md",
+      "found": 5,
+      "kind": "markdown",
+      "notes": [],
+      "parsed": 5,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/kb_revision_log.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_dashboard.json",
+      "found": 1,
+      "kind": "json",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_dashboard.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_metadata.json",
+      "found": 1,
+      "kind": "json",
+      "notes": [],
+      "parsed": 1,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_metadata.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_overview.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/data_dictionary.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/documents.json",
+      "found": 71,
+      "kind": "json",
+      "notes": [
+        "versions=175, chunks=514"
+      ],
+      "parsed": 71,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/entity_relationships.json",
+      "found": 1,
+      "kind": "json",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/entity_relationships.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/master_index.json",
+      "found": 1,
+      "kind": "json",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/master_index.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/people.json",
+      "found": 18,
+      "kind": "json",
+      "notes": [],
+      "parsed": 18,
+      "rejected": 0
+    },
+    {
+      "file": "99_KNOWLEDGE_BASE_INDEX/validation_report.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    },
+    {
+      "file": "README.md",
+      "found": 1,
+      "kind": "markdown",
+      "notes": [
+        "Companion/derived view or index file (verified, not duplicated into DB)"
+      ],
+      "parsed": 0,
+      "rejected": 0
+    }
+  ],
+  "sha256": "17414ad6344e82a314e3bc81d4f077f0a0e187ca2c04ec41aeaf413d11fd7519"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "73:2036",
+  "name": "S00 Home / empty",
+  "type": "frame",
+  "pageId": "9:274",
+  "pageName": "04 Dashboards",
+  "group": "B",
+  "bounds": {
+    "x": 1488,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 14,
+  "flags": [],
+  "xmlPreviewLineCount": 23,
+  "xmlTree": [
+    "  <frame id=\"73:2036\" name=\"S00 Home / empty\" x=\"1488\" y=\"0\" width=\"1440\" height=\"900\">",
+    "    <instance id=\"73:2037\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"900\" />",
+    "    <frame id=\"73:2038\" name=\"main\" x=\"240\" y=\"0\" width=\"1200\" height=\"900\">",
+    "      <instance id=\"73:2039\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1200\" height=\"72\" />",
+    "      <frame id=\"73:2040\" name=\"workspace-area\" x=\"0\" y=\"72\" width=\"1200\" height=\"828\">",
+    "        <frame id=\"73:2122\" name=\"Home workspace\" x=\"48\" y=\"48\" width=\"1104\" height=\"688\">",
+    "          <frame id=\"73:2123\" name=\"Home header\" x=\"0\" y=\"0\" width=\"406\" height=\"100\">",
+    "            <frame id=\"73:2531\" name=\"Home title and description\" x=\"0\" y=\"8\" width=\"406\" height=\"84\">",
+    "              <text id=\"73:2532\" name=\"Home\" x=\"0\" y=\"0\" width=\"132\" height=\"56\" />",
+    "              <text id=\"73:2533\" name=\"Everything that needs attention, across your projects.\" x=\"0\" y=\"60\" width=\"406\" height=\"24\" />",
+    "            </frame>",
+    "          </frame>",
+    "          <frame id=\"73:2124\" name=\"Empty workspace\" x=\"0\" y=\"124\" width=\"1104\" height=\"564\">",
+    "            <instance id=\"73:2534\" name=\"No projects empty state\" x=\"336\" y=\"162\" width=\"432\" height=\"240\" />",
+    "          </frame>",
+    "        </frame>",
+    "        <frame id=\"73:2043\" name=\"footer\" x=\"48\" y=\"760\" width=\"1104\" height=\"20\">",
+    "          <text id=\"73:2044\" name=\"wordmark\" x=\"0\" y=\"0\" width=\"158\" height=\"20\" />",
+    "          <text id=\"73:2045\" name=\"sample-data-note\" x=\"953\" y=\"0\" width=\"151\" height=\"20\" />",
+    "        </frame>",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

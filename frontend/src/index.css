@@ -1,0 +1,22 @@
+@import './styles/tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+  }
+
+  /* Accessible visible focus ring (WCAG AA) */
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}

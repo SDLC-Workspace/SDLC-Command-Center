@@ -1,0 +1,218 @@
+[
+  {
+    "id": "CMT-001",
+    "date": "2026-06-12",
+    "author": "Laura Bennett",
+    "ref": "HOME-P2",
+    "visibility": "Client-visible",
+    "text": "Please make sure the hero can carry video as well as images. Brand teams will want campaign films.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-002",
+    "date": "2026-06-15",
+    "author": "Sarah Johnson",
+    "ref": "HOME-P2",
+    "visibility": "Client-visible",
+    "text": "Captured in FR-HOME-01: image or video, up to three slides. Video autoplays muted with a visible pause control.",
+    "reply_to": "CMT-001"
+  },
+  {
+    "id": "CMT-003",
+    "date": "2026-07-29",
+    "author": "David Wilson",
+    "ref": "API-P3",
+    "visibility": "Internal",
+    "text": "Architecture review: cache aggregation responses at the gateway, not in the frontend, otherwise preview links will show stale drafts.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-004",
+    "date": "2026-08-06",
+    "author": "Laura Bennett",
+    "ref": "HOME-P3",
+    "visibility": "Client-visible",
+    "text": "Approve with one change: increase contrast on the brand strip captions.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-005",
+    "date": "2026-08-10",
+    "author": "Emily Carter",
+    "ref": "HOME-P3",
+    "visibility": "Client-visible",
+    "text": "Caption colour changed to #1F1F1F on white. Updated frames are in the design specification v1.0.",
+    "reply_to": "CMT-004"
+  },
+  {
+    "id": "CMT-006",
+    "date": "2026-08-25",
+    "author": "David Wilson",
+    "ref": "T019",
+    "visibility": "Internal",
+    "text": "Review feedback: render top-level items as disclosure buttons, not role=menu. Screen readers announce it more predictably.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-007",
+    "date": "2026-08-26",
+    "author": "Michael Brown",
+    "ref": "T019",
+    "visibility": "Internal",
+    "text": "Changed to disclosure buttons with aria-expanded and re-requested review.",
+    "reply_to": "CMT-006"
+  },
+  {
+    "id": "CMT-008",
+    "date": "2026-10-15",
+    "author": "Ethan Davis",
+    "ref": "HOME-P5",
+    "visibility": "Internal",
+    "text": "Hero video autoplays without a pause control, which fails WCAG 2.2.2. Logged DEF-HOME-03 as High.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-009",
+    "date": "2026-10-20",
+    "author": "Marcus Reed",
+    "ref": "ABOUT-P5",
+    "visibility": "Client-visible",
+    "text": "Legal needs revised wording for several timeline entries. Please hold the page from R1.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-010",
+    "date": "2026-11-12",
+    "author": "Sophia Taylor",
+    "ref": "HOME-P5",
+    "visibility": "Internal",
+    "text": "QA recommends GO for R1: 100% of R1 test cases passed, all defects closed.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-011",
+    "date": "2026-11-27",
+    "author": "Michael Brown",
+    "ref": "T080",
+    "visibility": "Internal",
+    "text": "Blocked: chart component is ready but cannot be finished or tested without the FY2025 sample dataset.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-012",
+    "date": "2026-11-27",
+    "author": "Alex Morgan",
+    "ref": "SUST-P4",
+    "visibility": "Client-visible",
+    "text": "We are still waiting for the FY2025 metric dataset. Without it the charts cannot be completed and Development will slip past 4 Dec.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-013",
+    "date": "2026-12-01",
+    "author": "Nadia Farouk",
+    "ref": "SUST-P4",
+    "visibility": "Client-visible",
+    "text": "Finance review of the figures is taking longer than planned. Expected by 15 Dec.",
+    "reply_to": "CMT-012"
+  },
+  {
+    "id": "CMT-014",
+    "date": "2026-12-02",
+    "author": "Hannah Lee",
+    "ref": "CONT-P2",
+    "visibility": "Client-visible",
+    "text": "Before build, the form must capture explicit consent, show the retention period and route EU enquiries to the EU privacy inbox.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-015",
+    "date": "2026-12-03",
+    "author": "Sarah Johnson",
+    "ref": "CONT-P2",
+    "visibility": "Client-visible",
+    "text": "SRS updated with FR-CONT-05 and FR-CONT-06 and resubmitted for approval. Design impact assessment due 15 Dec.",
+    "reply_to": "CMT-014"
+  },
+  {
+    "id": "CMT-016",
+    "date": "2026-12-08",
+    "author": "Michael Brown",
+    "ref": "T070",
+    "visibility": "Internal",
+    "text": "Reminder: PR #162 is still waiting for review and blocks the listing integration (T072).",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-017",
+    "date": "2026-12-09",
+    "author": "David Wilson",
+    "ref": "T070",
+    "visibility": "Internal",
+    "text": "Will review on 11 Dec after the API contract-test triage.",
+    "reply_to": "CMT-016"
+  },
+  {
+    "id": "CMT-018",
+    "date": "2026-11-26",
+    "author": "Sophia Taylor",
+    "ref": "ABOUT-P5",
+    "visibility": "Client-visible",
+    "text": "UAT pack for About PepsiCo and Leadership sent to Marcus Reed: all 9 test cases passed, 3 defects fixed and verified. Awaiting sign-off.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-019",
+    "date": "2026-12-08",
+    "author": "Ethan Davis",
+    "ref": "NEWS-P5",
+    "visibility": "Internal",
+    "text": "RSS pubDate is written in server local time without an offset; feed validators reject it.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-020",
+    "date": "2026-12-08",
+    "author": "Alex Morgan",
+    "ref": "SRCH-P4",
+    "visibility": "Internal",
+    "text": "Starting the indexing spike before design approval. Overlap warning accepted; spike is infrastructure only.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-021",
+    "date": "2026-12-09",
+    "author": "James Anderson",
+    "ref": "T066",
+    "visibility": "Internal",
+    "text": "Root cause: the CSV parser treats the UTF-8 byte-order mark as part of the first column name. Fix and regression test in progress.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-022",
+    "date": "2026-12-10",
+    "author": "Laura Bennett",
+    "ref": "SRCH-P3",
+    "visibility": "Client-visible",
+    "text": "I will review the search design on Monday 14 Dec.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-023",
+    "date": "2026-12-05",
+    "author": "Daniel Thomas",
+    "ref": "CMS-P7",
+    "visibility": "Internal",
+    "text": "INC-CMS-01: scheduler polls every 5 minutes and a long publish transaction holds a row lock; together they explain delays of up to 9 minutes.",
+    "reply_to": null
+  },
+  {
+    "id": "CMT-024",
+    "date": "2026-11-25",
+    "author": "Daniel Thomas",
+    "ref": "API-P5",
+    "visibility": "Internal",
+    "text": "Main build fixed: the Redis test container was starting after the test runner. Added a health-check wait.",
+    "reply_to": null
+  }
+]

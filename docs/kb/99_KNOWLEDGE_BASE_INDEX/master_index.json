@@ -1,0 +1,3878 @@
+[
+  {
+    "type": "Client",
+    "id": "CL-001",
+    "name": "PepsiCo",
+    "location": "00_PLATFORM_OVERVIEW/client_directory.md"
+  },
+  {
+    "type": "Client",
+    "id": "CL-002",
+    "name": "Bluecrest Logistics (fictional)",
+    "location": "00_PLATFORM_OVERVIEW/client_directory.md"
+  },
+  {
+    "type": "Client",
+    "id": "CL-003",
+    "name": "Altamira Health Network (fictional)",
+    "location": "00_PLATFORM_OVERVIEW/client_directory.md"
+  },
+  {
+    "type": "Project",
+    "id": "PR-001",
+    "name": "PepsiCo Corporate Website Development",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/project_overview.md"
+  },
+  {
+    "type": "Project",
+    "id": "PR-002",
+    "name": "PepsiCo Careers Portal Refresh",
+    "location": "00_PLATFORM_OVERVIEW/platform_overview.md"
+  },
+  {
+    "type": "Project",
+    "id": "PR-003",
+    "name": "Bluecrest Shipment Tracking Portal",
+    "location": "00_PLATFORM_OVERVIEW/platform_overview.md"
+  },
+  {
+    "type": "Project",
+    "id": "PR-004",
+    "name": "Altamira Patient Appointment App",
+    "location": "00_PLATFORM_OVERVIEW/platform_overview.md"
+  },
+  {
+    "type": "Category",
+    "id": "CAT-01",
+    "name": "Corporate Information",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/category_overview.md"
+  },
+  {
+    "type": "Category",
+    "id": "CAT-02",
+    "name": "Brands & Communication",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/category_overview.md"
+  },
+  {
+    "type": "Category",
+    "id": "CAT-03",
+    "name": "User Experience",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/category_overview.md"
+  },
+  {
+    "type": "Category",
+    "id": "CAT-04",
+    "name": "Platform & Infrastructure",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/category_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "HOME",
+    "name": "Homepage",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P1",
+    "name": "Homepage / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P2",
+    "name": "Homepage / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P3",
+    "name": "Homepage / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P4",
+    "name": "Homepage / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P5",
+    "name": "Homepage / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P6",
+    "name": "Homepage / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "HOME-P7",
+    "name": "Homepage / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-HOME-01",
+    "name": "Hero area with image or video, headline and call to action; up to three slides managed in the CMS.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-HOME-02",
+    "name": "Featured brands strip with eight brand tiles linking to brand pages.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-HOME-03",
+    "name": "Latest news teaser with the three most recent press releases.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-HOME-04",
+    "name": "Three sustainability highlight tiles editable in the CMS.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-HOME-01",
+    "name": "As a first-time visitor I want to understand what PepsiCo stands for immediately.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-HOME-02",
+    "name": "As a content editor I want to change the hero without a developer.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-HOME-03",
+    "name": "As a journalist I want the latest news on the homepage.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-HOME-04",
+    "name": "As a consumer I want to jump to a brand I know.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-HOME-01",
+    "name": "HeroCarousel",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-HOME-02",
+    "name": "BrandStrip",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-HOME-03",
+    "name": "NewsTeaser",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-HOME-04",
+    "name": "ImpactStats",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-01",
+    "name": "Hero renders slides and CTA",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-02",
+    "name": "CMS hero change live within 5 minutes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-03",
+    "name": "Brand strip links and order",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-04",
+    "name": "News teaser order and status filter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-05",
+    "name": "Impact tiles from CMS",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-06",
+    "name": "Responsive layouts 360/768/1440 px",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-HOME-07",
+    "name": "Automated and manual accessibility check",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-HOME-01",
+    "name": "Hero CTA overlaps headline at 768 px",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-HOME-02",
+    "name": "Spacing between brand strip and news teaser too small on mobile",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-HOME-03",
+    "name": "Hero video autoplays without pause control (WCAG 2.2.2)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "ABOUT",
+    "name": "About PepsiCo",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P1",
+    "name": "About PepsiCo / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P2",
+    "name": "About PepsiCo / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P3",
+    "name": "About PepsiCo / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P4",
+    "name": "About PepsiCo / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P5",
+    "name": "About PepsiCo / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P6",
+    "name": "About PepsiCo / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "ABOUT-P7",
+    "name": "About PepsiCo / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-01",
+    "name": "Company overview and mission sections editable in the CMS.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-02",
+    "name": "Interactive history timeline filterable by decade and fully keyboard operable.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-03",
+    "name": "Global presence map with an equivalent region list for screen readers and no-script users.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-04",
+    "name": "Cross-links from About to Sustainability and Contact Us.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-05",
+    "name": "Leadership grid grouped as Executive Committee and Board with photo, name and title.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-06",
+    "name": "Leadership profile page with biography and structured data (schema.org Person).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-ABOUT-07",
+    "name": "Leader photos require alt text and leaders are ordered by a CMS sort field.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-ABOUT-01",
+    "name": "As a visitor I want to see how PepsiCo grew over time.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-ABOUT-02",
+    "name": "As a screen-reader user I want the map information as a list.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-ABOUT-03",
+    "name": "As a journalist I want to find who is on the Executive Committee and read their bios.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-ABOUT-04",
+    "name": "As an editor I want to reorder leaders without a developer.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-01",
+    "name": "Content blocks",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-02",
+    "name": "Timeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-03",
+    "name": "Presence map",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-04",
+    "name": "Cross-link band",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-05",
+    "name": "LeaderGrid",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-ABOUT-06",
+    "name": "LeaderProfile",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-01",
+    "name": "Overview and mission editable and live in 5 minutes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-02",
+    "name": "Timeline keyboard operation",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-03",
+    "name": "Timeline decade filter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-04",
+    "name": "Presence map and list parity",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-05",
+    "name": "Cross-links work",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-06",
+    "name": "Leadership grid grouping and wrapping",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-07",
+    "name": "Leader profile and structured data",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-08",
+    "name": "Alt text required and sort order",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-ABOUT-09",
+    "name": "Responsive and accessibility pass, all About templates",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-ABOUT-01",
+    "name": "History timeline arrows not reachable by keyboard",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-ABOUT-02",
+    "name": "Map tooltip clipped in Safari",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-ABOUT-03",
+    "name": "Long job titles truncated in leadership cards",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "SUST",
+    "name": "Sustainability",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P1",
+    "name": "Sustainability / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P2",
+    "name": "Sustainability / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P3",
+    "name": "Sustainability / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P4",
+    "name": "Sustainability / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P5",
+    "name": "Sustainability / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P6",
+    "name": "Sustainability / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SUST-P7",
+    "name": "Sustainability / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SUST-01",
+    "name": "Overview page for each sustainability pillar with goal, progress summary and links.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SUST-02",
+    "name": "Metrics charts per pillar with an accessible data table alternative.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SUST-03",
+    "name": "Report library with year filter and PDF file details (size, pages, date).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SUST-04",
+    "name": "Each metric shows its source and reporting year in a footnote.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-SUST-01",
+    "name": "As an analyst I want every figure to show its source and year.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-SUST-02",
+    "name": "As a screen-reader user I want the chart values as a table.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-SUST-03",
+    "name": "As a journalist I want to download last year's sustainability report.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SUST-01",
+    "name": "PillarPage",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SUST-02",
+    "name": "MetricChart",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SUST-03",
+    "name": "ReportLibrary",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SUST-04",
+    "name": "SourceFootnote",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "PROD",
+    "name": "Product Listing & Details",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P1",
+    "name": "Product Listing & Details / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P2",
+    "name": "Product Listing & Details / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P3",
+    "name": "Product Listing & Details / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P4",
+    "name": "Product Listing & Details / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P5",
+    "name": "Product Listing & Details / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P6",
+    "name": "Product Listing & Details / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "PROD-P7",
+    "name": "Product Listing & Details / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-01",
+    "name": "Brand grid shows brands filterable by product category and region.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-02",
+    "name": "Pagination of 24 brands per page.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-03",
+    "name": "Sort by A-Z or by newest.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-04",
+    "name": "Each brand card links to its detail page.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-05",
+    "name": "Filter, sort and page state is kept in the URL.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-06",
+    "name": "Brand detail page with hero, description and product variants.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-07",
+    "name": "Nutrition panel per variant in US (per serving) or EU (per 100 g/ml) format by region.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-08",
+    "name": "Allergen statement shown above the nutrition panel.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-09",
+    "name": "Where-to-buy link opens the retailer locator in a new tab.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-PROD-10",
+    "name": "Related brands block with up to four brands.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-PROD-01",
+    "name": "As a consumer I want to filter brands by category so I find what I look for.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-PROD-02",
+    "name": "As a parent I want to see allergens before nutrition values.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-PROD-03",
+    "name": "As a visitor in Europe I want nutrition values per 100 g.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-01",
+    "name": "BrandGrid",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-02",
+    "name": "Pagination and sort",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-03",
+    "name": "BrandDetail",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-04",
+    "name": "NutritionPanel",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-05",
+    "name": "AllergenNotice",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-PROD-06",
+    "name": "WhereToBuy and RelatedBrands",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "NEWS",
+    "name": "News & Media",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P1",
+    "name": "News & Media / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P2",
+    "name": "News & Media / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P3",
+    "name": "News & Media / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P4",
+    "name": "News & Media / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P5",
+    "name": "News & Media / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P6",
+    "name": "News & Media / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NEWS-P7",
+    "name": "News & Media / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NEWS-01",
+    "name": "News listing filterable by topic and year with 12 items per page.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NEWS-02",
+    "name": "Article page with share links and up to three related articles.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NEWS-03",
+    "name": "Media kit downloads (logos, photos) after accepting usage terms.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NEWS-04",
+    "name": "RSS 2.0 feed of published press releases.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NEWS-05",
+    "name": "Press contact block on every news page.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NEWS-01",
+    "name": "As a journalist I want to download approved logos without emailing the press office.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NEWS-02",
+    "name": "As a journalist I want an RSS feed so I see releases immediately.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NEWS-03",
+    "name": "As a reader I want related articles after reading one.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NEWS-01",
+    "name": "NewsList",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NEWS-02",
+    "name": "ArticlePage",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NEWS-03",
+    "name": "MediaKit",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NEWS-04",
+    "name": "RssFeed",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-01",
+    "name": "News filters and ordering",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-02",
+    "name": "Article share links and related articles",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-03",
+    "name": "Media kit usage-terms gate",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-04",
+    "name": "RSS feed validates",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-05",
+    "name": "Accessibility and responsive check of news templates",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NEWS-06",
+    "name": "Media kit file integrity (checksums)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-NEWS-01",
+    "name": "Media kit download starts before usage terms are acknowledged (keyboard path)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-NEWS-02",
+    "name": "RSS pubDate written without time zone offset; validators reject the feed",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-NEWS-03",
+    "name": "Share link copy button silent on Safari",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "CONT",
+    "name": "Contact Us",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P1",
+    "name": "Contact Us / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P2",
+    "name": "Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P3",
+    "name": "Contact Us / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P4",
+    "name": "Contact Us / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P5",
+    "name": "Contact Us / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P6",
+    "name": "Contact Us / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CONT-P7",
+    "name": "Contact Us / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-01",
+    "name": "Visitor selects an enquiry topic and the form routes to the matching PepsiCo inbox.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-02",
+    "name": "Server-side validation of all fields with accessible error messages.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-03",
+    "name": "Spam protection without a visual puzzle (honeypot, rate limit, token).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-04",
+    "name": "Confirmation email sent to the visitor with a reference number.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-05",
+    "name": "Form captures explicit consent and shows the 24-month retention notice before submission.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CONT-06",
+    "name": "Enquiries from EU countries are routed to the EU privacy inbox.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CONT-01",
+    "name": "As a consumer I want my enquiry to reach the right team the first time.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CONT-02",
+    "name": "As a privacy lead I want to know consent was given before data is stored.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CONT-03",
+    "name": "As a screen-reader user I want clear errors when the form fails.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CONT-01",
+    "name": "ContactForm",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CONT-02",
+    "name": "Submission pipeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CONT-03",
+    "name": "Confirmation email template",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "NAV",
+    "name": "Global Navigation",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P1",
+    "name": "Global Navigation / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P2",
+    "name": "Global Navigation / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P3",
+    "name": "Global Navigation / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P4",
+    "name": "Global Navigation / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P5",
+    "name": "Global Navigation / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P6",
+    "name": "Global Navigation / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "NAV-P7",
+    "name": "Global Navigation / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NAV-01",
+    "name": "Header mega menu built from the CMS Menu type with five top-level sections.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NAV-02",
+    "name": "Mobile drawer below 1024 px with focus trap and Escape to close.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NAV-03",
+    "name": "Footer with legal links, social links and corporate address.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NAV-04",
+    "name": "Skip-to-content link as the first focusable element.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-NAV-05",
+    "name": "Breadcrumbs on every page below the homepage.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NAV-01",
+    "name": "As a journalist I want to reach News from any page in one click.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NAV-02",
+    "name": "As a keyboard user I want to skip the menu and go straight to the content.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-NAV-03",
+    "name": "As a mobile visitor I want a menu that fits my screen.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NAV-01",
+    "name": "SiteHeader / MegaMenu",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NAV-02",
+    "name": "MobileDrawer",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NAV-03",
+    "name": "SiteFooter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-NAV-04",
+    "name": "SkipLink and Breadcrumbs",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-01",
+    "name": "Menu renders CMS structure",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-02",
+    "name": "Drawer focus trap and Escape",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-03",
+    "name": "Footer links on all templates",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-04",
+    "name": "Skip link first in tab order",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-05",
+    "name": "Breadcrumb trail correctness",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-NAV-06",
+    "name": "Cross-browser check (8 browser/OS pairs)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-NAV-01",
+    "name": "Mega menu closes when moving pointer diagonally",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-NAV-02",
+    "name": "Drawer scroll locked on iOS after rotation",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "SRCH",
+    "name": "Search",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P1",
+    "name": "Search / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P2",
+    "name": "Search / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P3",
+    "name": "Search / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P4",
+    "name": "Search / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P5",
+    "name": "Search / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P6",
+    "name": "Search / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "SRCH-P7",
+    "name": "Search / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-01",
+    "name": "Search box in header with suggestions after 3 characters.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-02",
+    "name": "Results grouped into Pages, Brands and News.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-03",
+    "name": "Typo tolerance of one edit for words of 5+ letters.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-04",
+    "name": "Filters by content type and publish date.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-05",
+    "name": "Zero-results page suggests popular searches and contact options.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-SRCH-06",
+    "name": "Editors see top queries and zero-result queries for the last 30 days.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-SRCH-01",
+    "name": "As a visitor I want to type a brand name and go straight to it.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-SRCH-02",
+    "name": "As an editor I want to know which searches return nothing so I can add content.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SRCH-01",
+    "name": "Search index",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SRCH-02",
+    "name": "SearchBox",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SRCH-03",
+    "name": "Results page",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-SRCH-04",
+    "name": "Analytics report",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "CMS",
+    "name": "Content Management System",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P1",
+    "name": "Content Management System / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P2",
+    "name": "Content Management System / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P3",
+    "name": "Content Management System / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P4",
+    "name": "Content Management System / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P5",
+    "name": "Content Management System / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P6",
+    "name": "Content Management System / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "CMS-P7",
+    "name": "Content Management System / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-01",
+    "name": "Provide content types Page, Press Release, Brand, Leader, Report and Menu with validated fields.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-02",
+    "name": "Support draft, under review, scheduled and published states with optional scheduled publish time.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-03",
+    "name": "Media library stores images and PDFs with required alt text and automatic renditions (480, 960, 1920 px).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-04",
+    "name": "Keep every saved version of an entry and allow rollback to any version.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-05",
+    "name": "Generate preview links for unpublished entries that expire after 24 hours.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-06",
+    "name": "Editors sign in through the client identity provider using SAML 2.0.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-07",
+    "name": "Role-based access with Viewer, Editor, Publisher and Admin roles.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-08",
+    "name": "MFA is required for every sign-in (enforced by the IdP).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-09",
+    "name": "Sessions expire after 30 minutes of inactivity.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-CMS-10",
+    "name": "Audit log records sign-ins, failed sign-ins and role changes for 12 months.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CMS-01",
+    "name": "As an editor I want to schedule a press release so it goes live at the embargo time.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CMS-02",
+    "name": "As a publisher I want to see what changed between versions before approving.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CMS-03",
+    "name": "As an editor I want to preview a draft on the real page before submitting it.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CMS-04",
+    "name": "As a PepsiCo admin I want editors to use their company login so leavers lose access automatically.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-CMS-05",
+    "name": "As a privacy lead I want to see who changed whose role and when.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-01",
+    "name": "Content model",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-02",
+    "name": "Editorial workflow",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-03",
+    "name": "Media pipeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-04",
+    "name": "Versioning service",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-05",
+    "name": "Preview gateway",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-06",
+    "name": "SSO adapter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-07",
+    "name": "Permission table",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-08",
+    "name": "Session manager",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-CMS-09",
+    "name": "Audit log",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-01",
+    "name": "Create, edit and fetch each content type",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-02",
+    "name": "Workflow transitions and role checks",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-03",
+    "name": "Scheduled publish within 5 minutes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-04",
+    "name": "Alt text required on upload",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-05",
+    "name": "Rendition sizes generated",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-06",
+    "name": "Version rollback",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-07",
+    "name": "Preview link expiry",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-08",
+    "name": "Admin surface penetration test",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-09",
+    "name": "Valid SSO sign-in",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-10",
+    "name": "Tampered assertion rejected",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-11",
+    "name": "Role permission matrix",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-12",
+    "name": "Missing MFA claim rejected",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-13",
+    "name": "Idle timeout at 30 minutes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-CMS-14",
+    "name": "Audit log filter and export",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-CMS-01",
+    "name": "Scheduled item published 1 minute early due to timezone rounding",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-CMS-02",
+    "name": "Preview link still worked 2 minutes after expiry (cache)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-CMS-03",
+    "name": "Rollback did not restore media references",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-CMS-04",
+    "name": "Publisher could delete media assets (should be Admin only)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-CMS-05",
+    "name": "Audit CSV export missing time zone",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Module",
+    "id": "API",
+    "name": "API Integration",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/module_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P1",
+    "name": "API Integration / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/01_Planning/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P2",
+    "name": "API Integration / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P3",
+    "name": "API Integration / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P4",
+    "name": "API Integration / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/04_Development_Implementation/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P5",
+    "name": "API Integration / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P6",
+    "name": "API Integration / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/06_Deployment/phase_overview.md"
+  },
+  {
+    "type": "Phase",
+    "id": "API-P7",
+    "name": "API Integration / Maintenance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/07_Maintenance/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-API-01",
+    "name": "Aggregation endpoints return page-ready content for each page template.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-API-02",
+    "name": "Ingest the nightly product feed and serve /products and /products/{slug}.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-API-03",
+    "name": "Serve ESG metrics by pillar and year with source references.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-API-04",
+    "name": "Accept contact submissions, validate them and forward through a CRM adapter.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Requirement",
+    "id": "FR-API-05",
+    "name": "Cache responses in Redis and rate-limit public endpoints.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-API-01",
+    "name": "As a frontend developer I want one call per page so pages load fast.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-API-02",
+    "name": "As a brand manager I want product data on the site to match the source feed by the next morning.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "User story",
+    "id": "US-API-03",
+    "name": "As a sustainability manager I want every published figure to show its source.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-API-01",
+    "name": "Gateway",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-API-02",
+    "name": "Feed ingester",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-API-03",
+    "name": "ESG module",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-API-04",
+    "name": "Contact pipeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Design component",
+    "id": "DC-API-05",
+    "name": "Cache layer",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-01",
+    "name": "Page endpoints return complete blocks",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-02",
+    "name": "Product feed ingestion with quarantine",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-03",
+    "name": "ESG metrics with sources",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-04",
+    "name": "Contact submission validation and forwarding",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-05",
+    "name": "Cache hit ratio and 429 on rate limit",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-06",
+    "name": "Load test p95 under 300 ms at 200 req/s",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-07",
+    "name": "API security test (auth, injection, rate limit)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Test case",
+    "id": "TC-API-08",
+    "name": "Consumer contract tests for product pages",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-API-01",
+    "name": "Feed import rejects files that start with a UTF-8 byte-order mark",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Defect",
+    "id": "DEF-API-02",
+    "name": "429 response missing Retry-After header",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/phase_overview.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-001",
+    "name": "Project Charter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-001_Project_Charter.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-002",
+    "name": "Business Case",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-002_Business_Case.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-003",
+    "name": "Feasibility Study",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-003_Feasibility_Study.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-004",
+    "name": "Overall Project Scope",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-004_Overall_Project_Scope.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-REQ-001",
+    "name": "Master Software Requirements Specification (SRS)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-ARC-001",
+    "name": "Overall System Architecture",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/architecture/PCW-ARC-001_Overall_System_Architecture.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-ARC-002",
+    "name": "Master Database Architecture",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/architecture/PCW-ARC-002_Master_Database_Architecture.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-BUD-001",
+    "name": "Project Budget",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/budget/PCW-BUD-001_Project_Budget.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-TML-001",
+    "name": "Master Project Timeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/timeline/PCW-TML-001_Master_Project_Timeline.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-005",
+    "name": "Resource Allocation Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-005_Resource_Allocation_Plan.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-RSK-001",
+    "name": "Risk Register",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-006",
+    "name": "Stakeholder Register",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/planning/PCW-PLN-006_Stakeholder_Register.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-PLN-007",
+    "name": "Communication Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/communication/PCW-PLN-007_Communication_Plan.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-QA-001",
+    "name": "Master Test Strategy",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/quality/PCW-QA-001_Master_Test_Strategy.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-REL-001",
+    "name": "Deployment Strategy",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-001_Deployment_Strategy.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-REL-002",
+    "name": "Release Management Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-CHG-001",
+    "name": "Project Change Log",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-CHG-001_Project_Change_Log.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-DEC-001",
+    "name": "Decision Register",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Project document",
+    "id": "PCW-CLS-001",
+    "name": "Project Closure Report (pre-populated draft)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/closure/PCW-CLS-001_Project_Closure_Report_pre_populated_draft.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P1-01",
+    "name": "Homepage Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P2-01",
+    "name": "Homepage Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P3-01",
+    "name": "Homepage Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P4-01",
+    "name": "Homepage Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P5-01",
+    "name": "Homepage Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P6-01",
+    "name": "Homepage Release and Deployment Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/06_Deployment/release_and_deployment_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-HOME-P7-01",
+    "name": "Homepage Maintenance Report",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P1-01",
+    "name": "About PepsiCo Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P2-01",
+    "name": "About PepsiCo Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P3-01",
+    "name": "About PepsiCo Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P4-01",
+    "name": "About PepsiCo Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P5-01",
+    "name": "About PepsiCo Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-ABOUT-P6-01",
+    "name": "About PepsiCo Release and Deployment Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/ABOUT_About_PepsiCo/06_Deployment/release_and_deployment_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SUST-P1-01",
+    "name": "Sustainability Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SUST-P2-01",
+    "name": "Sustainability Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SUST-P3-01",
+    "name": "Sustainability Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SUST-P4-01",
+    "name": "Sustainability Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/SUST_Sustainability/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-PROD-P1-01",
+    "name": "Product Listing & Details Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-PROD-P2-01",
+    "name": "Product Listing & Details Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-PROD-P3-01",
+    "name": "Product Listing & Details Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-PROD-P4-01",
+    "name": "Product Listing & Details Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/PROD_Product_Listing_Details/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NEWS-P1-01",
+    "name": "News & Media Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NEWS-P2-01",
+    "name": "News & Media Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NEWS-P3-01",
+    "name": "News & Media Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NEWS-P4-01",
+    "name": "News & Media Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NEWS-P5-01",
+    "name": "News & Media Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/NEWS_News_Media/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CONT-P1-01",
+    "name": "Contact Us Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CONT-P2-01",
+    "name": "Contact Us Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CONT-P3-01",
+    "name": "Contact Us Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/brands_and_communication/CONT_Contact_Us/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P1-01",
+    "name": "Global Navigation Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P2-01",
+    "name": "Global Navigation Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P3-01",
+    "name": "Global Navigation Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P4-01",
+    "name": "Global Navigation Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P5-01",
+    "name": "Global Navigation Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P6-01",
+    "name": "Global Navigation Release and Deployment Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/06_Deployment/release_and_deployment_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-NAV-P7-01",
+    "name": "Global Navigation Maintenance Report",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SRCH-P1-01",
+    "name": "Search Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SRCH-P2-01",
+    "name": "Search Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SRCH-P3-01",
+    "name": "Search Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-SRCH-P4-01",
+    "name": "Search Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/SRCH_Search/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P1-01",
+    "name": "Content Management System Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P2-01",
+    "name": "Content Management System Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P3-01",
+    "name": "Content Management System Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P4-01",
+    "name": "Content Management System Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P5-01",
+    "name": "Content Management System Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P6-01",
+    "name": "Content Management System Release and Deployment Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/06_Deployment/release_and_deployment_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-CMS-P7-01",
+    "name": "Content Management System Maintenance Report",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-API-P1-01",
+    "name": "API Integration Scope and Plan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/01_Planning/scope_and_plan.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-API-P2-01",
+    "name": "API Integration Requirements Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/02_Analysis_Requirements_Gathering/requirements_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-API-P3-01",
+    "name": "API Integration Design Specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/03_Design/design_specification.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-API-P4-01",
+    "name": "API Integration Implementation Notes and Code Review Record",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/04_Development_Implementation/implementation_notes_and_code_review_record.md"
+  },
+  {
+    "type": "Module document",
+    "id": "DOC-API-P5-01",
+    "name": "API Integration Test Plan, Cases and Results",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/API_API_Integration/05_Testing/test_plan_cases_and_results.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T091",
+    "name": "Prepare project charter and governance model",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROJECT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T092",
+    "name": "Baseline budget, resource plan and master timeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROJECT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T093",
+    "name": "Feasibility study",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROJECT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T001",
+    "name": "Define CMS content model scope",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T011",
+    "name": "Confirm SSO and role requirements with PepsiCo IT",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T002",
+    "name": "Design content types and editorial workflow",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T094",
+    "name": "Set up CI/CD pipeline and Dev/Staging/Prod environments",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T006",
+    "name": "PostgreSQL schema, migrations and nightly backups",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T003",
+    "name": "Implement content types (Page, Press Release, Brand, Leader, Report, Menu)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T012",
+    "name": "Integrate SAML 2.0 SSO with the client identity provider",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T013",
+    "name": "Role-based access control: Viewer, Editor, Publisher, Admin",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T014",
+    "name": "Admin audit log for sign-ins and role changes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T004",
+    "name": "Draft-review-publish workflow with scheduled publishing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T005",
+    "name": "Media library with mandatory alt text and image renditions",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T007",
+    "name": "Execute CMS functional and workflow test cases",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T008",
+    "name": "Penetration test of the CMS admin surface",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T015",
+    "name": "Security testing of sessions, RBAC and SSO assertions",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T016",
+    "name": "Functional tests for role permissions",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T009",
+    "name": "Production database migration and content freeze for R1",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T010",
+    "name": "Investigate scheduled-publishing delay (INC-CMS-01)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T095",
+    "name": "Bulk alt-text report for editors (MR-CMS-01)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CMS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T018",
+    "name": "Navigation information architecture and mega-menu wireframes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T022",
+    "name": "Menu API: CMS menu tree endpoint",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T019",
+    "name": "Implement responsive homepage navigation (header and mega menu)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T020",
+    "name": "Mobile navigation drawer with focus trap",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T021",
+    "name": "Footer, breadcrumbs, legal links and skip-to-content link",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T023",
+    "name": "Cross-browser and keyboard navigation testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T024",
+    "name": "Hotfix: mega menu flicker on Safari (INC-NAV-01)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NAV_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T025",
+    "name": "Homepage objectives and KPI baseline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T026",
+    "name": "Homepage stakeholder workshop and user stories",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T027",
+    "name": "Homepage high-fidelity designs (desktop, tablet, mobile)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T030",
+    "name": "Homepage aggregation endpoint with 60-second cache",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T028",
+    "name": "Implement HeroCarousel with pause control",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T029",
+    "name": "Implement BrandStrip, NewsTeaser and ImpactStats components",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T031",
+    "name": "Image optimisation and LCP tuning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T032",
+    "name": "Validate homepage responsiveness",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T033",
+    "name": "Accessibility audit of homepage (WCAG 2.1 AA)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T034",
+    "name": "Homepage production verification after R1",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T035",
+    "name": "Iteration 2: replace hero carousel with a single video banner (CR-005)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/HOME_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T036",
+    "name": "Requirements for history timeline and presence map",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T037",
+    "name": "Timeline and map interaction design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T045",
+    "name": "Leadership profile grid and bio page design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T038",
+    "name": "Build keyboard-operable history timeline",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T046",
+    "name": "Build Leadership grid grouped by Executive Committee and Board",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T039",
+    "name": "Global presence map with accessible region list",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T047",
+    "name": "Leader profile page with structured data",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T048",
+    "name": "CMS validation for Leader type: required alt text and sort order",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T040",
+    "name": "Load revised timeline content and cross-links (CR-002)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T041",
+    "name": "Execute About PepsiCo test cases and retest timeline fixes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T049",
+    "name": "Execute Leadership test cases",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T050",
+    "name": "Prepare About and Leadership UAT pack and request client approval",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T042",
+    "name": "Prepare R1.1 release checklist and release notes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T043",
+    "name": "Deploy R1.1 to production",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T044",
+    "name": "Production smoke test of About PepsiCo",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/ABOUT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T078",
+    "name": "Sustainability dashboard and report library design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T079",
+    "name": "Pillar overview pages (Agriculture, Water, Packaging, Climate)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T080",
+    "name": "Metrics charts with accessible data tables",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T081",
+    "name": "Report library with year filter and PDF metadata",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T082",
+    "name": "Metric source and reporting-year footnotes",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SUST_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T068",
+    "name": "Product listing filters and card design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T073",
+    "name": "Rework nutrition panel for regional formats (CR-003)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T069",
+    "name": "Brand grid with pagination (24 per page)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T074",
+    "name": "Brand detail page template with variants",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T076",
+    "name": "Allergen statement and where-to-buy outbound link",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T075",
+    "name": "Nutrition panel component (US and EU formats)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T070",
+    "name": "Category and region filters with URL state",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T071",
+    "name": "Sort options and empty-state handling",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T072",
+    "name": "Integrate listing with the products endpoint",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T077",
+    "name": "Related brands block",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/PROD_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T051",
+    "name": "News listing with topic and year filters",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T052",
+    "name": "Article page with share links and related articles",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T053",
+    "name": "Media kit downloads with usage-terms acknowledgement",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T054",
+    "name": "RSS 2.0 feed for press releases",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T055",
+    "name": "Write and execute News & Media test cases",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T056",
+    "name": "Fix RSS pubDate time zone defect (DEF-NEWS-02)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T057",
+    "name": "Add test case for press contact block (FR-NEWS-05)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/NEWS_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T058",
+    "name": "API gateway design and OpenAPI 3.1 specification",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T059",
+    "name": "Content aggregation endpoints with Redis caching",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T060",
+    "name": "Product catalogue ingestion from the client data feed (sample)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T063",
+    "name": "Rate limiting and API key management",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T061",
+    "name": "ESG metrics endpoint",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T062",
+    "name": "Contact submission endpoint with CRM forwarding adapter (mock)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T064",
+    "name": "Contract tests for all endpoints",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T067",
+    "name": "API security test: auth, rate limit and injection",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T065",
+    "name": "Load test: p95 latency under 300 ms at 200 req/s",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T066",
+    "name": "Fix product feed import rejecting UTF-8 BOM (DEF-API-01)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/API_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T083",
+    "name": "Search requirements and content-type priorities",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SRCH_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T084",
+    "name": "Search results page design and relevance rules",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SRCH_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T085",
+    "name": "Search architecture: OpenSearch index and sync from CMS",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SRCH_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T086",
+    "name": "Spike: index CMS content into OpenSearch",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/SRCH_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T097",
+    "name": "Contact Us requirements (SRS v1.2)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T088",
+    "name": "Contact form design with topic routing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T089",
+    "name": "Form processing and anti-spam design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T087",
+    "name": "Update SRS for consent, retention notice and regional routing (CR-004)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md"
+  },
+  {
+    "type": "Task",
+    "id": "PCW-T090",
+    "name": "Impact assessment of CR-004 on the approved design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/04_TASKS/CONT_tasks.md"
+  },
+  {
+    "type": "Release",
+    "id": "REL-R1",
+    "name": "R1 Foundation",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Release",
+    "id": "REL-R1.0.1",
+    "name": "R1.0.1 Hotfix",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Release",
+    "id": "REL-R1.1",
+    "name": "R1.1 About PepsiCo",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Release",
+    "id": "REL-R2",
+    "name": "R2 Content and Products",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Release",
+    "id": "REL-R3",
+    "name": "R3 Search and Contact",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/releases/PCW-REL-002_Release_Management_Plan.md"
+  },
+  {
+    "type": "Change request",
+    "id": "CR-001",
+    "name": "Add RSS feed to News & Media",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md"
+  },
+  {
+    "type": "Change request",
+    "id": "CR-002",
+    "name": "Revised history timeline content for About PepsiCo",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md"
+  },
+  {
+    "type": "Change request",
+    "id": "CR-003",
+    "name": "Regional nutrition panel formats",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md"
+  },
+  {
+    "type": "Change request",
+    "id": "CR-004",
+    "name": "Consent, retention notice and regional routing for Contact Us",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md"
+  },
+  {
+    "type": "Change request",
+    "id": "CR-005",
+    "name": "Single video banner on homepage (iteration 2)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/08_CHANGE_LOG/change_requests.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-01",
+    "name": "Headless CMS",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-02",
+    "name": "Frontend framework",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-03",
+    "name": "Release in waves",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-04",
+    "name": "Editor authentication",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-05",
+    "name": "Data stores",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-06",
+    "name": "Branching strategy",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-07",
+    "name": "Search engine",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-08",
+    "name": "Approve CR-003",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-09",
+    "name": "Approve CR-002",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-10",
+    "name": "Approve CR-005",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Decision",
+    "id": "DEC-11",
+    "name": "Search overlap",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/decisions/PCW-DEC-001_Decision_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-01",
+    "name": "Late client content (ESG dataset, history timeline) delays page completion",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-02",
+    "name": "Product data feed arrives with inconsistent formats",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-03",
+    "name": "Late privacy requirements change approved scope",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-04",
+    "name": "Accessibility defects found late in Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-05",
+    "name": "Editor sign-in depends on the client identity provider",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-06",
+    "name": "Backend knowledge concentrated in one developer",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-07",
+    "name": "Search relevance acceptance is subjective",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-08",
+    "name": "Holiday period (18 Dec - 4 Jan) slows client approvals",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-09",
+    "name": "Scheduled publishing runs late under load",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Risk",
+    "id": "RSK-10",
+    "name": "Large hero media slows the homepage",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/risks/PCW-RSK-001_Risk_Register.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-001",
+    "name": "pcw-api main branch build failed 3 runs in a row (mock CI data).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-002",
+    "name": "Contact Us SRS changed on 2 Dec after Design was approved on 20 Nov (FR-CONT-05, FR-CONT-06 added).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-003",
+    "name": "Pull request pcw-frontend#162 (T070) has had no review activity for more than 5 days (mock repository data).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-004",
+    "name": "Sustainability Development (Implementation) was planned to finish on 2026-12-04; it is 7 days past plan with 1 of 4 exit criteria met (status Blocked).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-005",
+    "name": "FR-NEWS-05 has no linked test case while News & Media is in Testing.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-006",
+    "name": "Contact Us Analysis (Requirements Gathering) was planned to finish on 2026-08-28; it is 105 days past plan with 3 of 4 exit criteria met (status Under Review).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Alert",
+    "id": "AL-007",
+    "name": "Search Design was planned to finish on 2026-12-04; it is 7 days past plan with 3 of 4 exit criteria met (status Under Review).",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/07_REPORTS/risk_alerts.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-01",
+    "name": "PM sign-off: Homepage / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-02",
+    "name": "Client acknowledgment: Homepage / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-03",
+    "name": "Client approval: Homepage / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-04",
+    "name": "Client approval: Homepage / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-05",
+    "name": "Internal technical sign-off: Homepage / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-06",
+    "name": "Client approval: Homepage / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-07",
+    "name": "PM sign-off: Homepage / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-HOME-08",
+    "name": "Client acknowledgment: Homepage / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-01",
+    "name": "PM sign-off: About PepsiCo / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-02",
+    "name": "Client acknowledgment: About PepsiCo / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-03",
+    "name": "Client approval: About PepsiCo / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-04",
+    "name": "Client approval: About PepsiCo / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-05",
+    "name": "Internal technical sign-off: About PepsiCo / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-ABOUT-06",
+    "name": "Client approval: About PepsiCo / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SUST-01",
+    "name": "PM sign-off: Sustainability / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SUST-02",
+    "name": "Client acknowledgment: Sustainability / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SUST-03",
+    "name": "Client approval: Sustainability / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SUST-04",
+    "name": "Client approval: Sustainability / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-01",
+    "name": "PM sign-off: Product Listing & Details / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-02",
+    "name": "Client acknowledgment: Product Listing & Details / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-03",
+    "name": "Client approval: Product Listing & Details / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-04",
+    "name": "Client approval: Product Listing & Details / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-05",
+    "name": "Client approval: Product Listing & Details / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-PROD-06",
+    "name": "Client approval: Product Listing & Details / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NEWS-01",
+    "name": "PM sign-off: News & Media / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NEWS-02",
+    "name": "Client acknowledgment: News & Media / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NEWS-03",
+    "name": "Client approval: News & Media / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NEWS-04",
+    "name": "Client approval: News & Media / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NEWS-05",
+    "name": "Internal technical sign-off: News & Media / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-01",
+    "name": "PM sign-off: Contact Us / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-02",
+    "name": "Client acknowledgment: Contact Us / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-03",
+    "name": "Client approval: Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-04",
+    "name": "Client approval: Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-05",
+    "name": "Client approval: Contact Us / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-06",
+    "name": "Client approval: Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-07",
+    "name": "Client approval: Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CONT-08",
+    "name": "Client approval: Contact Us / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-01",
+    "name": "PM sign-off: Global Navigation / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-02",
+    "name": "Client acknowledgment: Global Navigation / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-03",
+    "name": "Client approval: Global Navigation / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-04",
+    "name": "Client approval: Global Navigation / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-05",
+    "name": "Internal technical sign-off: Global Navigation / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-06",
+    "name": "Client approval: Global Navigation / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-07",
+    "name": "PM sign-off: Global Navigation / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-NAV-08",
+    "name": "Client acknowledgment: Global Navigation / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SRCH-01",
+    "name": "PM sign-off: Search / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SRCH-02",
+    "name": "Client acknowledgment: Search / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SRCH-03",
+    "name": "Client approval: Search / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-SRCH-04",
+    "name": "Client approval: Search / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-01",
+    "name": "PM sign-off: Content Management System / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-02",
+    "name": "Client acknowledgment: Content Management System / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-03",
+    "name": "Client approval: Content Management System / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-04",
+    "name": "Client approval: Content Management System / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-05",
+    "name": "Client approval: Content Management System / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-06",
+    "name": "Internal technical sign-off: Content Management System / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-07",
+    "name": "Client approval: Content Management System / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-08",
+    "name": "Client approval: Content Management System / Testing",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-09",
+    "name": "PM sign-off: Content Management System / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-CMS-10",
+    "name": "Client acknowledgment: Content Management System / Deployment",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-API-01",
+    "name": "PM sign-off: API Integration / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-API-02",
+    "name": "Client acknowledgment: API Integration / Planning",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-API-03",
+    "name": "Client approval: API Integration / Analysis (Requirements Gathering)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-API-04",
+    "name": "Client approval: API Integration / Design",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Approval",
+    "id": "APR-API-05",
+    "name": "Internal technical sign-off: API Integration / Development (Implementation)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/approvals.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-001",
+    "name": "Please make sure the hero can carry video as well as images. Brand tea",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-002",
+    "name": "Captured in FR-HOME-01: image or video, up to three slides. Video auto",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-003",
+    "name": "Architecture review: cache aggregation responses at the gateway, not i",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-004",
+    "name": "Approve with one change: increase contrast on the brand strip captions",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-005",
+    "name": "Caption colour changed to #1F1F1F on white. Updated frames are in the ",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-006",
+    "name": "Review feedback: render top-level items as disclosure buttons, not rol",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-007",
+    "name": "Changed to disclosure buttons with aria-expanded and re-requested revi",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-008",
+    "name": "Hero video autoplays without a pause control, which fails WCAG 2.2.2. ",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-009",
+    "name": "Legal needs revised wording for several timeline entries. Please hold ",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-010",
+    "name": "QA recommends GO for R1: 100% of R1 test cases passed, all defects clo",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-011",
+    "name": "Blocked: chart component is ready but cannot be finished or tested wit",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-012",
+    "name": "We are still waiting for the FY2025 metric dataset. Without it the cha",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-013",
+    "name": "Finance review of the figures is taking longer than planned. Expected ",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-014",
+    "name": "Before build, the form must capture explicit consent, show the retenti",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-015",
+    "name": "SRS updated with FR-CONT-05 and FR-CONT-06 and resubmitted for approva",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-016",
+    "name": "Reminder: PR #162 is still waiting for review and blocks the listing i",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-017",
+    "name": "Will review on 11 Dec after the API contract-test triage.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-018",
+    "name": "UAT pack for About PepsiCo and Leadership sent to Marcus Reed: all 9 t",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-019",
+    "name": "RSS pubDate is written in server local time without an offset; feed va",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-020",
+    "name": "Starting the indexing spike before design approval. Overlap warning ac",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-021",
+    "name": "Root cause: the CSV parser treats the UTF-8 byte-order mark as part of",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-022",
+    "name": "I will review the search design on Monday 14 Dec.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-023",
+    "name": "INC-CMS-01: scheduler polls every 5 minutes and a long publish transac",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Comment",
+    "id": "CMT-024",
+    "name": "Main build fixed: the Redis test container was starting after the test",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/comments.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-01",
+    "name": "Project kickoff",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-02",
+    "name": "Requirements workshop: Homepage and Global Navigation",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-03",
+    "name": "Master SRS sign-off",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-04",
+    "name": "Architecture review board",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-05",
+    "name": "Homepage design review",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-06",
+    "name": "About PepsiCo content review",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-07",
+    "name": "R1 go/no-go",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-08",
+    "name": "ESG dataset follow-up",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-09",
+    "name": "Contact Us privacy review",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-10",
+    "name": "Weekly delivery stand-up",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Meeting/communication",
+    "id": "COM-11",
+    "name": "Weekly client status call",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/05_ACTIVITY_HISTORY/communications_and_meetings.md"
+  },
+  {
+    "type": "Incident",
+    "id": "INC-NAV-01",
+    "name": "Mega menu flickers on hover in Safari 17",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Incident",
+    "id": "INC-CMS-01",
+    "name": "Scheduled publishing up to 9 minutes late",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Maintenance request",
+    "id": "MR-HOME-01",
+    "name": "Replace hero carousel with single video banner (CR-005)",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/corporate_information/HOME_Homepage/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Maintenance request",
+    "id": "MR-NAV-01",
+    "name": "Add 'Investors' link under About",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/user_experience/NAV_Global_Navigation/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Maintenance request",
+    "id": "MR-CMS-01",
+    "name": "Report of images missing meaningful alt text",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Maintenance request",
+    "id": "MR-CMS-02",
+    "name": "Apply framework security release to admin service",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/02_CATEGORIES/platform_and_infrastructure/CMS_Content_Management_System/07_Maintenance/maintenance_report.md"
+  },
+  {
+    "type": "Person",
+    "id": "U01",
+    "name": "Rachel Kim",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U02",
+    "name": "Alex Morgan",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U03",
+    "name": "Sarah Johnson",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U04",
+    "name": "David Wilson",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U05",
+    "name": "Emily Carter",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U06",
+    "name": "Michael Brown",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U07",
+    "name": "Daniel Thomas",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U08",
+    "name": "Olivia Martin",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U09",
+    "name": "James Anderson",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U10",
+    "name": "Sophia Taylor",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U11",
+    "name": "Ethan Davis",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U12",
+    "name": "Noah Wilson",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "U13",
+    "name": "Grace Miller",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "C01",
+    "name": "Laura Bennett",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "C02",
+    "name": "Hannah Lee",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "C03",
+    "name": "Marcus Reed",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "C04",
+    "name": "Kevin Ortiz",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Person",
+    "id": "C05",
+    "name": "Nadia Farouk",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/03_TEAM/team_roster.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-01",
+    "name": "Give investors, journalists, job seekers and consumers one easy-to-navigate corporate website.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-02",
+    "name": "Let the communications team tell the company story (about, leadership) without developer help.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-03",
+    "name": "Show the brand portfolio with accurate product, nutrition and allergen information.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-04",
+    "name": "Give journalists timely news and downloadable media resources.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-05",
+    "name": "Report sustainability progress transparently, with sourced and dated metrics.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-06",
+    "name": "Route visitor enquiries to the right team while meeting privacy obligations.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-07",
+    "name": "Keep content administration secure and auditable.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Business requirement",
+    "id": "BR-08",
+    "name": "Help visitors find any content quickly through search.",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-01",
+    "name": "Performance",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-02",
+    "name": "Accessibility",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-03",
+    "name": "Compatibility",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-04",
+    "name": "Availability",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-05",
+    "name": "Security",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-06",
+    "name": "Privacy",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-07",
+    "name": "Content latency",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  },
+  {
+    "type": "Non-functional requirement",
+    "id": "NFR-08",
+    "name": "Maintainability",
+    "location": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/requirements/PCW-REQ-001_Master_Software_Requirements_Specification_SRS.md"
+  }
+]

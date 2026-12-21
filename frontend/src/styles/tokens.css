@@ -1,0 +1,170 @@
+/*
+ * Exact Design Tokens extracted directly from Figma file:
+ *   Mini-Project-2026 (U8upXAL2gOWUaiU2XtOiq7)
+ *   Pages: 00 Design System (5:51, 9:595) & 01 Foundations (11:2, 9:292)
+ *   Source of truth — do not alter values without updating Figma.
+ */
+
+:root {
+  /* Colors — neutrals & surfaces */
+  --color-page: #ffffff;
+  --color-section: #f7f7f7;
+  --color-hover: #f0f0f0;
+  --color-neutral-tint: #ededed;
+  --color-ink: #000000;
+  --color-ink-hover: #222222;
+  --color-secondary: #454545;
+  --color-border: #e6e6e6;
+  --color-border-input: #8a8a8a;
+  --color-disabled: #8a8a8a;
+  --color-button-secondary: #e6e6e6;
+  --color-button-secondary-hover: #d9d9d9;
+  --color-scrim: #00000066;
+
+  /* Colors — semantic */
+  --color-success: #5a8a6e;
+  --color-success-text: #3f6f55;
+  --color-success-tint: #eaf2ed;
+  --color-warning: #c9873b;
+  --color-warning-text: #8f5a12;
+  --color-warning-tint: #fbf1e2;
+  --color-danger: #c0444a;
+  --color-danger-hover: #a83a40;
+  --color-danger-text: #b03a40;
+  --color-danger-tint: #f8e7e8;
+
+  /* Spacing rhythm (8px base) */
+  --space-0: 0px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-chip: 999px;
+  --radius-ai-label: 6px;
+
+  /* Borders & component sizes */
+  --border-width: 1px;
+  --border-icon: 1.5px;
+  --size-control: 40px;
+  --size-sidebar: 240px;
+  --size-topbar: 72px;
+
+  /* Typography families */
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* Type scale — Display / Headings (Newsreader SemiBold 600) */
+  --text-display-size: 64px;
+  --text-display-lh: 72px;
+  --text-h1-size: 48px;
+  --text-h1-lh: 56px;
+  --text-h2-size: 40px;
+  --text-h2-lh: 48px;
+  --text-h3-size: 32px;
+  --text-h3-lh: 40px;
+  --text-title-24-size: 24px;
+  --text-title-24-lh: 32px;
+
+  /* Type scale — UI (Inter 400 / 500) */
+  --text-ui-24-size: 24px;
+  --text-ui-24-lh: 32px;
+  --text-ui-20-size: 20px;
+  --text-ui-20-lh: 28px;
+  --text-ui-16-size: 16px;
+  --text-ui-16-lh: 24px;
+  --text-ui-14-size: 14px;
+  --text-ui-14-lh: 20px;
+  --text-ui-12-size: 12px;
+  --text-ui-12-lh: 16px;
+}
+
+/* Figma text style utilities */
+.font-display-serif {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-lh);
+  letter-spacing: 0;
+}
+
+.font-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-h1-size);
+  line-height: var(--text-h1-lh);
+  letter-spacing: 0;
+}
+
+.font-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-h2-size);
+  line-height: var(--text-h2-lh);
+  letter-spacing: 0;
+}
+
+.font-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-h3-size);
+  line-height: var(--text-h3-lh);
+  letter-spacing: 0;
+}
+
+.font-title-24 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--text-title-24-size);
+  line-height: var(--text-title-24-lh);
+  letter-spacing: 0;
+}
+
+.font-ui-24 {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: var(--text-ui-24-size);
+  line-height: var(--text-ui-24-lh);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-ui-20 {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: var(--text-ui-20-size);
+  line-height: var(--text-ui-20-lh);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-ui-16 {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: var(--text-ui-16-size);
+  line-height: var(--text-ui-16-lh);
+  letter-spacing: 0;
+}
+
+.font-ui-14 {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: var(--text-ui-14-size);
+  line-height: var(--text-ui-14-lh);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-ui-12 {
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: var(--text-ui-12-size);
+  line-height: var(--text-ui-12-lh);
+  letter-spacing: 0;
+}

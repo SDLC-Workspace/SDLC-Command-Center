@@ -1,0 +1,29 @@
+{
+  "id": "173:3124",
+  "name": "S29 Error / offline",
+  "type": "frame",
+  "pageId": "9:277",
+  "pageName": "07 Auth and Admin",
+  "group": "B",
+  "bounds": {
+    "x": 3040,
+    "y": 7260,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 6,
+  "flags": [],
+  "xmlPreviewLineCount": 10,
+  "xmlTree": [
+    "  <frame id=\"173:3124\" name=\"S29 Error / offline\" x=\"3040\" y=\"7260\" width=\"1440\" height=\"900\">",
+    "    <frame id=\"173:3125\" name=\"Error message\" x=\"542\" y=\"354\" width=\"356\" height=\"192\">",
+    "      <text id=\"173:3264\" name=\"SDLC Command Center wordmark\" x=\"51\" y=\"0\" width=\"254\" height=\"32\" />",
+    "      <frame id=\"173:3265\" name=\"Error title and guidance\" x=\"0\" y=\"56\" width=\"356\" height=\"72\">",
+    "        <text id=\"173:3266\" name=\"You&#39;re offline.\" x=\"82.5\" y=\"0\" width=\"191\" height=\"40\" />",
+    "        <text id=\"173:3267\" name=\"Check your internet connection, then try again.\" x=\"0\" y=\"48\" width=\"356\" height=\"24\" />",
+    "      </frame>",
+    "      <instance id=\"173:3268\" name=\"Try again\" x=\"122\" y=\"152\" width=\"112\" height=\"40\" />",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

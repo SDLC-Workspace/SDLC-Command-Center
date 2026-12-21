@@ -1,0 +1,23 @@
+{
+  "id": "56:1476",
+  "name": "Sidebar",
+  "type": "frame",
+  "pageId": "9:273",
+  "pageName": "03 Shell",
+  "group": "A",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 528,
+    "height": 900
+  },
+  "childrenCount": 2,
+  "flags": [],
+  "xmlPreviewLineCount": 4,
+  "xmlTree": [
+    "  <frame id=\"56:1476\" name=\"Sidebar\" x=\"0\" y=\"0\" width=\"528\" height=\"900\">",
+    "    <symbol id=\"56:1285\" name=\"View=Project\" x=\"0\" y=\"0\" width=\"240\" height=\"900\" />",
+    "    <symbol id=\"56:1428\" name=\"View=Home\" x=\"288\" y=\"0\" width=\"240\" height=\"900\" />",
+    "  </frame>"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "9:280",
+  "name": "cover",
+  "type": "frame",
+  "pageId": "9:270",
+  "pageName": "00 Cover",
+  "group": "SKIP",
+  "bounds": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 2,
+  "flags": [],
+  "xmlPreviewLineCount": 4,
+  "xmlTree": [
+    "  <frame id=\"9:280\" name=\"cover\" x=\"0\" y=\"0\" width=\"1440\" height=\"900\">",
+    "    <text id=\"9:281\" name=\"title\" x=\"359.5\" y=\"396\" width=\"721\" height=\"72\" />",
+    "    <text id=\"9:282\" name=\"subtitle\" x=\"644.5\" y=\"484\" width=\"151\" height=\"20\" />",
+    "  </frame>"
+  ]
+}

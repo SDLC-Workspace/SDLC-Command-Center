@@ -1,0 +1,37 @@
+{
+  "id": "70:2022",
+  "name": "S-shell / 1280 / Overlay rail",
+  "type": "frame",
+  "pageId": "9:273",
+  "pageName": "03 Shell",
+  "group": "A",
+  "bounds": {
+    "x": 4880,
+    "y": 312,
+    "width": 1280,
+    "height": 800
+  },
+  "childrenCount": 11,
+  "flags": [],
+  "xmlPreviewLineCount": 18,
+  "xmlTree": [
+    "  <frame id=\"70:2022\" name=\"S-shell / 1280 / Overlay rail\" x=\"4880\" y=\"312\" width=\"1280\" height=\"800\">",
+    "    <instance id=\"70:2023\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"800\" />",
+    "    <frame id=\"70:2024\" name=\"main\" x=\"240\" y=\"0\" width=\"1040\" height=\"800\">",
+    "      <instance id=\"70:2025\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1040\" height=\"72\" />",
+    "      <frame id=\"70:2026\" name=\"workspace-area\" x=\"0\" y=\"72\" width=\"1040\" height=\"728\">",
+    "        <frame id=\"70:2027\" name=\"workspace-guide\" x=\"48\" y=\"48\" width=\"944\" height=\"588\">",
+    "          <text id=\"70:2028\" name=\"workspace-label\" x=\"16\" y=\"16\" width=\"65\" height=\"16\" />",
+    "          <frame id=\"70:2345\" name=\"Right rail · Overlay\" x=\"608\" y=\"16\" width=\"320\" height=\"556\">",
+    "            <text id=\"70:2346\" name=\"Right rail label\" x=\"16\" y=\"16\" width=\"51\" height=\"16\" />",
+    "          </frame>",
+    "        </frame>",
+    "        <frame id=\"70:2029\" name=\"footer\" x=\"48\" y=\"660\" width=\"944\" height=\"20\">",
+    "          <text id=\"70:2030\" name=\"wordmark\" x=\"0\" y=\"0\" width=\"158\" height=\"20\" />",
+    "          <text id=\"70:2031\" name=\"sample-data-note\" x=\"793\" y=\"0\" width=\"151\" height=\"20\" />",
+    "        </frame>",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

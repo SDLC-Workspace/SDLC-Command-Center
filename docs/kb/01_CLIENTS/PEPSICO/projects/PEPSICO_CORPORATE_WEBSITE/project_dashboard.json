@@ -1,0 +1,188 @@
+{
+  "asof": "2026-12-11",
+  "project_progress": 73.75,
+  "phase_progress": [
+    100.0,
+    97.5,
+    97.5,
+    67.5,
+    47.5,
+    32.5
+  ],
+  "category_progress": {
+    "CAT-01": 80.55555555555556,
+    "CAT-02": 58.333333333333336,
+    "CAT-03": 72.91666666666666,
+    "CAT-04": 87.5
+  },
+  "module_progress": {
+    "HOME": 100.0,
+    "ABOUT": 87.5,
+    "SUST": 54.166666666666664,
+    "PROD": 58.333333333333336,
+    "NEWS": 70.83333333333334,
+    "CONT": 45.83333333333333,
+    "NAV": 100.0,
+    "SRCH": 45.83333333333333,
+    "CMS": 100.0,
+    "API": 75.0
+  },
+  "status_counts": {
+    "Not Started": 2,
+    "To Do": 5,
+    "In Progress": 10,
+    "Under Review": 2,
+    "Blocked": 1,
+    "Completed": 74,
+    "On Hold": 1
+  },
+  "total_tasks": 95,
+  "overdue": [
+    "T080",
+    "T070"
+  ],
+  "blocked": [
+    "T080"
+  ],
+  "workload": {
+    "Alex Morgan": {
+      "total": 3,
+      "open": 0,
+      "overdue": 0,
+      "remaining_h": 0,
+      "est_h": 96,
+      "act_h": 98
+    },
+    "Sarah Johnson": {
+      "total": 7,
+      "open": 1,
+      "overdue": 0,
+      "remaining_h": 0,
+      "est_h": 124,
+      "act_h": 123
+    },
+    "David Wilson": {
+      "total": 6,
+      "open": 1,
+      "overdue": 0,
+      "remaining_h": 3,
+      "est_h": 182,
+      "act_h": 191
+    },
+    "Emily Carter": {
+      "total": 10,
+      "open": 1,
+      "overdue": 0,
+      "remaining_h": 24,
+      "est_h": 292,
+      "act_h": 282
+    },
+    "Michael Brown": {
+      "total": 15,
+      "open": 4,
+      "overdue": 2,
+      "remaining_h": 34,
+      "est_h": 318,
+      "act_h": 304
+    },
+    "Daniel Thomas": {
+      "total": 13,
+      "open": 3,
+      "overdue": 0,
+      "remaining_h": 20,
+      "est_h": 342,
+      "act_h": 344
+    },
+    "Olivia Martin": {
+      "total": 14,
+      "open": 4,
+      "overdue": 0,
+      "remaining_h": 26,
+      "est_h": 338,
+      "act_h": 292
+    },
+    "James Anderson": {
+      "total": 5,
+      "open": 1,
+      "overdue": 0,
+      "remaining_h": 4,
+      "est_h": 130,
+      "act_h": 130
+    },
+    "Sophia Taylor": {
+      "total": 2,
+      "open": 0,
+      "overdue": 0,
+      "remaining_h": 0,
+      "est_h": 28,
+      "act_h": 29
+    },
+    "Ethan Davis": {
+      "total": 11,
+      "open": 4,
+      "overdue": 0,
+      "remaining_h": 19,
+      "est_h": 229,
+      "act_h": 217
+    },
+    "Noah Wilson": {
+      "total": 6,
+      "open": 1,
+      "overdue": 0,
+      "remaining_h": 6,
+      "est_h": 120,
+      "act_h": 117
+    },
+    "Grace Miller": {
+      "total": 3,
+      "open": 0,
+      "overdue": 0,
+      "remaining_h": 0,
+      "est_h": 96,
+      "act_h": 100
+    }
+  },
+  "budget_total": 1480000,
+  "budget_spent": 906000,
+  "open_alerts": [
+    "AL-002",
+    "AL-003",
+    "AL-004",
+    "AL-005",
+    "AL-006",
+    "AL-007"
+  ],
+  "open_risks": [
+    "RSK-01",
+    "RSK-02",
+    "RSK-03",
+    "RSK-06",
+    "RSK-07",
+    "RSK-08",
+    "RSK-09"
+  ],
+  "delayed_phases": [
+    "SUST-P4",
+    "CONT-P2",
+    "SRCH-P3"
+  ],
+  "upcoming": [
+    "T081",
+    "T055",
+    "T064",
+    "T043",
+    "T056",
+    "T044",
+    "T066",
+    "T087",
+    "T090",
+    "T010",
+    "T075",
+    "T071",
+    "T057",
+    "T082",
+    "T072",
+    "T077",
+    "T086"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "144:3650",
+  "name": "S19 Alerts / client view",
+  "type": "frame",
+  "pageId": "9:276",
+  "pageName": "06 Global screens",
+  "group": "B",
+  "bounds": {
+    "x": 3040,
+    "y": 0,
+    "width": 1440,
+    "height": 980
+  },
+  "childrenCount": 14,
+  "flags": [],
+  "xmlPreviewLineCount": 23,
+  "xmlTree": [
+    "  <frame id=\"144:3650\" name=\"S19 Alerts / client view\" x=\"3040\" y=\"0\" width=\"1440\" height=\"980\">",
+    "    <instance id=\"144:3651\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"980\" />",
+    "    <frame id=\"144:3652\" name=\"main\" x=\"240\" y=\"0\" width=\"1200\" height=\"980\">",
+    "      <instance id=\"144:3653\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1200\" height=\"72\" />",
+    "      <frame id=\"144:3654\" name=\"workspace-area\" x=\"0\" y=\"72\" width=\"1200\" height=\"908\">",
+    "        <frame id=\"144:3655\" name=\"Alerts workspace\" x=\"48\" y=\"48\" width=\"1104\" height=\"768\">",
+    "          <frame id=\"144:3856\" name=\"Alerts header\" x=\"0\" y=\"0\" width=\"1104\" height=\"56\">",
+    "            <text id=\"144:3857\" name=\"Alerts\" x=\"0\" y=\"0\" width=\"134\" height=\"56\" />",
+    "          </frame>",
+    "          <frame id=\"144:3858\" name=\"Shared alert count\" x=\"0\" y=\"80\" width=\"1104\" height=\"20\">",
+    "            <text id=\"144:3859\" name=\"1 alert\" x=\"0\" y=\"0\" width=\"41\" height=\"20\" />",
+    "          </frame>",
+    "          <frame id=\"144:3860\" name=\"Shared alerts\" x=\"0\" y=\"124\" width=\"1104\" height=\"58\">",
+    "            <instance id=\"144:3861\" name=\"Shared alert\" x=\"0\" y=\"0\" width=\"1104\" height=\"58\" />",
+    "          </frame>",
+    "        </frame>",
+    "        <frame id=\"144:3657\" name=\"footer\" x=\"48\" y=\"840\" width=\"1104\" height=\"20\">",
+    "          <text id=\"144:3658\" name=\"wordmark\" x=\"0\" y=\"0\" width=\"158\" height=\"20\" />",
+    "          <text id=\"144:3659\" name=\"sample-data-note\" x=\"953\" y=\"0\" width=\"151\" height=\"20\" />",
+    "        </frame>",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

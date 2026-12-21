@@ -1,0 +1,29 @@
+{
+  "id": "173:3118",
+  "name": "S29 Error / 403",
+  "type": "frame",
+  "pageId": "9:277",
+  "pageName": "07 Auth and Admin",
+  "group": "B",
+  "bounds": {
+    "x": 1520,
+    "y": 6220,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 6,
+  "flags": [],
+  "xmlPreviewLineCount": 10,
+  "xmlTree": [
+    "  <frame id=\"173:3118\" name=\"S29 Error / 403\" x=\"1520\" y=\"6220\" width=\"1440\" height=\"900\">",
+    "    <frame id=\"173:3119\" name=\"Error message\" x=\"521.5\" y=\"354\" width=\"397\" height=\"192\">",
+    "      <text id=\"173:3228\" name=\"SDLC Command Center wordmark\" x=\"71.5\" y=\"0\" width=\"254\" height=\"32\" />",
+    "      <frame id=\"173:3229\" name=\"Error title and guidance\" x=\"0\" y=\"56\" width=\"397\" height=\"72\">",
+    "        <text id=\"173:3230\" name=\"You don&#39;t have access to this.\" x=\"0\" y=\"0\" width=\"397\" height=\"40\" />",
+    "        <text id=\"173:3231\" name=\"Ask a project manager if you need access.\" x=\"38.5\" y=\"48\" width=\"320\" height=\"24\" />",
+    "      </frame>",
+    "      <instance id=\"173:3232\" name=\"Back to home\" x=\"126.5\" y=\"152\" width=\"144\" height=\"40\" />",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "frm": "Platform",
+    "relation": "has many",
+    "to": "Client"
+  },
+  {
+    "frm": "Client",
+    "relation": "has many",
+    "to": "Project"
+  },
+  {
+    "frm": "Project",
+    "relation": "has many",
+    "to": "Category"
+  },
+  {
+    "frm": "Category",
+    "relation": "has many",
+    "to": "Module"
+  },
+  {
+    "frm": "Module",
+    "relation": "has exactly 7",
+    "to": "Phase"
+  },
+  {
+    "frm": "Phase",
+    "relation": "has many",
+    "to": "Task"
+  },
+  {
+    "frm": "Phase",
+    "relation": "has many",
+    "to": "Document / Approval / Comment"
+  },
+  {
+    "frm": "Module",
+    "relation": "depends on",
+    "to": "Module"
+  },
+  {
+    "frm": "Business requirement",
+    "relation": "refined by",
+    "to": "Functional requirement (per module)"
+  },
+  {
+    "frm": "Functional requirement",
+    "relation": "realised by",
+    "to": "Design component / Task"
+  },
+  {
+    "frm": "Functional requirement",
+    "relation": "verified by",
+    "to": "Test case"
+  },
+  {
+    "frm": "Test case",
+    "relation": "may raise",
+    "to": "Defect"
+  },
+  {
+    "frm": "Module",
+    "relation": "released in",
+    "to": "Release"
+  },
+  {
+    "frm": "Maintenance record",
+    "relation": "traces to",
+    "to": "Task / Requirement"
+  },
+  {
+    "frm": "Change request",
+    "relation": "affects",
+    "to": "Module and phase approval"
+  },
+  {
+    "frm": "Alert",
+    "relation": "refers to",
+    "to": "Module phase or requirement"
+  }
+]

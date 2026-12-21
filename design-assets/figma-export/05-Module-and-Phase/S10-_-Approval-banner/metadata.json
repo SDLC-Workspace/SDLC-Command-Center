@@ -1,0 +1,24 @@
+{
+  "id": "96:3596",
+  "name": "S10 / Approval banner",
+  "type": "frame",
+  "pageId": "9:275",
+  "pageName": "05 Module and Phase",
+  "group": "B",
+  "bounds": {
+    "x": 7624,
+    "y": 184,
+    "width": 1152,
+    "height": 225
+  },
+  "childrenCount": 3,
+  "flags": [],
+  "xmlPreviewLineCount": 5,
+  "xmlTree": [
+    "  <frame id=\"96:3596\" name=\"S10 / Approval banner\" x=\"7624\" y=\"184\" width=\"1152\" height=\"225\">",
+    "    <symbol id=\"96:3578\" name=\"Approval=None\" x=\"24\" y=\"24\" width=\"1104\" height=\"1\" />",
+    "    <symbol id=\"96:3579\" name=\"Approval=Pending\" x=\"24\" y=\"41\" width=\"1104\" height=\"72\" />",
+    "    <symbol id=\"96:3587\" name=\"Approval=Invalidated\" x=\"24\" y=\"129\" width=\"1104\" height=\"72\" />",
+    "  </frame>"
+  ]
+}

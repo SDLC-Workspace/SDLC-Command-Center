@@ -1,0 +1,146 @@
+[
+  {
+    "id": "U01",
+    "name": "Rachel Kim",
+    "org": "IBM",
+    "title": "Delivery Director",
+    "role": "Platform Admin",
+    "email": "rachel.kim@ibm-demo.example.com"
+  },
+  {
+    "id": "U02",
+    "name": "Alex Morgan",
+    "org": "IBM",
+    "title": "Project Manager",
+    "role": "Project Manager",
+    "email": "alex.morgan@ibm-demo.example.com"
+  },
+  {
+    "id": "U03",
+    "name": "Sarah Johnson",
+    "org": "IBM",
+    "title": "Business Analyst",
+    "role": "Project Manager",
+    "email": "sarah.johnson@ibm-demo.example.com"
+  },
+  {
+    "id": "U04",
+    "name": "David Wilson",
+    "org": "IBM",
+    "title": "Solution Architect",
+    "role": "Developer",
+    "email": "david.wilson@ibm-demo.example.com"
+  },
+  {
+    "id": "U05",
+    "name": "Emily Carter",
+    "org": "IBM",
+    "title": "UI/UX Designer",
+    "role": "Designer",
+    "email": "emily.carter@ibm-demo.example.com"
+  },
+  {
+    "id": "U06",
+    "name": "Michael Brown",
+    "org": "IBM",
+    "title": "Frontend Developer",
+    "role": "Developer",
+    "email": "michael.brown@ibm-demo.example.com"
+  },
+  {
+    "id": "U07",
+    "name": "Daniel Thomas",
+    "org": "IBM",
+    "title": "Backend Developer",
+    "role": "Developer",
+    "email": "daniel.thomas@ibm-demo.example.com"
+  },
+  {
+    "id": "U08",
+    "name": "Olivia Martin",
+    "org": "IBM",
+    "title": "Full Stack Developer",
+    "role": "Developer",
+    "email": "olivia.martin@ibm-demo.example.com"
+  },
+  {
+    "id": "U09",
+    "name": "James Anderson",
+    "org": "IBM",
+    "title": "Database Engineer",
+    "role": "Developer",
+    "email": "james.anderson@ibm-demo.example.com"
+  },
+  {
+    "id": "U10",
+    "name": "Sophia Taylor",
+    "org": "IBM",
+    "title": "QA Lead",
+    "role": "Tester/QA",
+    "email": "sophia.taylor@ibm-demo.example.com"
+  },
+  {
+    "id": "U11",
+    "name": "Ethan Davis",
+    "org": "IBM",
+    "title": "QA Engineer",
+    "role": "Tester/QA",
+    "email": "ethan.davis@ibm-demo.example.com"
+  },
+  {
+    "id": "U12",
+    "name": "Noah Wilson",
+    "org": "IBM",
+    "title": "DevOps Engineer",
+    "role": "Developer",
+    "email": "noah.wilson@ibm-demo.example.com"
+  },
+  {
+    "id": "U13",
+    "name": "Grace Miller",
+    "org": "IBM",
+    "title": "Security Engineer",
+    "role": "Tester/QA",
+    "email": "grace.miller@ibm-demo.example.com"
+  },
+  {
+    "id": "C01",
+    "name": "Laura Bennett",
+    "org": "PepsiCo",
+    "title": "Director, Global Digital Experience",
+    "role": "Client Approver",
+    "email": "laura.bennett@pepsico-demo.example.com"
+  },
+  {
+    "id": "C02",
+    "name": "Hannah Lee",
+    "org": "PepsiCo",
+    "title": "Privacy & Information Security Lead",
+    "role": "Client Approver",
+    "email": "hannah.lee@pepsico-demo.example.com"
+  },
+  {
+    "id": "C03",
+    "name": "Marcus Reed",
+    "org": "PepsiCo",
+    "title": "Senior Manager, Corporate Communications",
+    "role": "Client Approver",
+    "email": "marcus.reed@pepsico-demo.example.com"
+  },
+  {
+    "id": "C04",
+    "name": "Kevin Ortiz",
+    "org": "PepsiCo",
+    "title": "Brand Content Manager",
+    "role": "Client Viewer/Stakeholder",
+    "email": "kevin.ortiz@pepsico-demo.example.com"
+  },
+  {
+    "id": "C05",
+    "name": "Nadia Farouk",
+    "org": "PepsiCo",
+    "title": "Sustainability Reporting Manager",
+    "role": "Client Viewer/Stakeholder",
+    "email": "nadia.farouk@pepsico-demo.example.com"
+  }
+]

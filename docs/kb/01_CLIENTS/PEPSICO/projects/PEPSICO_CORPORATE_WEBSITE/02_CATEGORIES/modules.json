@@ -1,0 +1,4506 @@
+[
+  {
+    "id": "HOME",
+    "name": "Homepage",
+    "category": "CAT-01",
+    "owner": "Michael Brown",
+    "priority": "High",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "NAV",
+      "CMS"
+    ],
+    "release": "REL-R1",
+    "progress": 100.0,
+    "current_phase": "Maintenance",
+    "health": "Healthy",
+    "requirements": [
+      {
+        "id": "FR-HOME-01",
+        "n": 1,
+        "text": "Hero area with image or video, headline and call to action; up to three slides managed in the CMS.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Editor changes a slide and it is live within 5 minutes; video has pause control.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-HOME-02",
+        "n": 2,
+        "text": "Featured brands strip with eight brand tiles linking to brand pages.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Eight tiles shown; order set in CMS; each link works.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-HOME-03",
+        "n": 3,
+        "text": "Latest news teaser with the three most recent press releases.",
+        "prio": "Must",
+        "br": "BR-04",
+        "ac": "Newest first; only published items.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-HOME-04",
+        "n": 4,
+        "text": "Three sustainability highlight tiles editable in the CMS.",
+        "prio": "Should",
+        "br": "BR-05",
+        "ac": "Each tile shows value, label and a link to Sustainability.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-HOME-01",
+        "text": "As a first-time visitor I want to understand what PepsiCo stands for immediately.",
+        "frs": [
+          "FR-HOME-01"
+        ]
+      },
+      {
+        "id": "US-HOME-02",
+        "text": "As a content editor I want to change the hero without a developer.",
+        "frs": [
+          "FR-HOME-01"
+        ]
+      },
+      {
+        "id": "US-HOME-03",
+        "text": "As a journalist I want the latest news on the homepage.",
+        "frs": [
+          "FR-HOME-03"
+        ]
+      },
+      {
+        "id": "US-HOME-04",
+        "text": "As a consumer I want to jump to a brand I know.",
+        "frs": [
+          "FR-HOME-02"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-HOME-01",
+        "name": "HeroCarousel",
+        "desc": "Up to three slides, muted autoplay video with pause, poster frame.",
+        "frs": [
+          "FR-HOME-01"
+        ]
+      },
+      {
+        "id": "DC-HOME-02",
+        "name": "BrandStrip",
+        "desc": "Responsive grid 8/4/2 columns.",
+        "frs": [
+          "FR-HOME-02"
+        ]
+      },
+      {
+        "id": "DC-HOME-03",
+        "name": "NewsTeaser",
+        "desc": "Three cards from Press Release type.",
+        "frs": [
+          "FR-HOME-03"
+        ]
+      },
+      {
+        "id": "DC-HOME-04",
+        "name": "ImpactStats",
+        "desc": "Three KPI tiles from CMS.",
+        "frs": [
+          "FR-HOME-04"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-HOME-01",
+        "title": "Hero renders slides and CTA",
+        "frs": [
+          "FR-HOME-01"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-14"
+      },
+      {
+        "id": "TC-HOME-02",
+        "title": "CMS hero change live within 5 minutes",
+        "frs": [
+          "FR-HOME-01"
+        ],
+        "type": "Integration",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-17"
+      },
+      {
+        "id": "TC-HOME-03",
+        "title": "Brand strip links and order",
+        "frs": [
+          "FR-HOME-02"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-20"
+      },
+      {
+        "id": "TC-HOME-04",
+        "title": "News teaser order and status filter",
+        "frs": [
+          "FR-HOME-03"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-23"
+      },
+      {
+        "id": "TC-HOME-05",
+        "title": "Impact tiles from CMS",
+        "frs": [
+          "FR-HOME-04"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-26"
+      },
+      {
+        "id": "TC-HOME-06",
+        "title": "Responsive layouts 360/768/1440 px",
+        "frs": [
+          "FR-HOME-01",
+          "FR-HOME-02",
+          "FR-HOME-03",
+          "FR-HOME-04"
+        ],
+        "type": "Responsive",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-29"
+      },
+      {
+        "id": "TC-HOME-07",
+        "title": "Automated and manual accessibility check",
+        "frs": [
+          "FR-HOME-01",
+          "FR-HOME-02",
+          "FR-HOME-03",
+          "FR-HOME-04"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-11-01"
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-HOME-01",
+        "title": "Hero CTA overlaps headline at 768 px",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-HOME-06",
+        "found": "2026-10-14",
+        "fixed": "2026-10-16",
+        "assignee": "Michael Brown",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-HOME-01",
+          "FR-HOME-02",
+          "FR-HOME-03",
+          "FR-HOME-04"
+        ]
+      },
+      {
+        "id": "DEF-HOME-02",
+        "title": "Spacing between brand strip and news teaser too small on mobile",
+        "sev": "Low",
+        "prio": "P3",
+        "status": "Closed",
+        "tc": "TC-HOME-06",
+        "found": "2026-10-14",
+        "fixed": "2026-10-15",
+        "assignee": "Olivia Martin",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-HOME-01",
+          "FR-HOME-02",
+          "FR-HOME-03",
+          "FR-HOME-04"
+        ]
+      },
+      {
+        "id": "DEF-HOME-03",
+        "title": "Hero video autoplays without pause control (WCAG 2.2.2)",
+        "sev": "High",
+        "prio": "P1",
+        "status": "Closed",
+        "tc": "TC-HOME-07",
+        "found": "2026-10-15",
+        "fixed": "2026-10-20",
+        "assignee": "Michael Brown",
+        "reporter": "Sophia Taylor",
+        "frs": [
+          "FR-HOME-01",
+          "FR-HOME-02",
+          "FR-HOME-03",
+          "FR-HOME-04"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-05-25",
+        "planned_end": "2026-06-05",
+        "actual_start": "2026-05-25",
+        "actual_end": "2026-06-05",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-08",
+        "planned_end": "2026-07-03",
+        "actual_start": "2026-06-08",
+        "actual_end": "2026-07-03",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-06",
+        "planned_end": "2026-08-14",
+        "actual_start": "2026-07-06",
+        "actual_end": "2026-08-14",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-17",
+        "planned_end": "2026-10-09",
+        "actual_start": "2026-08-17",
+        "actual_end": "2026-10-09",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": true
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": true
+          },
+          {
+            "text": "Client UAT approval",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-10-12",
+        "planned_end": "2026-11-06",
+        "actual_start": "2026-10-12",
+        "actual_end": "2026-11-06",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": true
+          },
+          {
+            "text": "Deployed to production",
+            "met": true
+          },
+          {
+            "text": "Production verification passed",
+            "met": true
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-11-09",
+        "planned_end": "2026-11-16",
+        "actual_start": "2026-11-09",
+        "actual_end": "2026-11-16",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": true
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": true
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": true
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": true
+          }
+        ],
+        "progress": null,
+        "planned_start": "2026-11-16",
+        "planned_end": "2027-05-31",
+        "actual_start": "2026-11-16",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": "Iteration 2 (CR-005, single video banner) approved 2026-12-04, planned 2027-01-04 to 2027-01-22."
+      }
+    ]
+  },
+  {
+    "id": "ABOUT",
+    "name": "About PepsiCo",
+    "category": "CAT-01",
+    "owner": "Olivia Martin",
+    "priority": "Medium",
+    "approvers": [
+      "Marcus Reed"
+    ],
+    "depends_on": [
+      "CMS",
+      "NAV"
+    ],
+    "release": "REL-R1.1",
+    "progress": 87.5,
+    "current_phase": "Deployment",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-ABOUT-01",
+        "n": 1,
+        "text": "Company overview and mission sections editable in the CMS.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Editor updates a section and it is live within 5 minutes.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-02",
+        "n": 2,
+        "text": "Interactive history timeline filterable by decade and fully keyboard operable.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Arrow keys move between entries; decade filter updates the list; focus is visible.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-03",
+        "n": 3,
+        "text": "Global presence map with an equivalent region list for screen readers and no-script users.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "List shows the same regions as the map; each region links to its detail.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-04",
+        "n": 4,
+        "text": "Cross-links from About to Sustainability and Contact Us.",
+        "prio": "Should",
+        "br": "BR-01",
+        "ac": "Links present and working on desktop and mobile.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-05",
+        "n": 5,
+        "text": "Leadership grid grouped as Executive Committee and Board with photo, name and title.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Groups render in CMS order; long titles wrap without truncation.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-06",
+        "n": 6,
+        "text": "Leadership profile page with biography and structured data (schema.org Person).",
+        "prio": "Should",
+        "br": "BR-02",
+        "ac": "Profile shows bio; structured data validates.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-ABOUT-07",
+        "n": 7,
+        "text": "Leader photos require alt text and leaders are ordered by a CMS sort field.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Save fails without alt text; changing sort order changes the grid order.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-ABOUT-01",
+        "text": "As a visitor I want to see how PepsiCo grew over time.",
+        "frs": [
+          "FR-ABOUT-02"
+        ]
+      },
+      {
+        "id": "US-ABOUT-02",
+        "text": "As a screen-reader user I want the map information as a list.",
+        "frs": [
+          "FR-ABOUT-03"
+        ]
+      },
+      {
+        "id": "US-ABOUT-03",
+        "text": "As a journalist I want to find who is on the Executive Committee and read their bios.",
+        "frs": [
+          "FR-ABOUT-05",
+          "FR-ABOUT-06"
+        ]
+      },
+      {
+        "id": "US-ABOUT-04",
+        "text": "As an editor I want to reorder leaders without a developer.",
+        "frs": [
+          "FR-ABOUT-07"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-ABOUT-01",
+        "name": "Content blocks",
+        "desc": "Overview and mission blocks from CMS Page type.",
+        "frs": [
+          "FR-ABOUT-01"
+        ]
+      },
+      {
+        "id": "DC-ABOUT-02",
+        "name": "Timeline",
+        "desc": "Disclosure list with decade filter; roving tabindex for arrow keys.",
+        "frs": [
+          "FR-ABOUT-02"
+        ]
+      },
+      {
+        "id": "DC-ABOUT-03",
+        "name": "Presence map",
+        "desc": "Lightweight SVG map with a parallel region list.",
+        "frs": [
+          "FR-ABOUT-03"
+        ]
+      },
+      {
+        "id": "DC-ABOUT-04",
+        "name": "Cross-link band",
+        "desc": "Shared call-out component.",
+        "frs": [
+          "FR-ABOUT-04"
+        ]
+      },
+      {
+        "id": "DC-ABOUT-05",
+        "name": "LeaderGrid",
+        "desc": "Two grouped grids using the Leader content type.",
+        "frs": [
+          "FR-ABOUT-05",
+          "FR-ABOUT-07"
+        ]
+      },
+      {
+        "id": "DC-ABOUT-06",
+        "name": "LeaderProfile",
+        "desc": "Profile template with Person structured data.",
+        "frs": [
+          "FR-ABOUT-06"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-ABOUT-01",
+        "title": "Overview and mission editable and live in 5 minutes",
+        "frs": [
+          "FR-ABOUT-01"
+        ],
+        "type": "Integration",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-04"
+      },
+      {
+        "id": "TC-ABOUT-02",
+        "title": "Timeline keyboard operation",
+        "frs": [
+          "FR-ABOUT-02"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-11-07"
+      },
+      {
+        "id": "TC-ABOUT-03",
+        "title": "Timeline decade filter",
+        "frs": [
+          "FR-ABOUT-02"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-10"
+      },
+      {
+        "id": "TC-ABOUT-04",
+        "title": "Presence map and list parity",
+        "frs": [
+          "FR-ABOUT-03"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-13"
+      },
+      {
+        "id": "TC-ABOUT-05",
+        "title": "Cross-links work",
+        "frs": [
+          "FR-ABOUT-04"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-16"
+      },
+      {
+        "id": "TC-ABOUT-06",
+        "title": "Leadership grid grouping and wrapping",
+        "frs": [
+          "FR-ABOUT-05"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-19"
+      },
+      {
+        "id": "TC-ABOUT-07",
+        "title": "Leader profile and structured data",
+        "frs": [
+          "FR-ABOUT-06"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-22"
+      },
+      {
+        "id": "TC-ABOUT-08",
+        "title": "Alt text required and sort order",
+        "frs": [
+          "FR-ABOUT-07"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-25"
+      },
+      {
+        "id": "TC-ABOUT-09",
+        "title": "Responsive and accessibility pass, all About templates",
+        "frs": [
+          "FR-ABOUT-01",
+          "FR-ABOUT-02",
+          "FR-ABOUT-03",
+          "FR-ABOUT-04",
+          "FR-ABOUT-05",
+          "FR-ABOUT-06",
+          "FR-ABOUT-07"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-11-03"
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-ABOUT-01",
+        "title": "History timeline arrows not reachable by keyboard",
+        "sev": "High",
+        "prio": "P1",
+        "status": "Closed",
+        "tc": "TC-ABOUT-02",
+        "found": "2026-11-05",
+        "fixed": "2026-11-10",
+        "assignee": "Olivia Martin",
+        "reporter": "Sophia Taylor",
+        "frs": [
+          "FR-ABOUT-02"
+        ]
+      },
+      {
+        "id": "DEF-ABOUT-02",
+        "title": "Map tooltip clipped in Safari",
+        "sev": "Low",
+        "prio": "P3",
+        "status": "Closed",
+        "tc": "TC-ABOUT-04",
+        "found": "2026-11-09",
+        "fixed": "2026-11-12",
+        "assignee": "Michael Brown",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-ABOUT-03"
+        ]
+      },
+      {
+        "id": "DEF-ABOUT-03",
+        "title": "Long job titles truncated in leadership cards",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-ABOUT-06",
+        "found": "2026-11-12",
+        "fixed": "2026-11-16",
+        "assignee": "Michael Brown",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-ABOUT-05"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-01",
+        "planned_end": "2026-06-12",
+        "actual_start": "2026-06-01",
+        "actual_end": "2026-06-12",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-15",
+        "planned_end": "2026-07-17",
+        "actual_start": "2026-06-15",
+        "actual_end": "2026-07-17",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-20",
+        "planned_end": "2026-08-28",
+        "actual_start": "2026-07-20",
+        "actual_end": "2026-08-28",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-31",
+        "planned_end": "2026-10-30",
+        "actual_start": "2026-08-31",
+        "actual_end": "2026-10-30",
+        "delayed": false,
+        "at_risk": false,
+        "note": "Plan rebaselined by CR-002 on 2026-10-21 (original end 2026-10-16)."
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": true
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": true
+          },
+          {
+            "text": "Client UAT approval",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-11-02",
+        "planned_end": "2026-11-27",
+        "actual_start": "2026-11-02",
+        "actual_end": "2026-11-27",
+        "delayed": false,
+        "at_risk": false,
+        "note": "Plan rebaselined by CR-002 (original end 2026-11-06). UAT approved by Marcus Reed on 2026-11-27."
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": true
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 25.0,
+        "planned_start": "2026-11-30",
+        "planned_end": "2026-12-14",
+        "actual_start": "2026-11-30",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2026-12-14",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "SUST",
+    "name": "Sustainability",
+    "category": "CAT-01",
+    "owner": "Olivia Martin",
+    "priority": "High",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "CMS",
+      "API"
+    ],
+    "release": "REL-R2",
+    "progress": 54.2,
+    "current_phase": "Development (Implementation)",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-SUST-01",
+        "n": 1,
+        "text": "Overview page for each sustainability pillar with goal, progress summary and links.",
+        "prio": "Must",
+        "br": "BR-05",
+        "ac": "Four pillar pages with CMS-managed content.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SUST-02",
+        "n": 2,
+        "text": "Metrics charts per pillar with an accessible data table alternative.",
+        "prio": "Must",
+        "br": "BR-05",
+        "ac": "Chart and table show identical values; table reachable by keyboard.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SUST-03",
+        "n": 3,
+        "text": "Report library with year filter and PDF file details (size, pages, date).",
+        "prio": "Should",
+        "br": "BR-05",
+        "ac": "Filter by year; each PDF shows size and date.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SUST-04",
+        "n": 4,
+        "text": "Each metric shows its source and reporting year in a footnote.",
+        "prio": "Must",
+        "br": "BR-05",
+        "ac": "No metric renders without a footnote; missing source blocks publishing in CMS.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-SUST-01",
+        "text": "As an analyst I want every figure to show its source and year.",
+        "frs": [
+          "FR-SUST-04"
+        ]
+      },
+      {
+        "id": "US-SUST-02",
+        "text": "As a screen-reader user I want the chart values as a table.",
+        "frs": [
+          "FR-SUST-02"
+        ]
+      },
+      {
+        "id": "US-SUST-03",
+        "text": "As a journalist I want to download last year's sustainability report.",
+        "frs": [
+          "FR-SUST-03"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-SUST-01",
+        "name": "PillarPage",
+        "desc": "Template with goal banner, progress summary, links.",
+        "frs": [
+          "FR-SUST-01"
+        ]
+      },
+      {
+        "id": "DC-SUST-02",
+        "name": "MetricChart",
+        "desc": "Bar and line charts with synchronised data table.",
+        "frs": [
+          "FR-SUST-02"
+        ]
+      },
+      {
+        "id": "DC-SUST-03",
+        "name": "ReportLibrary",
+        "desc": "Year filter and PDF cards.",
+        "frs": [
+          "FR-SUST-03"
+        ]
+      },
+      {
+        "id": "DC-SUST-04",
+        "name": "SourceFootnote",
+        "desc": "Standard footnote component fed by API source fields.",
+        "frs": [
+          "FR-SUST-04"
+        ]
+      }
+    ],
+    "test_cases": [],
+    "defects": [],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-22",
+        "planned_end": "2026-07-03",
+        "actual_start": "2026-06-22",
+        "actual_end": "2026-07-03",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-06",
+        "planned_end": "2026-08-07",
+        "actual_start": "2026-07-06",
+        "actual_end": "2026-08-07",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-10",
+        "planned_end": "2026-09-25",
+        "actual_start": "2026-08-10",
+        "actual_end": "2026-09-25",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Blocked",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": false
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": false
+          },
+          {
+            "text": "Build passing on main",
+            "met": false
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 25.0,
+        "planned_start": "2026-09-28",
+        "planned_end": "2026-12-04",
+        "actual_start": "2026-09-28",
+        "actual_end": null,
+        "delayed": true,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": false
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": false
+          },
+          {
+            "text": "Client UAT approval",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-04",
+        "planned_end": "2027-01-15",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-18",
+        "planned_end": "2027-01-25",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-01-25",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "PROD",
+    "name": "Product Listing & Details",
+    "category": "CAT-02",
+    "owner": "Michael Brown",
+    "priority": "High",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "API",
+      "CMS"
+    ],
+    "release": "REL-R2",
+    "progress": 58.3,
+    "current_phase": "Development (Implementation)",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-PROD-01",
+        "n": 1,
+        "text": "Brand grid shows brands filterable by product category and region.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Selecting a filter updates the grid without a full page reload.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-02",
+        "n": 2,
+        "text": "Pagination of 24 brands per page.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "25th brand appears on page 2; page links are crawlable.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-03",
+        "n": 3,
+        "text": "Sort by A-Z or by newest.",
+        "prio": "Should",
+        "br": "BR-03",
+        "ac": "Order changes and persists in the URL.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-04",
+        "n": 4,
+        "text": "Each brand card links to its detail page.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Card click and keyboard Enter open the detail page.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-05",
+        "n": 5,
+        "text": "Filter, sort and page state is kept in the URL.",
+        "prio": "Should",
+        "br": "BR-03",
+        "ac": "Pasting the URL restores the same view.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-06",
+        "n": 6,
+        "text": "Brand detail page with hero, description and product variants.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "All variants of a brand listed with image and name.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-07",
+        "n": 7,
+        "text": "Nutrition panel per variant in US (per serving) or EU (per 100 g/ml) format by region.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Panel format switches with the region setting; values match the feed.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-08",
+        "n": 8,
+        "text": "Allergen statement shown above the nutrition panel.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Allergen text always present when the feed provides allergens.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-09",
+        "n": 9,
+        "text": "Where-to-buy link opens the retailer locator in a new tab.",
+        "prio": "Could",
+        "br": "BR-03",
+        "ac": "Link has an accessible name that warns it opens a new tab.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-PROD-10",
+        "n": 10,
+        "text": "Related brands block with up to four brands.",
+        "prio": "Could",
+        "br": "BR-03",
+        "ac": "Four related brands shown by shared category.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-PROD-01",
+        "text": "As a consumer I want to filter brands by category so I find what I look for.",
+        "frs": [
+          "FR-PROD-01",
+          "FR-PROD-05"
+        ]
+      },
+      {
+        "id": "US-PROD-02",
+        "text": "As a parent I want to see allergens before nutrition values.",
+        "frs": [
+          "FR-PROD-08"
+        ]
+      },
+      {
+        "id": "US-PROD-03",
+        "text": "As a visitor in Europe I want nutrition values per 100 g.",
+        "frs": [
+          "FR-PROD-07"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-PROD-01",
+        "name": "BrandGrid",
+        "desc": "Card grid 4/3/2/1 columns with filter bar.",
+        "frs": [
+          "FR-PROD-01",
+          "FR-PROD-04"
+        ]
+      },
+      {
+        "id": "DC-PROD-02",
+        "name": "Pagination and sort",
+        "desc": "Server-rendered pages with URL state.",
+        "frs": [
+          "FR-PROD-02",
+          "FR-PROD-03",
+          "FR-PROD-05"
+        ]
+      },
+      {
+        "id": "DC-PROD-03",
+        "name": "BrandDetail",
+        "desc": "Hero, description, variant selector.",
+        "frs": [
+          "FR-PROD-06"
+        ]
+      },
+      {
+        "id": "DC-PROD-04",
+        "name": "NutritionPanel",
+        "desc": "Two layouts (US, EU) driven by region and per-variant data.",
+        "frs": [
+          "FR-PROD-07"
+        ]
+      },
+      {
+        "id": "DC-PROD-05",
+        "name": "AllergenNotice",
+        "desc": "Standard notice component above the panel.",
+        "frs": [
+          "FR-PROD-08"
+        ]
+      },
+      {
+        "id": "DC-PROD-06",
+        "name": "WhereToBuy and RelatedBrands",
+        "desc": "Outbound link and related card row.",
+        "frs": [
+          "FR-PROD-09",
+          "FR-PROD-10"
+        ]
+      }
+    ],
+    "test_cases": [],
+    "defects": [],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-15",
+        "planned_end": "2026-06-26",
+        "actual_start": "2026-06-15",
+        "actual_end": "2026-06-26",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-29",
+        "planned_end": "2026-07-31",
+        "actual_start": "2026-06-29",
+        "actual_end": "2026-07-31",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-03",
+        "planned_end": "2026-09-18",
+        "actual_start": "2026-08-03",
+        "actual_end": "2026-10-23",
+        "delayed": false,
+        "at_risk": false,
+        "note": "Reopened 2026-10-12 for CR-003 (regional nutrition formats); re-approved 2026-10-23."
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": false
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": false
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 50.0,
+        "planned_start": "2026-09-21",
+        "planned_end": "2026-12-18",
+        "actual_start": "2026-09-21",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": true,
+        "note": "Overlap: Development continued while Design was reopened for CR-003. Soft-gating warning acknowledged by Alex Morgan on 2026-10-12."
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": false
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": false
+          },
+          {
+            "text": "Client UAT approval",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-04",
+        "planned_end": "2027-01-15",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-18",
+        "planned_end": "2027-01-25",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-01-25",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "NEWS",
+    "name": "News & Media",
+    "category": "CAT-02",
+    "owner": "Daniel Thomas",
+    "priority": "High",
+    "approvers": [
+      "Marcus Reed"
+    ],
+    "depends_on": [
+      "CMS"
+    ],
+    "release": "REL-R2",
+    "progress": 70.8,
+    "current_phase": "Testing",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-NEWS-01",
+        "n": 1,
+        "text": "News listing filterable by topic and year with 12 items per page.",
+        "prio": "Must",
+        "br": "BR-04",
+        "ac": "Filters combine; newest first.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NEWS-02",
+        "n": 2,
+        "text": "Article page with share links and up to three related articles.",
+        "prio": "Must",
+        "br": "BR-04",
+        "ac": "Share links open correct targets; related items share a topic.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NEWS-03",
+        "n": 3,
+        "text": "Media kit downloads (logos, photos) after accepting usage terms.",
+        "prio": "Must",
+        "br": "BR-04",
+        "ac": "Download starts only after the terms checkbox is ticked.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NEWS-04",
+        "n": 4,
+        "text": "RSS 2.0 feed of published press releases.",
+        "prio": "Should",
+        "br": "BR-04",
+        "ac": "Feed validates with a standard RSS validator.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NEWS-05",
+        "n": 5,
+        "text": "Press contact block on every news page.",
+        "prio": "Must",
+        "br": "BR-04",
+        "ac": "Contact name, email and phone appear on listing and article pages.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-NEWS-01",
+        "text": "As a journalist I want to download approved logos without emailing the press office.",
+        "frs": [
+          "FR-NEWS-03"
+        ]
+      },
+      {
+        "id": "US-NEWS-02",
+        "text": "As a journalist I want an RSS feed so I see releases immediately.",
+        "frs": [
+          "FR-NEWS-04"
+        ]
+      },
+      {
+        "id": "US-NEWS-03",
+        "text": "As a reader I want related articles after reading one.",
+        "frs": [
+          "FR-NEWS-02"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-NEWS-01",
+        "name": "NewsList",
+        "desc": "Filter bar, list and pagination.",
+        "frs": [
+          "FR-NEWS-01"
+        ]
+      },
+      {
+        "id": "DC-NEWS-02",
+        "name": "ArticlePage",
+        "desc": "Article body, share bar, related articles, press contact block.",
+        "frs": [
+          "FR-NEWS-02",
+          "FR-NEWS-05"
+        ]
+      },
+      {
+        "id": "DC-NEWS-03",
+        "name": "MediaKit",
+        "desc": "File cards with terms-acceptance gate.",
+        "frs": [
+          "FR-NEWS-03"
+        ]
+      },
+      {
+        "id": "DC-NEWS-04",
+        "name": "RssFeed",
+        "desc": "Server-generated RSS 2.0 from the Press Release type.",
+        "frs": [
+          "FR-NEWS-04"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-NEWS-01",
+        "title": "News filters and ordering",
+        "frs": [
+          "FR-NEWS-01"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-18"
+      },
+      {
+        "id": "TC-NEWS-02",
+        "title": "Article share links and related articles",
+        "frs": [
+          "FR-NEWS-02"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-21"
+      },
+      {
+        "id": "TC-NEWS-03",
+        "title": "Media kit usage-terms gate",
+        "frs": [
+          "FR-NEWS-03"
+        ],
+        "type": "Functional",
+        "result": "Fail",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-24"
+      },
+      {
+        "id": "TC-NEWS-04",
+        "title": "RSS feed validates",
+        "frs": [
+          "FR-NEWS-04"
+        ],
+        "type": "Functional",
+        "result": "Fail",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-27"
+      },
+      {
+        "id": "TC-NEWS-05",
+        "title": "Accessibility and responsive check of news templates",
+        "frs": [
+          "FR-NEWS-01",
+          "FR-NEWS-02"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-11-30"
+      },
+      {
+        "id": "TC-NEWS-06",
+        "title": "Media kit file integrity (checksums)",
+        "frs": [
+          "FR-NEWS-03"
+        ],
+        "type": "Functional",
+        "result": "Not Run",
+        "tester": "Ethan Davis",
+        "executed": null
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-NEWS-01",
+        "title": "Media kit download starts before usage terms are acknowledged (keyboard path)",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Open",
+        "tc": "TC-NEWS-03",
+        "found": "2026-12-02",
+        "fixed": null,
+        "assignee": "Olivia Martin",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-NEWS-03"
+        ]
+      },
+      {
+        "id": "DEF-NEWS-02",
+        "title": "RSS pubDate written without time zone offset; validators reject the feed",
+        "sev": "High",
+        "prio": "P1",
+        "status": "In Progress",
+        "tc": "TC-NEWS-04",
+        "found": "2026-12-07",
+        "fixed": null,
+        "assignee": "Daniel Thomas",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-NEWS-04"
+        ]
+      },
+      {
+        "id": "DEF-NEWS-03",
+        "title": "Share link copy button silent on Safari",
+        "sev": "Low",
+        "prio": "P3",
+        "status": "Closed",
+        "tc": "TC-NEWS-02",
+        "found": "2026-11-24",
+        "fixed": "2026-11-30",
+        "assignee": "Michael Brown",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-NEWS-02"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-08",
+        "planned_end": "2026-06-19",
+        "actual_start": "2026-06-08",
+        "actual_end": "2026-06-19",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-22",
+        "planned_end": "2026-07-24",
+        "actual_start": "2026-06-22",
+        "actual_end": "2026-07-24",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-27",
+        "planned_end": "2026-09-04",
+        "actual_start": "2026-07-27",
+        "actual_end": "2026-09-04",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-09-07",
+        "planned_end": "2026-11-13",
+        "actual_start": "2026-09-07",
+        "actual_end": "2026-11-13",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": false
+          },
+          {
+            "text": "Client UAT approval",
+            "met": false
+          }
+        ],
+        "progress": 25.0,
+        "planned_start": "2026-11-16",
+        "planned_end": "2026-12-18",
+        "actual_start": "2026-11-16",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-18",
+        "planned_end": "2027-01-25",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-01-25",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "CONT",
+    "name": "Contact Us",
+    "category": "CAT-02",
+    "owner": "Daniel Thomas",
+    "priority": "High",
+    "approvers": [
+      "Laura Bennett",
+      "Hannah Lee"
+    ],
+    "depends_on": [
+      "API"
+    ],
+    "release": "REL-R3",
+    "progress": 45.8,
+    "current_phase": "Analysis (Requirements Gathering)",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-CONT-01",
+        "n": 1,
+        "text": "Visitor selects an enquiry topic and the form routes to the matching PepsiCo inbox.",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "Each of 6 topics routes to its configured inbox.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CONT-02",
+        "n": 2,
+        "text": "Server-side validation of all fields with accessible error messages.",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "Invalid input returns 422; errors are announced to screen readers.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CONT-03",
+        "n": 3,
+        "text": "Spam protection without a visual puzzle (honeypot, rate limit, token).",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "Automated submissions are rejected; real users are not challenged.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CONT-04",
+        "n": 4,
+        "text": "Confirmation email sent to the visitor with a reference number.",
+        "prio": "Should",
+        "br": "BR-06",
+        "ac": "Email arrives within 2 minutes and shows the reference.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CONT-05",
+        "n": 5,
+        "text": "Form captures explicit consent and shows the 24-month retention notice before submission.",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "Submit is disabled until consent is ticked; notice text matches the privacy policy.",
+        "added": "2026-12-02"
+      },
+      {
+        "id": "FR-CONT-06",
+        "n": 6,
+        "text": "Enquiries from EU countries are routed to the EU privacy inbox.",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "A test enquiry with country Germany arrives in the EU inbox only.",
+        "added": "2026-12-02"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-CONT-01",
+        "text": "As a consumer I want my enquiry to reach the right team the first time.",
+        "frs": [
+          "FR-CONT-01"
+        ]
+      },
+      {
+        "id": "US-CONT-02",
+        "text": "As a privacy lead I want to know consent was given before data is stored.",
+        "frs": [
+          "FR-CONT-05"
+        ]
+      },
+      {
+        "id": "US-CONT-03",
+        "text": "As a screen-reader user I want clear errors when the form fails.",
+        "frs": [
+          "FR-CONT-02"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-CONT-01",
+        "name": "ContactForm",
+        "desc": "Fields, topic selector, accessible inline errors.",
+        "frs": [
+          "FR-CONT-01",
+          "FR-CONT-02"
+        ]
+      },
+      {
+        "id": "DC-CONT-02",
+        "name": "Submission pipeline",
+        "desc": "Rate limit, honeypot, signed token, storage, forwarding adapter.",
+        "frs": [
+          "FR-CONT-03",
+          "FR-CONT-01"
+        ]
+      },
+      {
+        "id": "DC-CONT-03",
+        "name": "Confirmation email template",
+        "desc": "Plain-text and HTML with reference number.",
+        "frs": [
+          "FR-CONT-04"
+        ]
+      }
+    ],
+    "test_cases": [],
+    "defects": [],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-06",
+        "planned_end": "2026-07-17",
+        "actual_start": "2026-07-06",
+        "actual_end": "2026-07-17",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Under Review",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": false
+          }
+        ],
+        "progress": 75.0,
+        "planned_start": "2026-07-20",
+        "planned_end": "2026-08-28",
+        "actual_start": "2026-07-20",
+        "actual_end": null,
+        "delayed": true,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-31",
+        "planned_end": "2026-11-20",
+        "actual_start": "2026-08-31",
+        "actual_end": "2026-11-20",
+        "delayed": false,
+        "at_risk": false,
+        "note": "Completed while Analysis was still approved. Analysis was reopened on 2026-12-02 (CR-004), so the Design approval is under impact assessment."
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": false
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": false
+          },
+          {
+            "text": "Build passing on main",
+            "met": false
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-04",
+        "planned_end": "2027-01-29",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": false
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": false
+          },
+          {
+            "text": "Client UAT approval by Laura Bennett and Hannah Lee (multi-approver)",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-02-01",
+        "planned_end": "2027-02-12",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-02-15",
+        "planned_end": "2027-02-22",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-02-22",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "NAV",
+    "name": "Global Navigation",
+    "category": "CAT-03",
+    "owner": "Michael Brown",
+    "priority": "Critical",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "CMS"
+    ],
+    "release": "REL-R1",
+    "progress": 100.0,
+    "current_phase": "Maintenance",
+    "health": "Healthy",
+    "requirements": [
+      {
+        "id": "FR-NAV-01",
+        "n": 1,
+        "text": "Header mega menu built from the CMS Menu type with five top-level sections.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "Menu changes in the CMS appear within 5 minutes; every page reachable in two clicks.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NAV-02",
+        "n": 2,
+        "text": "Mobile drawer below 1024 px with focus trap and Escape to close.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "Keyboard focus stays in the open drawer; Escape closes it and returns focus to the toggle.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NAV-03",
+        "n": 3,
+        "text": "Footer with legal links, social links and corporate address.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "Privacy, terms and cookie links present on every page.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NAV-04",
+        "n": 4,
+        "text": "Skip-to-content link as the first focusable element.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "First Tab press shows the link; activating it moves focus to main content.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-NAV-05",
+        "n": 5,
+        "text": "Breadcrumbs on every page below the homepage.",
+        "prio": "Should",
+        "br": "BR-01",
+        "ac": "Breadcrumb trail matches the menu hierarchy and uses aria-current.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-NAV-01",
+        "text": "As a journalist I want to reach News from any page in one click.",
+        "frs": [
+          "FR-NAV-01"
+        ]
+      },
+      {
+        "id": "US-NAV-02",
+        "text": "As a keyboard user I want to skip the menu and go straight to the content.",
+        "frs": [
+          "FR-NAV-04"
+        ]
+      },
+      {
+        "id": "US-NAV-03",
+        "text": "As a mobile visitor I want a menu that fits my screen.",
+        "frs": [
+          "FR-NAV-02"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-NAV-01",
+        "name": "SiteHeader / MegaMenu",
+        "desc": "Disclosure-pattern menu fed by GET /api/v1/menu.",
+        "frs": [
+          "FR-NAV-01"
+        ]
+      },
+      {
+        "id": "DC-NAV-02",
+        "name": "MobileDrawer",
+        "desc": "Off-canvas panel with focus trap.",
+        "frs": [
+          "FR-NAV-02"
+        ]
+      },
+      {
+        "id": "DC-NAV-03",
+        "name": "SiteFooter",
+        "desc": "Static legal links plus CMS-managed social links.",
+        "frs": [
+          "FR-NAV-03"
+        ]
+      },
+      {
+        "id": "DC-NAV-04",
+        "name": "SkipLink and Breadcrumbs",
+        "desc": "Shared layout components.",
+        "frs": [
+          "FR-NAV-04",
+          "FR-NAV-05"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-NAV-01",
+        "title": "Menu renders CMS structure",
+        "frs": [
+          "FR-NAV-01"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-07"
+      },
+      {
+        "id": "TC-NAV-02",
+        "title": "Drawer focus trap and Escape",
+        "frs": [
+          "FR-NAV-02"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-10-10"
+      },
+      {
+        "id": "TC-NAV-03",
+        "title": "Footer links on all templates",
+        "frs": [
+          "FR-NAV-03"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-13"
+      },
+      {
+        "id": "TC-NAV-04",
+        "title": "Skip link first in tab order",
+        "frs": [
+          "FR-NAV-04"
+        ],
+        "type": "Accessibility",
+        "result": "Pass",
+        "tester": "Sophia Taylor",
+        "executed": "2026-10-16"
+      },
+      {
+        "id": "TC-NAV-05",
+        "title": "Breadcrumb trail correctness",
+        "frs": [
+          "FR-NAV-05"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-19"
+      },
+      {
+        "id": "TC-NAV-06",
+        "title": "Cross-browser check (8 browser/OS pairs)",
+        "frs": [
+          "FR-NAV-01",
+          "FR-NAV-02"
+        ],
+        "type": "Compatibility",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-22"
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-NAV-01",
+        "title": "Mega menu closes when moving pointer diagonally",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-NAV-01",
+        "found": "2026-10-09",
+        "fixed": "2026-10-13",
+        "assignee": "Michael Brown",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-NAV-01"
+        ]
+      },
+      {
+        "id": "DEF-NAV-02",
+        "title": "Drawer scroll locked on iOS after rotation",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-NAV-02",
+        "found": "2026-10-14",
+        "fixed": "2026-10-19",
+        "assignee": "Michael Brown",
+        "reporter": "Sophia Taylor",
+        "frs": [
+          "FR-NAV-02"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-05-18",
+        "planned_end": "2026-05-29",
+        "actual_start": "2026-05-18",
+        "actual_end": "2026-05-29",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-01",
+        "planned_end": "2026-06-26",
+        "actual_start": "2026-06-01",
+        "actual_end": "2026-06-26",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-29",
+        "planned_end": "2026-07-31",
+        "actual_start": "2026-06-29",
+        "actual_end": "2026-07-31",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-03",
+        "planned_end": "2026-09-30",
+        "actual_start": "2026-08-03",
+        "actual_end": "2026-09-30",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": true
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": true
+          },
+          {
+            "text": "Client UAT approval",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-10-05",
+        "planned_end": "2026-10-30",
+        "actual_start": "2026-10-05",
+        "actual_end": "2026-10-30",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": true
+          },
+          {
+            "text": "Deployed to production",
+            "met": true
+          },
+          {
+            "text": "Production verification passed",
+            "met": true
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-11-02",
+        "planned_end": "2026-11-16",
+        "actual_start": "2026-11-02",
+        "actual_end": "2026-11-16",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": true
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": true
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": true
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": true
+          }
+        ],
+        "progress": null,
+        "planned_start": "2026-11-16",
+        "planned_end": "2027-05-31",
+        "actual_start": "2026-11-16",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "SRCH",
+    "name": "Search",
+    "category": "CAT-03",
+    "owner": "Olivia Martin",
+    "priority": "Medium",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "CMS",
+      "API",
+      "NEWS",
+      "PROD"
+    ],
+    "release": "REL-R3",
+    "progress": 45.8,
+    "current_phase": "Design",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-SRCH-01",
+        "n": 1,
+        "text": "Search box in header with suggestions after 3 characters.",
+        "prio": "Must",
+        "br": "BR-08",
+        "ac": "Up to 5 suggestions appear within 300 ms.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SRCH-02",
+        "n": 2,
+        "text": "Results grouped into Pages, Brands and News.",
+        "prio": "Must",
+        "br": "BR-08",
+        "ac": "Each group shows top 5 with a 'see all' link.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SRCH-03",
+        "n": 3,
+        "text": "Typo tolerance of one edit for words of 5+ letters.",
+        "prio": "Should",
+        "br": "BR-08",
+        "ac": "'pepsico sustainabilty' returns Sustainability first.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SRCH-04",
+        "n": 4,
+        "text": "Filters by content type and publish date.",
+        "prio": "Should",
+        "br": "BR-08",
+        "ac": "Filters combine and are kept in the URL.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SRCH-05",
+        "n": 5,
+        "text": "Zero-results page suggests popular searches and contact options.",
+        "prio": "Should",
+        "br": "BR-08",
+        "ac": "Shows 5 popular queries and a link to Contact Us.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-SRCH-06",
+        "n": 6,
+        "text": "Editors see top queries and zero-result queries for the last 30 days.",
+        "prio": "Could",
+        "br": "BR-02",
+        "ac": "Report available in CMS to Publishers and Admins.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-SRCH-01",
+        "text": "As a visitor I want to type a brand name and go straight to it.",
+        "frs": [
+          "FR-SRCH-01",
+          "FR-SRCH-02"
+        ]
+      },
+      {
+        "id": "US-SRCH-02",
+        "text": "As an editor I want to know which searches return nothing so I can add content.",
+        "frs": [
+          "FR-SRCH-06"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-SRCH-01",
+        "name": "Search index",
+        "desc": "OpenSearch index per content type, synced from CMS webhooks.",
+        "frs": [
+          "FR-SRCH-02",
+          "FR-SRCH-03"
+        ]
+      },
+      {
+        "id": "DC-SRCH-02",
+        "name": "SearchBox",
+        "desc": "Combobox pattern with live suggestions.",
+        "frs": [
+          "FR-SRCH-01"
+        ]
+      },
+      {
+        "id": "DC-SRCH-03",
+        "name": "Results page",
+        "desc": "Grouped results with filters and URL state.",
+        "frs": [
+          "FR-SRCH-02",
+          "FR-SRCH-04",
+          "FR-SRCH-05"
+        ]
+      },
+      {
+        "id": "DC-SRCH-04",
+        "name": "Analytics report",
+        "desc": "Query log aggregated nightly into the CMS.",
+        "frs": [
+          "FR-SRCH-06"
+        ]
+      }
+    ],
+    "test_cases": [],
+    "defects": [],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-06",
+        "planned_end": "2026-07-17",
+        "actual_start": "2026-07-06",
+        "actual_end": "2026-07-17",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-20",
+        "planned_end": "2026-08-28",
+        "actual_start": "2026-07-20",
+        "actual_end": "2026-08-28",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Under Review",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": false
+          }
+        ],
+        "progress": 75.0,
+        "planned_start": "2026-08-31",
+        "planned_end": "2026-12-04",
+        "actual_start": "2026-08-31",
+        "actual_end": null,
+        "delayed": true,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": false
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": false
+          },
+          {
+            "text": "Build passing on main",
+            "met": false
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2026-12-07",
+        "planned_end": "2027-01-29",
+        "actual_start": "2026-12-07",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": "Overlap: started while Design awaits client approval. Soft-gating warning acknowledged by Alex Morgan on 2026-12-08 (DEC-11)."
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": false
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": false
+          },
+          {
+            "text": "Client UAT approval",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-02-01",
+        "planned_end": "2027-02-12",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-02-15",
+        "planned_end": "2027-02-22",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-02-22",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "CMS",
+    "name": "Content Management System",
+    "category": "CAT-04",
+    "owner": "Daniel Thomas",
+    "priority": "Critical",
+    "approvers": [
+      "Laura Bennett",
+      "Hannah Lee"
+    ],
+    "depends_on": [],
+    "release": "REL-R1",
+    "progress": 100.0,
+    "current_phase": "Maintenance",
+    "health": "Attention",
+    "requirements": [
+      {
+        "id": "FR-CMS-01",
+        "n": 1,
+        "text": "Provide content types Page, Press Release, Brand, Leader, Report and Menu with validated fields.",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Each type can be created, edited and fetched through the API with field validation errors shown inline.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-02",
+        "n": 2,
+        "text": "Support draft, under review, scheduled and published states with optional scheduled publish time.",
+        "prio": "Must",
+        "br": "BR-07",
+        "ac": "An editor submits a draft; a publisher approves; scheduled items go live within 5 minutes of the set time.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-03",
+        "n": 3,
+        "text": "Media library stores images and PDFs with required alt text and automatic renditions (480, 960, 1920 px).",
+        "prio": "Must",
+        "br": "BR-02",
+        "ac": "Upload without alt text is rejected unless 'decorative' is ticked; three renditions are generated.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-04",
+        "n": 4,
+        "text": "Keep every saved version of an entry and allow rollback to any version.",
+        "prio": "Should",
+        "br": "BR-07",
+        "ac": "Rollback restores field values and records who rolled back and when.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-05",
+        "n": 5,
+        "text": "Generate preview links for unpublished entries that expire after 24 hours.",
+        "prio": "Should",
+        "br": "BR-02",
+        "ac": "Preview link shows the draft on the real page template; expired link returns 410.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-06",
+        "n": 6,
+        "text": "Editors sign in through the client identity provider using SAML 2.0.",
+        "prio": "Must",
+        "br": "BR-07",
+        "ac": "Valid IdP assertion creates a session; tampered or expired assertions are rejected.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-07",
+        "n": 7,
+        "text": "Role-based access with Viewer, Editor, Publisher and Admin roles.",
+        "prio": "Must",
+        "br": "BR-07",
+        "ac": "Each role can perform only the actions in the permission table; denied actions return 403.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-08",
+        "n": 8,
+        "text": "MFA is required for every sign-in (enforced by the IdP).",
+        "prio": "Must",
+        "br": "BR-07",
+        "ac": "Sign-in without the MFA claim in the assertion is rejected.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-09",
+        "n": 9,
+        "text": "Sessions expire after 30 minutes of inactivity.",
+        "prio": "Must",
+        "br": "BR-07",
+        "ac": "After 30 idle minutes the next request redirects to sign-in.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-CMS-10",
+        "n": 10,
+        "text": "Audit log records sign-ins, failed sign-ins and role changes for 12 months.",
+        "prio": "Should",
+        "br": "BR-07",
+        "ac": "Admins can filter the log by user and date and export it as CSV.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-CMS-01",
+        "text": "As an editor I want to schedule a press release so it goes live at the embargo time.",
+        "frs": [
+          "FR-CMS-02"
+        ]
+      },
+      {
+        "id": "US-CMS-02",
+        "text": "As a publisher I want to see what changed between versions before approving.",
+        "frs": [
+          "FR-CMS-02",
+          "FR-CMS-04"
+        ]
+      },
+      {
+        "id": "US-CMS-03",
+        "text": "As an editor I want to preview a draft on the real page before submitting it.",
+        "frs": [
+          "FR-CMS-05"
+        ]
+      },
+      {
+        "id": "US-CMS-04",
+        "text": "As a PepsiCo admin I want editors to use their company login so leavers lose access automatically.",
+        "frs": [
+          "FR-CMS-06",
+          "FR-CMS-08"
+        ]
+      },
+      {
+        "id": "US-CMS-05",
+        "text": "As a privacy lead I want to see who changed whose role and when.",
+        "frs": [
+          "FR-CMS-10"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-CMS-01",
+        "name": "Content model",
+        "desc": "Six content types with shared SEO and audit fields; references between Brand and Report.",
+        "frs": [
+          "FR-CMS-01"
+        ]
+      },
+      {
+        "id": "DC-CMS-02",
+        "name": "Editorial workflow",
+        "desc": "State machine draft -> under review -> scheduled/published; publish job polls every 5 minutes.",
+        "frs": [
+          "FR-CMS-02"
+        ]
+      },
+      {
+        "id": "DC-CMS-03",
+        "name": "Media pipeline",
+        "desc": "Upload to object storage, rendition worker, alt-text validator.",
+        "frs": [
+          "FR-CMS-03"
+        ]
+      },
+      {
+        "id": "DC-CMS-04",
+        "name": "Versioning service",
+        "desc": "Append-only version table; rollback writes a new version.",
+        "frs": [
+          "FR-CMS-04"
+        ]
+      },
+      {
+        "id": "DC-CMS-05",
+        "name": "Preview gateway",
+        "desc": "Signed preview tokens (24 h) bypass the API cache.",
+        "frs": [
+          "FR-CMS-05"
+        ]
+      },
+      {
+        "id": "DC-CMS-06",
+        "name": "SSO adapter",
+        "desc": "SAML service-provider module validating signature, audience, expiry and MFA claim.",
+        "frs": [
+          "FR-CMS-06",
+          "FR-CMS-08"
+        ]
+      },
+      {
+        "id": "DC-CMS-07",
+        "name": "Permission table",
+        "desc": "Static role-to-action map checked in API middleware; deny by default.",
+        "frs": [
+          "FR-CMS-07"
+        ]
+      },
+      {
+        "id": "DC-CMS-08",
+        "name": "Session manager",
+        "desc": "Server-side sessions in Redis with 30-minute sliding expiry.",
+        "frs": [
+          "FR-CMS-09"
+        ]
+      },
+      {
+        "id": "DC-CMS-09",
+        "name": "Audit log",
+        "desc": "Append-only table with 12-month retention job.",
+        "frs": [
+          "FR-CMS-10"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-CMS-01",
+        "title": "Create, edit and fetch each content type",
+        "frs": [
+          "FR-CMS-01"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-09-30"
+      },
+      {
+        "id": "TC-CMS-02",
+        "title": "Workflow transitions and role checks",
+        "frs": [
+          "FR-CMS-02"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-03"
+      },
+      {
+        "id": "TC-CMS-03",
+        "title": "Scheduled publish within 5 minutes",
+        "frs": [
+          "FR-CMS-02"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-06"
+      },
+      {
+        "id": "TC-CMS-04",
+        "title": "Alt text required on upload",
+        "frs": [
+          "FR-CMS-03"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-09"
+      },
+      {
+        "id": "TC-CMS-05",
+        "title": "Rendition sizes generated",
+        "frs": [
+          "FR-CMS-03"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-12"
+      },
+      {
+        "id": "TC-CMS-06",
+        "title": "Version rollback",
+        "frs": [
+          "FR-CMS-04"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-15"
+      },
+      {
+        "id": "TC-CMS-07",
+        "title": "Preview link expiry",
+        "frs": [
+          "FR-CMS-05"
+        ],
+        "type": "Security",
+        "result": "Pass",
+        "tester": "Grace Miller",
+        "executed": "2026-10-18"
+      },
+      {
+        "id": "TC-CMS-08",
+        "title": "Admin surface penetration test",
+        "frs": [
+          "FR-CMS-02",
+          "FR-CMS-05"
+        ],
+        "type": "Security",
+        "result": "Pass",
+        "tester": "Grace Miller",
+        "executed": "2026-10-21"
+      },
+      {
+        "id": "TC-CMS-09",
+        "title": "Valid SSO sign-in",
+        "frs": [
+          "FR-CMS-06"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-24"
+      },
+      {
+        "id": "TC-CMS-10",
+        "title": "Tampered assertion rejected",
+        "frs": [
+          "FR-CMS-06"
+        ],
+        "type": "Security",
+        "result": "Pass",
+        "tester": "Grace Miller",
+        "executed": "2026-10-27"
+      },
+      {
+        "id": "TC-CMS-11",
+        "title": "Role permission matrix",
+        "frs": [
+          "FR-CMS-07"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-09-28"
+      },
+      {
+        "id": "TC-CMS-12",
+        "title": "Missing MFA claim rejected",
+        "frs": [
+          "FR-CMS-08"
+        ],
+        "type": "Security",
+        "result": "Pass",
+        "tester": "Grace Miller",
+        "executed": "2026-10-01"
+      },
+      {
+        "id": "TC-CMS-13",
+        "title": "Idle timeout at 30 minutes",
+        "frs": [
+          "FR-CMS-09"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-04"
+      },
+      {
+        "id": "TC-CMS-14",
+        "title": "Audit log filter and export",
+        "frs": [
+          "FR-CMS-10"
+        ],
+        "type": "Functional",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-10-07"
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-CMS-01",
+        "title": "Scheduled item published 1 minute early due to timezone rounding",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-CMS-03",
+        "found": "2026-10-08",
+        "fixed": "2026-10-12",
+        "assignee": "Daniel Thomas",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-CMS-02"
+        ]
+      },
+      {
+        "id": "DEF-CMS-02",
+        "title": "Preview link still worked 2 minutes after expiry (cache)",
+        "sev": "High",
+        "prio": "P1",
+        "status": "Closed",
+        "tc": "TC-CMS-07",
+        "found": "2026-10-14",
+        "fixed": "2026-10-16",
+        "assignee": "Daniel Thomas",
+        "reporter": "Grace Miller",
+        "frs": [
+          "FR-CMS-05"
+        ]
+      },
+      {
+        "id": "DEF-CMS-03",
+        "title": "Rollback did not restore media references",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "Closed",
+        "tc": "TC-CMS-06",
+        "found": "2026-10-19",
+        "fixed": "2026-10-22",
+        "assignee": "Olivia Martin",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-CMS-04"
+        ]
+      },
+      {
+        "id": "DEF-CMS-04",
+        "title": "Publisher could delete media assets (should be Admin only)",
+        "sev": "High",
+        "prio": "P1",
+        "status": "Closed",
+        "tc": "TC-CMS-11",
+        "found": "2026-10-02",
+        "fixed": "2026-10-06",
+        "assignee": "Olivia Martin",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-CMS-07"
+        ]
+      },
+      {
+        "id": "DEF-CMS-05",
+        "title": "Audit CSV export missing time zone",
+        "sev": "Low",
+        "prio": "P3",
+        "status": "Closed",
+        "tc": "TC-CMS-14",
+        "found": "2026-10-08",
+        "fixed": "2026-10-09",
+        "assignee": "James Anderson",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-CMS-10"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-05-18",
+        "planned_end": "2026-05-29",
+        "actual_start": "2026-05-18",
+        "actual_end": "2026-05-29",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-01",
+        "planned_end": "2026-06-19",
+        "actual_start": "2026-06-01",
+        "actual_end": "2026-06-19",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-22",
+        "planned_end": "2026-07-24",
+        "actual_start": "2026-06-22",
+        "actual_end": "2026-07-24",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-27",
+        "planned_end": "2026-09-25",
+        "actual_start": "2026-07-27",
+        "actual_end": "2026-09-25",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": true
+          },
+          {
+            "text": "No open Critical/High defects and security test sign-off by the Security Engineer",
+            "met": true
+          },
+          {
+            "text": "Client UAT approval",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-09-28",
+        "planned_end": "2026-10-30",
+        "actual_start": "2026-09-28",
+        "actual_end": "2026-10-30",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": true
+          },
+          {
+            "text": "Deployed to production",
+            "met": true
+          },
+          {
+            "text": "Production verification passed",
+            "met": true
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-11-02",
+        "planned_end": "2026-11-16",
+        "actual_start": "2026-11-02",
+        "actual_end": "2026-11-16",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": true
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": true
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": true
+          }
+        ],
+        "progress": null,
+        "planned_start": "2026-11-16",
+        "planned_end": "2027-05-31",
+        "actual_start": "2026-11-16",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  },
+  {
+    "id": "API",
+    "name": "API Integration",
+    "category": "CAT-04",
+    "owner": "David Wilson",
+    "priority": "Critical",
+    "approvers": [
+      "Laura Bennett"
+    ],
+    "depends_on": [
+      "CMS"
+    ],
+    "release": "REL-R2",
+    "progress": 75.0,
+    "current_phase": "Testing",
+    "health": null,
+    "requirements": [
+      {
+        "id": "FR-API-01",
+        "n": 1,
+        "text": "Aggregation endpoints return page-ready content for each page template.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "Each page endpoint returns all blocks in one call, p95 under 300 ms.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-API-02",
+        "n": 2,
+        "text": "Ingest the nightly product feed and serve /products and /products/{slug}.",
+        "prio": "Must",
+        "br": "BR-03",
+        "ac": "Valid rows load; invalid rows are quarantined with a reason; endpoint reflects the latest successful load.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-API-03",
+        "n": 3,
+        "text": "Serve ESG metrics by pillar and year with source references.",
+        "prio": "Must",
+        "br": "BR-05",
+        "ac": "Every metric value includes source and reporting year.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-API-04",
+        "n": 4,
+        "text": "Accept contact submissions, validate them and forward through a CRM adapter.",
+        "prio": "Must",
+        "br": "BR-06",
+        "ac": "Valid submission returns 202 and is stored; invalid returns 422 with field errors.",
+        "added": "2026-01-01"
+      },
+      {
+        "id": "FR-API-05",
+        "n": 5,
+        "text": "Cache responses in Redis and rate-limit public endpoints.",
+        "prio": "Must",
+        "br": "BR-01",
+        "ac": "Cache hit ratio above 80% on page endpoints; more than 60 requests/min per IP to /contact returns 429.",
+        "added": "2026-01-01"
+      }
+    ],
+    "user_stories": [
+      {
+        "id": "US-API-01",
+        "text": "As a frontend developer I want one call per page so pages load fast.",
+        "frs": [
+          "FR-API-01"
+        ]
+      },
+      {
+        "id": "US-API-02",
+        "text": "As a brand manager I want product data on the site to match the source feed by the next morning.",
+        "frs": [
+          "FR-API-02"
+        ]
+      },
+      {
+        "id": "US-API-03",
+        "text": "As a sustainability manager I want every published figure to show its source.",
+        "frs": [
+          "FR-API-03"
+        ]
+      }
+    ],
+    "design_components": [
+      {
+        "id": "DC-API-01",
+        "name": "Gateway",
+        "desc": "NestJS service with OpenAPI 3.1 contract, versioned under /api/v1.",
+        "frs": [
+          "FR-API-01",
+          "FR-API-05"
+        ]
+      },
+      {
+        "id": "DC-API-02",
+        "name": "Feed ingester",
+        "desc": "Nightly job: download, validate against JSON schema, quarantine, upsert.",
+        "frs": [
+          "FR-API-02"
+        ]
+      },
+      {
+        "id": "DC-API-03",
+        "name": "ESG module",
+        "desc": "Read model of metrics by pillar/year with source table.",
+        "frs": [
+          "FR-API-03"
+        ]
+      },
+      {
+        "id": "DC-API-04",
+        "name": "Contact pipeline",
+        "desc": "Validation, rate limit, store, forward through adapter interface.",
+        "frs": [
+          "FR-API-04"
+        ]
+      },
+      {
+        "id": "DC-API-05",
+        "name": "Cache layer",
+        "desc": "Redis with tag-based invalidation from CMS webhooks.",
+        "frs": [
+          "FR-API-05"
+        ]
+      }
+    ],
+    "test_cases": [
+      {
+        "id": "TC-API-01",
+        "title": "Page endpoints return complete blocks",
+        "frs": [
+          "FR-API-01"
+        ],
+        "type": "Integration",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-18"
+      },
+      {
+        "id": "TC-API-02",
+        "title": "Product feed ingestion with quarantine",
+        "frs": [
+          "FR-API-02"
+        ],
+        "type": "Integration",
+        "result": "Fail",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-21"
+      },
+      {
+        "id": "TC-API-03",
+        "title": "ESG metrics with sources",
+        "frs": [
+          "FR-API-03"
+        ],
+        "type": "Integration",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-24"
+      },
+      {
+        "id": "TC-API-04",
+        "title": "Contact submission validation and forwarding",
+        "frs": [
+          "FR-API-04"
+        ],
+        "type": "Integration",
+        "result": "Pass",
+        "tester": "Ethan Davis",
+        "executed": "2026-11-27"
+      },
+      {
+        "id": "TC-API-05",
+        "title": "Cache hit ratio and 429 on rate limit",
+        "frs": [
+          "FR-API-05"
+        ],
+        "type": "Performance",
+        "result": "Pass",
+        "tester": "Noah Wilson",
+        "executed": "2026-11-30"
+      },
+      {
+        "id": "TC-API-06",
+        "title": "Load test p95 under 300 ms at 200 req/s",
+        "frs": [
+          "FR-API-01"
+        ],
+        "type": "Performance",
+        "result": "Pass",
+        "tester": "Noah Wilson",
+        "executed": "2026-12-03"
+      },
+      {
+        "id": "TC-API-07",
+        "title": "API security test (auth, injection, rate limit)",
+        "frs": [
+          "FR-API-04",
+          "FR-API-05"
+        ],
+        "type": "Security",
+        "result": "Pass",
+        "tester": "Grace Miller",
+        "executed": "2026-12-06"
+      },
+      {
+        "id": "TC-API-08",
+        "title": "Consumer contract tests for product pages",
+        "frs": [
+          "FR-API-02"
+        ],
+        "type": "Contract",
+        "result": "Not Run",
+        "tester": "Ethan Davis",
+        "executed": null
+      }
+    ],
+    "defects": [
+      {
+        "id": "DEF-API-01",
+        "title": "Feed import rejects files that start with a UTF-8 byte-order mark",
+        "sev": "Medium",
+        "prio": "P2",
+        "status": "In Progress",
+        "tc": "TC-API-02",
+        "found": "2026-12-04",
+        "fixed": null,
+        "assignee": "James Anderson",
+        "reporter": "Ethan Davis",
+        "frs": [
+          "FR-API-02"
+        ]
+      },
+      {
+        "id": "DEF-API-02",
+        "title": "429 response missing Retry-After header",
+        "sev": "Low",
+        "prio": "P3",
+        "status": "Closed",
+        "tc": "TC-API-05",
+        "found": "2026-11-20",
+        "fixed": "2026-11-23",
+        "assignee": "Noah Wilson",
+        "reporter": "Noah Wilson",
+        "frs": [
+          "FR-API-05"
+        ]
+      }
+    ],
+    "phases": [
+      {
+        "index": 1,
+        "name": "Planning",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Module scope statement approved by the Project Manager",
+            "met": true
+          },
+          {
+            "text": "Effort and resource estimate recorded",
+            "met": true
+          },
+          {
+            "text": "Planned dates set for all seven phases",
+            "met": true
+          },
+          {
+            "text": "Client acknowledgment recorded",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-05-25",
+        "planned_end": "2026-06-05",
+        "actual_start": "2026-05-25",
+        "actual_end": "2026-06-05",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 2,
+        "name": "Analysis (Requirements Gathering)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "Functional requirements documented",
+            "met": true
+          },
+          {
+            "text": "Non-functional requirements referenced",
+            "met": true
+          },
+          {
+            "text": "Every requirement has acceptance criteria",
+            "met": true
+          },
+          {
+            "text": "Client approval of requirements",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-06-08",
+        "planned_end": "2026-07-10",
+        "actual_start": "2026-06-08",
+        "actual_end": "2026-07-10",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 3,
+        "name": "Design",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "UI/UX design complete",
+            "met": true
+          },
+          {
+            "text": "Technical design (components, APIs, data) documented",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to a design element",
+            "met": true
+          },
+          {
+            "text": "Client approval of design",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-07-13",
+        "planned_end": "2026-08-21",
+        "actual_start": "2026-07-13",
+        "actual_end": "2026-08-21",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 4,
+        "name": "Development (Implementation)",
+        "status": "Completed",
+        "criteria": [
+          {
+            "text": "All planned development tasks completed",
+            "met": true
+          },
+          {
+            "text": "Code reviewed and merged to main",
+            "met": true
+          },
+          {
+            "text": "Build passing on main",
+            "met": true
+          },
+          {
+            "text": "Every requirement linked to an implementation item",
+            "met": true
+          }
+        ],
+        "progress": 100.0,
+        "planned_start": "2026-08-24",
+        "planned_end": "2026-11-13",
+        "actual_start": "2026-08-24",
+        "actual_end": "2026-11-13",
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 5,
+        "name": "Testing",
+        "status": "In Progress",
+        "criteria": [
+          {
+            "text": "Test plan approved by the QA Lead",
+            "met": true
+          },
+          {
+            "text": "Every requirement has a passing test",
+            "met": false
+          },
+          {
+            "text": "No open Critical or High defects",
+            "met": true
+          },
+          {
+            "text": "Client UAT approval",
+            "met": false
+          }
+        ],
+        "progress": 50.0,
+        "planned_start": "2026-11-16",
+        "planned_end": "2026-12-18",
+        "actual_start": "2026-11-16",
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 6,
+        "name": "Deployment",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Release checklist complete",
+            "met": false
+          },
+          {
+            "text": "Deployed to production",
+            "met": false
+          },
+          {
+            "text": "Production verification passed",
+            "met": false
+          },
+          {
+            "text": "PM sign-off and client acknowledgment recorded",
+            "met": false
+          }
+        ],
+        "progress": 0.0,
+        "planned_start": "2027-01-18",
+        "planned_end": "2027-01-25",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      },
+      {
+        "index": 7,
+        "name": "Maintenance",
+        "status": "Not Started",
+        "criteria": [
+          {
+            "text": "Monitoring and alerting configured",
+            "met": false
+          },
+          {
+            "text": "Service-level objectives met in the last 30 days",
+            "met": false
+          },
+          {
+            "text": "No open P1 or P2 incidents",
+            "met": false
+          },
+          {
+            "text": "Change requests triaged within 5 working days",
+            "met": false
+          }
+        ],
+        "progress": null,
+        "planned_start": "2027-01-25",
+        "planned_end": "2027-05-31",
+        "actual_start": null,
+        "actual_end": null,
+        "delayed": false,
+        "at_risk": false,
+        "note": ""
+      }
+    ]
+  }
+]

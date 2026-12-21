@@ -1,0 +1,41 @@
+{
+  "id": "5:74",
+  "name": "app-shell-template",
+  "type": "frame",
+  "pageId": "0:1",
+  "pageName": "Design System",
+  "group": "SKIP",
+  "bounds": {
+    "x": 1964,
+    "y": -800,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 13,
+  "flags": [
+    "duplicate-or-reference-page"
+  ],
+  "xmlPreviewLineCount": 20,
+  "xmlTree": [
+    "  <frame id=\"5:74\" name=\"app-shell-template\" x=\"1964\" y=\"-800\" width=\"1440\" height=\"900\">",
+    "    <instance id=\"5:539\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"900\" />",
+    "    <frame id=\"5:76\" name=\"main\" x=\"240\" y=\"0\" width=\"1200\" height=\"900\">",
+    "      <instance id=\"5:559\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1200\" height=\"72\" />",
+    "      <frame id=\"5:78\" name=\"project-progress\" x=\"0\" y=\"72\" width=\"1200\" height=\"780\">",
+    "        <frame id=\"5:565\" name=\"project-heading\" x=\"48\" y=\"48\" width=\"1104\" height=\"80\">",
+    "          <text id=\"5:566\" name=\"tbd\" x=\"0\" y=\"0\" width=\"87\" height=\"48\" />",
+    "          <text id=\"5:567\" name=\"a-software-delivery-team-and-its-clients-follow-a-project-s-progress-through-7-sdlc-phases\" x=\"0\" y=\"56\" width=\"1104\" height=\"24\" />",
+    "        </frame>",
+    "        <frame id=\"5:568\" name=\"project-modules\" x=\"48\" y=\"160\" width=\"1104\" height=\"428\">",
+    "          <instance id=\"5:569\" name=\"module-card\" x=\"0\" y=\"0\" width=\"540\" height=\"428\" />",
+    "          <instance id=\"5:619\" name=\"module-card\" x=\"564\" y=\"0\" width=\"540\" height=\"428\" />",
+    "        </frame>",
+    "      </frame>",
+    "      <frame id=\"5:79\" name=\"screen-footer\" x=\"0\" y=\"852\" width=\"1200\" height=\"48\">",
+    "        <text id=\"5:669\" name=\"sdlc-command-center\" x=\"48\" y=\"16\" width=\"136\" height=\"16\" />",
+    "        <text id=\"5:670\" name=\"concept-sample-data\" x=\"1021\" y=\"16\" width=\"131\" height=\"16\" />",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

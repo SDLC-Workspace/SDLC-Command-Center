@@ -1,0 +1,36 @@
+{
+  "id": "68:266",
+  "name": "S-shell / Home / 1440",
+  "type": "frame",
+  "pageId": "9:273",
+  "pageName": "03 Shell",
+  "group": "A",
+  "bounds": {
+    "x": 2064,
+    "y": 312,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 9,
+  "flags": [
+    "used-in-step-2"
+  ],
+  "xmlPreviewLineCount": 15,
+  "xmlTree": [
+    "  <frame id=\"68:266\" name=\"S-shell / Home / 1440\" x=\"2064\" y=\"312\" width=\"1440\" height=\"900\">",
+    "    <instance id=\"68:267\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"900\" />",
+    "    <frame id=\"68:315\" name=\"main\" x=\"240\" y=\"0\" width=\"1200\" height=\"900\">",
+    "      <instance id=\"68:316\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1200\" height=\"72\" />",
+    "      <frame id=\"68:346\" name=\"workspace-area\" x=\"0\" y=\"72\" width=\"1200\" height=\"828\">",
+    "        <frame id=\"68:347\" name=\"workspace-guide\" x=\"48\" y=\"48\" width=\"1104\" height=\"688\">",
+    "          <text id=\"68:348\" name=\"workspace-label\" x=\"16\" y=\"16\" width=\"65\" height=\"16\" />",
+    "        </frame>",
+    "        <frame id=\"68:349\" name=\"footer\" x=\"48\" y=\"760\" width=\"1104\" height=\"20\">",
+    "          <text id=\"68:350\" name=\"wordmark\" x=\"0\" y=\"0\" width=\"158\" height=\"20\" />",
+    "          <text id=\"68:351\" name=\"sample-data-note\" x=\"953\" y=\"0\" width=\"151\" height=\"20\" />",
+    "        </frame>",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "70:332",
+  "name": "S-shell / 1280",
+  "type": "frame",
+  "pageId": "9:273",
+  "pageName": "03 Shell",
+  "group": "A",
+  "bounds": {
+    "x": 3552,
+    "y": 312,
+    "width": 1280,
+    "height": 800
+  },
+  "childrenCount": 12,
+  "flags": [],
+  "xmlPreviewLineCount": 20,
+  "xmlTree": [
+    "  <frame id=\"70:332\" name=\"S-shell / 1280\" x=\"3552\" y=\"312\" width=\"1280\" height=\"800\">",
+    "    <instance id=\"70:333\" name=\"sidebar\" x=\"0\" y=\"0\" width=\"240\" height=\"800\" />",
+    "    <frame id=\"70:334\" name=\"main\" x=\"240\" y=\"0\" width=\"1040\" height=\"800\">",
+    "      <instance id=\"70:335\" name=\"top-bar\" x=\"0\" y=\"0\" width=\"1040\" height=\"72\" />",
+    "      <frame id=\"70:336\" name=\"workspace-area\" x=\"0\" y=\"72\" width=\"1040\" height=\"728\">",
+    "        <frame id=\"70:2342\" name=\"Workspace and reserved rail\" x=\"48\" y=\"48\" width=\"944\" height=\"588\">",
+    "          <frame id=\"70:337\" name=\"workspace-guide\" x=\"0\" y=\"0\" width=\"600\" height=\"588\">",
+    "            <text id=\"70:338\" name=\"workspace-label\" x=\"16\" y=\"16\" width=\"65\" height=\"16\" />",
+    "          </frame>",
+    "          <frame id=\"70:2343\" name=\"Right rail · Reserved\" x=\"624\" y=\"0\" width=\"320\" height=\"588\">",
+    "            <text id=\"70:2344\" name=\"Right rail label\" x=\"16\" y=\"16\" width=\"51\" height=\"16\" />",
+    "          </frame>",
+    "        </frame>",
+    "        <frame id=\"70:339\" name=\"footer\" x=\"48\" y=\"660\" width=\"944\" height=\"20\">",
+    "          <text id=\"70:340\" name=\"wordmark\" x=\"0\" y=\"0\" width=\"158\" height=\"20\" />",
+    "          <text id=\"70:341\" name=\"sample-data-note\" x=\"793\" y=\"0\" width=\"151\" height=\"20\" />",
+    "        </frame>",
+    "      </frame>",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "173:3122",
+  "name": "S29 Error / 500",
+  "type": "frame",
+  "pageId": "9:277",
+  "pageName": "07 Auth and Admin",
+  "group": "B",
+  "bounds": {
+    "x": 1520,
+    "y": 7260,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 6,
+  "flags": [],
+  "xmlPreviewLineCount": 10,
+  "xmlTree": [
+    "  <frame id=\"173:3122\" name=\"S29 Error / 500\" x=\"1520\" y=\"7260\" width=\"1440\" height=\"900\">",
+    "    <frame id=\"173:3123\" name=\"Error message\" x=\"553\" y=\"354\" width=\"334\" height=\"192\">",
+    "      <text id=\"173:3252\" name=\"SDLC Command Center wordmark\" x=\"40\" y=\"0\" width=\"254\" height=\"32\" />",
+    "      <frame id=\"173:3253\" name=\"Error title and guidance\" x=\"0\" y=\"56\" width=\"334\" height=\"72\">",
+    "        <text id=\"173:3254\" name=\"Something went wrong.\" x=\"1\" y=\"0\" width=\"332\" height=\"40\" />",
+    "        <text id=\"173:3255\" name=\"We couldn’t load this page. Please try again.\" x=\"0\" y=\"48\" width=\"334\" height=\"24\" />",
+    "      </frame>",
+    "      <instance id=\"173:3256\" name=\"Try again\" x=\"111\" y=\"152\" width=\"112\" height=\"40\" />",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

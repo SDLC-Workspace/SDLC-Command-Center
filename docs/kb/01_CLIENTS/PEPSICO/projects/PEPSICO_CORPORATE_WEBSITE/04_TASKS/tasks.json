@@ -1,0 +1,4550 @@
+[
+  {
+    "id": "T091",
+    "mod": "PROJECT",
+    "ph": 1,
+    "phase_name": "Planning",
+    "title": "Prepare project charter and governance model",
+    "desc": "Draft the charter, objectives, success criteria and governance with PepsiCo.",
+    "who": "Alex Morgan",
+    "rev": "Rachel Kim",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-05-04",
+    "due": "2026-05-15",
+    "done": "2026-05-14",
+    "est": 40,
+    "act": 38,
+    "deps": [],
+    "fr": [],
+    "accept": "Charter approved by sponsor and client lead.",
+    "deliv": "PCW-PLN-001 Project Charter v1.0",
+    "note": "Charter written with Laura Bennett's input and approved at kickoff follow-up. Governance cadence (weekly status, monthly steering) agreed.",
+    "created": "2026-04-29",
+    "updated": "2026-05-14",
+    "history": [
+      [
+        "2026-04-29",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-05-04",
+        "In Progress",
+        "Alex Morgan",
+        "Work started"
+      ],
+      [
+        "2026-05-14",
+        "Completed",
+        "Alex Morgan",
+        "Charter written with Laura Bennett's input and approved at kickoff follow-up. Governance cadence (weekly status, monthly steering) agreed."
+      ]
+    ]
+  },
+  {
+    "id": "T092",
+    "mod": "PROJECT",
+    "ph": 1,
+    "phase_name": "Planning",
+    "title": "Baseline budget, resource plan and master timeline",
+    "desc": "Build the budget, team allocation and release-wave timeline.",
+    "who": "Alex Morgan",
+    "rev": "Rachel Kim",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-05-15",
+    "due": "2026-05-22",
+    "done": "2026-05-22",
+    "est": 48,
+    "act": 52,
+    "deps": [
+      "T091"
+    ],
+    "fr": [],
+    "accept": "Budget and timeline baselined and acknowledged by client.",
+    "deliv": "PCW-BUD-001, PCW-PLN-005, PCW-TML-001",
+    "note": "Baselines completed; release waves R1-R3 proposed and later confirmed in DEC-03. Contingency set at 10%.",
+    "created": "2026-05-10",
+    "updated": "2026-05-22",
+    "history": [
+      [
+        "2026-05-10",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-05-15",
+        "In Progress",
+        "Alex Morgan",
+        "Work started"
+      ],
+      [
+        "2026-05-22",
+        "Completed",
+        "Alex Morgan",
+        "Baselines completed; release waves R1-R3 proposed and later confirmed in DEC-03. Contingency set at 10%."
+      ]
+    ]
+  },
+  {
+    "id": "T093",
+    "mod": "PROJECT",
+    "ph": 1,
+    "phase_name": "Planning",
+    "title": "Feasibility study",
+    "desc": "Assess technical, operational and financial feasibility of the headless CMS approach.",
+    "who": "David Wilson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-05-04",
+    "due": "2026-05-20",
+    "done": "2026-05-19",
+    "est": 56,
+    "act": 60,
+    "deps": [],
+    "fr": [],
+    "accept": "Study concludes feasible with listed risks.",
+    "deliv": "PCW-PLN-003 Feasibility Study v1.0",
+    "note": "Study complete: feasible in 9 months with a six-person core team. Recommended headless CMS and wave releases.",
+    "created": "2026-04-29",
+    "updated": "2026-05-19",
+    "history": [
+      [
+        "2026-04-29",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-05-04",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ],
+      [
+        "2026-05-19",
+        "Completed",
+        "David Wilson",
+        "Study complete: feasible in 9 months with a six-person core team. Recommended headless CMS and wave releases."
+      ]
+    ]
+  },
+  {
+    "id": "T001",
+    "mod": "CMS",
+    "ph": 1,
+    "phase_name": "Planning",
+    "title": "Define CMS content model scope",
+    "desc": "Agree which content types and workflows the CMS must support.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-05-18",
+    "due": "2026-05-27",
+    "done": "2026-05-27",
+    "est": 16,
+    "act": 14,
+    "deps": [],
+    "fr": [],
+    "accept": "Scope statement approved by PM.",
+    "deliv": "CMS scope statement",
+    "note": "Scope agreed: six content types, a four-state workflow and SSO-only access. Out-of-scope items recorded.",
+    "created": "2026-05-13",
+    "updated": "2026-05-27",
+    "history": [
+      [
+        "2026-05-13",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-05-18",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-05-27",
+        "Completed",
+        "Sarah Johnson",
+        "Scope agreed: six content types, a four-state workflow and SSO-only access. Out-of-scope items recorded."
+      ]
+    ]
+  },
+  {
+    "id": "T011",
+    "mod": "CMS",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Confirm SSO and role requirements with PepsiCo IT",
+    "desc": "Workshop with Hannah Lee's team to settle IdP details and roles.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-06-01",
+    "due": "2026-06-12",
+    "done": "2026-06-12",
+    "est": 12,
+    "act": 14,
+    "deps": [],
+    "fr": [],
+    "accept": "SSO and roles documented and agreed.",
+    "deliv": "SRS section CMS-F06 to F10",
+    "note": "Confirmed SAML 2.0 with MFA at the IdP and four roles. Added 30-minute idle timeout and 12-month audit log after the privacy review.",
+    "created": "2026-05-27",
+    "updated": "2026-06-12",
+    "history": [
+      [
+        "2026-05-27",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-06-01",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-06-12",
+        "Completed",
+        "Sarah Johnson",
+        "Confirmed SAML 2.0 with MFA at the IdP and four roles. Added 30-minute idle timeout and 12-month audit log after the privacy review."
+      ]
+    ]
+  },
+  {
+    "id": "T002",
+    "mod": "CMS",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Design content types and editorial workflow",
+    "desc": "Define fields, relations and the draft-to-publish state machine.",
+    "who": "David Wilson",
+    "rev": "Sarah Johnson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-06-22",
+    "due": "2026-07-17",
+    "done": "2026-07-16",
+    "est": 40,
+    "act": 44,
+    "deps": [
+      "T011"
+    ],
+    "fr": [],
+    "accept": "Design reviewed by the architecture board.",
+    "deliv": "CMS design specification v1.1",
+    "note": "Content model and workflow documented and reviewed in the architecture board on 28 July; scheduler design added.",
+    "created": "2026-06-17",
+    "updated": "2026-07-16",
+    "history": [
+      [
+        "2026-06-17",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-06-22",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ],
+      [
+        "2026-07-16",
+        "Completed",
+        "David Wilson",
+        "Content model and workflow documented and reviewed in the architecture board on 28 July; scheduler design added."
+      ]
+    ]
+  },
+  {
+    "id": "T094",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Set up CI/CD pipeline and Dev/Staging/Prod environments",
+    "desc": "Create build, test and deploy pipelines for all repositories.",
+    "who": "Noah Wilson",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-07-27",
+    "due": "2026-08-14",
+    "done": "2026-08-13",
+    "est": 56,
+    "act": 54,
+    "deps": [],
+    "fr": [],
+    "accept": "Pipeline builds, tests and deploys to staging on merge.",
+    "deliv": "Pipeline definitions, environment runbook",
+    "note": "Pipelines running for pcw-cms, pcw-api and pcw-frontend. Staging deploys on merge; production needs approval. Lint, type and axe checks run on every pull request.",
+    "created": "2026-07-22",
+    "updated": "2026-08-13",
+    "history": [
+      [
+        "2026-07-22",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-27",
+        "In Progress",
+        "Noah Wilson",
+        "Work started"
+      ],
+      [
+        "2026-08-12",
+        "Under Review",
+        "Noah Wilson",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-08-13",
+        "Completed",
+        "Noah Wilson",
+        "Pipelines running for pcw-cms, pcw-api and pcw-frontend. Staging deploys on merge; production needs approval. Lint, type and axe checks run on every pull request."
+      ]
+    ]
+  },
+  {
+    "id": "T006",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "PostgreSQL schema, migrations and nightly backups",
+    "desc": "Create the CMS schema, migration scripts and backup job.",
+    "who": "James Anderson",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-07-27",
+    "due": "2026-08-14",
+    "done": "2026-08-13",
+    "est": 32,
+    "act": 30,
+    "deps": [],
+    "fr": [
+      "FR-CMS-04"
+    ],
+    "accept": "Migrations run cleanly; backup and restore tested.",
+    "deliv": "Schema migrations, backup runbook",
+    "note": "Schema and migrations delivered. Nightly backups keep 35 days; test restore to staging took 11 minutes.",
+    "created": "2026-07-22",
+    "updated": "2026-08-13",
+    "history": [
+      [
+        "2026-07-22",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-27",
+        "In Progress",
+        "James Anderson",
+        "Work started"
+      ],
+      [
+        "2026-08-12",
+        "Under Review",
+        "James Anderson",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-08-13",
+        "Completed",
+        "James Anderson",
+        "Schema and migrations delivered. Nightly backups keep 35 days; test restore to staging took 11 minutes."
+      ]
+    ]
+  },
+  {
+    "id": "T003",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Implement content types (Page, Press Release, Brand, Leader, Report, Menu)",
+    "desc": "Build the six content types with validation.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-07-27",
+    "due": "2026-08-21",
+    "done": "2026-08-20",
+    "est": 64,
+    "act": 70,
+    "deps": [],
+    "fr": [
+      "FR-CMS-01"
+    ],
+    "accept": "All types create, edit and fetch with validation errors.",
+    "deliv": "pcw-cms#21 merged",
+    "note": "Implemented all six content types with field validation and shared SEO fields. Added unit tests; 3 review comments resolved before merge.",
+    "created": "2026-07-22",
+    "updated": "2026-08-20",
+    "history": [
+      [
+        "2026-07-22",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-27",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-08-19",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-08-20",
+        "Completed",
+        "Daniel Thomas",
+        "Implemented all six content types with field validation and shared SEO fields. Added unit tests; 3 review comments resolved before merge."
+      ]
+    ]
+  },
+  {
+    "id": "T012",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Integrate SAML 2.0 SSO with the client identity provider",
+    "desc": "Build the SAML adapter with MFA claim, idle timeout and signature checks.",
+    "who": "Daniel Thomas",
+    "rev": "Grace Miller",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-07-27",
+    "due": "2026-08-21",
+    "done": "2026-08-20",
+    "est": 40,
+    "act": 46,
+    "deps": [],
+    "fr": [
+      "FR-CMS-06",
+      "FR-CMS-08",
+      "FR-CMS-09"
+    ],
+    "accept": "Valid assertions sign in; tampered, expired or MFA-less assertions are rejected.",
+    "deliv": "pcw-cms#25 merged",
+    "note": "SSO working against the sample IdP. Added clock-skew tolerance of 2 minutes and a 30-minute sliding session. Security review by Grace passed with two comments fixed.",
+    "created": "2026-07-22",
+    "updated": "2026-08-20",
+    "history": [
+      [
+        "2026-07-22",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-27",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-08-19",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by Grace Miller"
+      ],
+      [
+        "2026-08-20",
+        "Completed",
+        "Daniel Thomas",
+        "SSO working against the sample IdP. Added clock-skew tolerance of 2 minutes and a 30-minute sliding session. Security review by Grace passed with two comments fixed."
+      ]
+    ]
+  },
+  {
+    "id": "T013",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Role-based access control: Viewer, Editor, Publisher, Admin",
+    "desc": "Implement the permission table as deny-by-default middleware.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-11",
+    "done": "2026-09-10",
+    "est": 36,
+    "act": 34,
+    "deps": [
+      "T012"
+    ],
+    "fr": [
+      "FR-CMS-07"
+    ],
+    "accept": "Every endpoint is checked against the permission table.",
+    "deliv": "pcw-cms#31 merged",
+    "note": "RBAC middleware merged. New endpoints are denied unless explicitly mapped. 41 unit tests cover the role matrix.",
+    "created": "2026-08-19",
+    "updated": "2026-09-10",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-09",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-10",
+        "Completed",
+        "Olivia Martin",
+        "RBAC middleware merged. New endpoints are denied unless explicitly mapped. 41 unit tests cover the role matrix."
+      ]
+    ]
+  },
+  {
+    "id": "T014",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Admin audit log for sign-ins and role changes",
+    "desc": "Append-only log, CSV export and 12-month retention job.",
+    "who": "James Anderson",
+    "rev": "Grace Miller",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-11",
+    "done": "2026-09-11",
+    "est": 24,
+    "act": 22,
+    "deps": [
+      "T012"
+    ],
+    "fr": [
+      "FR-CMS-10"
+    ],
+    "accept": "Admins filter and export the log; old rows are purged after 12 months.",
+    "deliv": "pcw-cms#33 merged",
+    "note": "Audit log delivered with filters and CSV export. Retention job tested on staging with back-dated rows.",
+    "created": "2026-08-19",
+    "updated": "2026-09-11",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "James Anderson",
+        "Work started"
+      ],
+      [
+        "2026-09-10",
+        "Under Review",
+        "James Anderson",
+        "Submitted for review by Grace Miller"
+      ],
+      [
+        "2026-09-11",
+        "Completed",
+        "James Anderson",
+        "Audit log delivered with filters and CSV export. Retention job tested on staging with back-dated rows."
+      ]
+    ]
+  },
+  {
+    "id": "T004",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Draft-review-publish workflow with scheduled publishing",
+    "desc": "State machine, role checks and the scheduler job.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-18",
+    "done": "2026-09-17",
+    "est": 48,
+    "act": 52,
+    "deps": [
+      "T003"
+    ],
+    "fr": [
+      "FR-CMS-02",
+      "FR-CMS-05"
+    ],
+    "accept": "Scheduled items go live within 5 minutes; preview links expire after 24 hours.",
+    "deliv": "pcw-cms#34 merged",
+    "note": "Workflow, scheduler and 24-hour preview links implemented. Scheduler polls every 5 minutes. Handed to QA with a test data pack.",
+    "created": "2026-08-19",
+    "updated": "2026-09-17",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-09-16",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-17",
+        "Completed",
+        "Daniel Thomas",
+        "Workflow, scheduler and 24-hour preview links implemented. Scheduler polls every 5 minutes. Handed to QA with a test data pack."
+      ]
+    ]
+  },
+  {
+    "id": "T005",
+    "mod": "CMS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Media library with mandatory alt text and image renditions",
+    "desc": "Upload pipeline, three renditions and alt-text validation.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-18",
+    "done": "2026-09-17",
+    "est": 40,
+    "act": 38,
+    "deps": [],
+    "fr": [
+      "FR-CMS-03"
+    ],
+    "accept": "Alt text is required unless marked decorative; renditions generated.",
+    "deliv": "pcw-cms#38 merged",
+    "note": "Media pipeline merged. Rendition worker produces 480, 960 and 1920 px versions within 10 seconds of upload.",
+    "created": "2026-08-19",
+    "updated": "2026-09-17",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-16",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-17",
+        "Completed",
+        "Olivia Martin",
+        "Media pipeline merged. Rendition worker produces 480, 960 and 1920 px versions within 10 seconds of upload."
+      ]
+    ]
+  },
+  {
+    "id": "T007",
+    "mod": "CMS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Execute CMS functional and workflow test cases",
+    "desc": "Run functional, workflow and rollback test cases.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-16",
+    "done": "2026-10-15",
+    "est": 40,
+    "act": 42,
+    "deps": [
+      "T004",
+      "T005"
+    ],
+    "fr": [],
+    "accept": "All CMS test cases executed and defects logged.",
+    "deliv": "Test execution report",
+    "note": "Executed 8 CMS cases. Logged 3 defects (preview expiry cache, early scheduled publish, rollback media references); all retested and verified by 22 Oct.",
+    "created": "2026-09-23",
+    "updated": "2026-10-15",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-10-14",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-15",
+        "Completed",
+        "Ethan Davis",
+        "Executed 8 CMS cases. Logged 3 defects (preview expiry cache, early scheduled publish, rollback media references); all retested and verified by 22 Oct."
+      ]
+    ]
+  },
+  {
+    "id": "T008",
+    "mod": "CMS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Penetration test of the CMS admin surface",
+    "desc": "Test authentication, authorisation, injection and upload handling.",
+    "who": "Grace Miller",
+    "rev": "Sophia Taylor",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-10-05",
+    "due": "2026-10-23",
+    "done": "2026-10-22",
+    "est": 32,
+    "act": 36,
+    "deps": [
+      "T013"
+    ],
+    "fr": [],
+    "accept": "No open Critical/High security findings.",
+    "deliv": "Penetration test report",
+    "note": "Tested admin and API surfaces. One High finding (preview cache) fixed and verified. No open Critical/High items.",
+    "created": "2026-09-30",
+    "updated": "2026-10-22",
+    "history": [
+      [
+        "2026-09-30",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-05",
+        "In Progress",
+        "Grace Miller",
+        "Work started"
+      ],
+      [
+        "2026-10-21",
+        "Under Review",
+        "Grace Miller",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-22",
+        "Completed",
+        "Grace Miller",
+        "Tested admin and API surfaces. One High finding (preview cache) fixed and verified. No open Critical/High items."
+      ]
+    ]
+  },
+  {
+    "id": "T015",
+    "mod": "CMS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Security testing of sessions, RBAC and SSO assertions",
+    "desc": "Attempt session fixation, privilege escalation and assertion tampering.",
+    "who": "Grace Miller",
+    "rev": "Sophia Taylor",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-23",
+    "done": "2026-10-22",
+    "est": 40,
+    "act": 40,
+    "deps": [
+      "T013",
+      "T014"
+    ],
+    "fr": [],
+    "accept": "Security sign-off recorded.",
+    "deliv": "Security test sign-off",
+    "note": "Found one High issue (Publisher could delete media). Fixed and retested; security sign-off given 22 Oct.",
+    "created": "2026-09-23",
+    "updated": "2026-10-22",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Grace Miller",
+        "Work started"
+      ],
+      [
+        "2026-10-21",
+        "Under Review",
+        "Grace Miller",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-22",
+        "Completed",
+        "Grace Miller",
+        "Found one High issue (Publisher could delete media). Fixed and retested; security sign-off given 22 Oct."
+      ]
+    ]
+  },
+  {
+    "id": "T016",
+    "mod": "CMS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Functional tests for role permissions",
+    "desc": "Run the role-by-action matrix for every role.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-19",
+    "due": "2026-10-27",
+    "done": "2026-10-27",
+    "est": 20,
+    "act": 18,
+    "deps": [
+      "T013"
+    ],
+    "fr": [],
+    "accept": "Every cell of the permission matrix verified.",
+    "deliv": "Role matrix test results",
+    "note": "Verified 4 roles x 24 actions. One discrepancy (media delete) already logged and fixed.",
+    "created": "2026-10-14",
+    "updated": "2026-10-27",
+    "history": [
+      [
+        "2026-10-14",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-19",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-10-26",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-27",
+        "Completed",
+        "Ethan Davis",
+        "Verified 4 roles x 24 actions. One discrepancy (media delete) already logged and fixed."
+      ]
+    ]
+  },
+  {
+    "id": "T009",
+    "mod": "CMS",
+    "ph": 6,
+    "phase_name": "Deployment",
+    "title": "Production database migration and content freeze for R1",
+    "desc": "Run migrations in production and coordinate the freeze window.",
+    "who": "Noah Wilson",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-11-09",
+    "due": "2026-11-14",
+    "done": "2026-11-14",
+    "est": 16,
+    "act": 18,
+    "deps": [
+      "T007",
+      "T008",
+      "T015",
+      "T016"
+    ],
+    "fr": [],
+    "accept": "Migration verified, freeze lifted, rollback point recorded.",
+    "deliv": "Migration log",
+    "note": "Migrations applied in a 20-minute window on 14 Nov; pre-release backup taken and restore tested.",
+    "created": "2026-11-04",
+    "updated": "2026-11-14",
+    "history": [
+      [
+        "2026-11-04",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-09",
+        "In Progress",
+        "Noah Wilson",
+        "Work started"
+      ],
+      [
+        "2026-11-14",
+        "Completed",
+        "Noah Wilson",
+        "Migrations applied in a 20-minute window on 14 Nov; pre-release backup taken and restore tested."
+      ]
+    ]
+  },
+  {
+    "id": "T010",
+    "mod": "CMS",
+    "ph": 7,
+    "phase_name": "Maintenance",
+    "title": "Investigate scheduled-publishing delay (INC-CMS-01)",
+    "desc": "Find why scheduled items publish up to 9 minutes late.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-12-07",
+    "due": "2026-12-16",
+    "done": null,
+    "est": 16,
+    "act": 9,
+    "deps": [],
+    "fr": [
+      "FR-CMS-02"
+    ],
+    "accept": "Scheduled items go live within 5 minutes in 30 consecutive tests.",
+    "deliv": "Fix and regression test",
+    "note": "Found that the scheduler polls every 5 minutes and long publish transactions hold a row lock. Testing a 1-minute poll with row-level locking on staging; fix expected 14 Dec.",
+    "created": "2026-12-02",
+    "updated": "2026-12-07",
+    "history": [
+      [
+        "2026-12-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-07",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T095",
+    "mod": "CMS",
+    "ph": 7,
+    "phase_name": "Maintenance",
+    "title": "Bulk alt-text report for editors (MR-CMS-01)",
+    "desc": "Report listing images with missing or poor alt text.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Low",
+    "status": "On Hold",
+    "start": "2027-01-05",
+    "due": "2027-01-15",
+    "done": null,
+    "est": 20,
+    "act": 0,
+    "deps": [],
+    "fr": [],
+    "accept": "Report lists all images with missing alt text and exports CSV.",
+    "deliv": "CMS report",
+    "note": "Estimate prepared.",
+    "created": "2026-11-27",
+    "updated": "2026-11-27",
+    "history": [
+      [
+        "2026-11-27",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-27",
+        "On Hold",
+        "Alex Morgan",
+        "Kept on hold until Alex Morgan and Kevin Ortiz agree the priority of iteration 2 requests (decision expected 2027-01-05)."
+      ]
+    ]
+  },
+  {
+    "id": "T018",
+    "mod": "NAV",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Navigation information architecture and mega-menu wireframes",
+    "desc": "Define top-level sections, menu depth and mobile behaviour.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-06-29",
+    "due": "2026-07-24",
+    "done": "2026-07-23",
+    "est": 32,
+    "act": 34,
+    "deps": [],
+    "fr": [],
+    "accept": "Wireframes approved by Laura Bennett.",
+    "deliv": "Navigation wireframes and IA map",
+    "note": "Five top-level sections and two-level depth agreed with Laura. Wireframes cover desktop, tablet and mobile drawer.",
+    "created": "2026-06-24",
+    "updated": "2026-07-23",
+    "history": [
+      [
+        "2026-06-24",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-06-29",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-07-23",
+        "Completed",
+        "Emily Carter",
+        "Five top-level sections and two-level depth agreed with Laura. Wireframes cover desktop, tablet and mobile drawer."
+      ]
+    ]
+  },
+  {
+    "id": "T022",
+    "mod": "NAV",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Menu API: CMS menu tree endpoint",
+    "desc": "Expose the CMS Menu type as /api/v1/menu with caching.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-10",
+    "due": "2026-08-21",
+    "done": "2026-08-21",
+    "est": 16,
+    "act": 16,
+    "deps": [],
+    "fr": [
+      "FR-NAV-01"
+    ],
+    "accept": "Menu changes appear within 5 minutes.",
+    "deliv": "pcw-api#08 merged",
+    "note": "Endpoint merged with CMS webhook invalidation; verified a menu change appears in under 2 minutes.",
+    "created": "2026-08-05",
+    "updated": "2026-08-21",
+    "history": [
+      [
+        "2026-08-05",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-10",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-08-20",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-08-21",
+        "Completed",
+        "Daniel Thomas",
+        "Endpoint merged with CMS webhook invalidation; verified a menu change appears in under 2 minutes."
+      ]
+    ]
+  },
+  {
+    "id": "T019",
+    "mod": "NAV",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Implement responsive homepage navigation (header and mega menu)",
+    "desc": "Build the header with disclosure-pattern mega menu for desktop and tablet.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-08-03",
+    "due": "2026-08-28",
+    "done": "2026-08-27",
+    "est": 40,
+    "act": 44,
+    "deps": [
+      "T018"
+    ],
+    "fr": [
+      "FR-NAV-01"
+    ],
+    "accept": "Menu works with mouse, keyboard and touch; passes axe.",
+    "deliv": "pcw-frontend#102 merged",
+    "note": "Implemented responsive navigation with desktop and mobile layouts. Added dropdown interactions and verified the component across supported screen sizes. Submitted the changes for review.",
+    "created": "2026-07-29",
+    "updated": "2026-08-27",
+    "history": [
+      [
+        "2026-07-29",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-03",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-08-25",
+        "Review feedback",
+        "David Wilson",
+        "Use disclosure buttons instead of role=menu; resolved by Michael on 26 Aug."
+      ],
+      [
+        "2026-08-26",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-08-27",
+        "Completed",
+        "Michael Brown",
+        "Implemented responsive navigation with desktop and mobile layouts. Added dropdown interactions and verified the component across supported screen sizes. Submitted the changes for review."
+      ]
+    ]
+  },
+  {
+    "id": "T020",
+    "mod": "NAV",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Mobile navigation drawer with focus trap",
+    "desc": "Off-canvas drawer below 1024 px with Escape to close.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-09-11",
+    "done": "2026-09-11",
+    "est": 24,
+    "act": 26,
+    "deps": [
+      "T019"
+    ],
+    "fr": [
+      "FR-NAV-02"
+    ],
+    "accept": "Focus stays inside the open drawer; Escape returns focus.",
+    "deliv": "pcw-frontend#109 merged",
+    "note": "Drawer implemented with focus trap, scroll lock and return-focus. Tested on iOS and Android emulators.",
+    "created": "2026-08-26",
+    "updated": "2026-09-11",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-09-10",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-11",
+        "Completed",
+        "Michael Brown",
+        "Drawer implemented with focus trap, scroll lock and return-focus. Tested on iOS and Android emulators."
+      ]
+    ]
+  },
+  {
+    "id": "T021",
+    "mod": "NAV",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Footer, breadcrumbs, legal links and skip-to-content link",
+    "desc": "Shared layout components used by every template.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-09-07",
+    "due": "2026-09-18",
+    "done": "2026-09-17",
+    "est": 12,
+    "act": 10,
+    "deps": [],
+    "fr": [
+      "FR-NAV-03",
+      "FR-NAV-04",
+      "FR-NAV-05"
+    ],
+    "accept": "Legal links on every page; skip link first in tab order.",
+    "deliv": "pcw-frontend#112 merged",
+    "note": "Footer, breadcrumbs and skip link delivered as layout components. Breadcrumbs follow the menu hierarchy.",
+    "created": "2026-09-02",
+    "updated": "2026-09-17",
+    "history": [
+      [
+        "2026-09-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-07",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-16",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-17",
+        "Completed",
+        "Olivia Martin",
+        "Footer, breadcrumbs and skip link delivered as layout components. Breadcrumbs follow the menu hierarchy."
+      ]
+    ]
+  },
+  {
+    "id": "T023",
+    "mod": "NAV",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Cross-browser and keyboard navigation testing",
+    "desc": "Test the navigation on 8 browser/OS pairs with keyboard and screen reader.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-05",
+    "due": "2026-10-23",
+    "done": "2026-10-22",
+    "est": 30,
+    "act": 32,
+    "deps": [
+      "T019",
+      "T020",
+      "T021"
+    ],
+    "fr": [],
+    "accept": "No open High defects; keyboard path verified.",
+    "deliv": "Cross-browser test report",
+    "note": "Tested on 8 pairs. Logged two Medium defects (diagonal pointer close, iOS rotation scroll lock); both fixed and verified.",
+    "created": "2026-09-30",
+    "updated": "2026-10-22",
+    "history": [
+      [
+        "2026-09-30",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-05",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-10-21",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-22",
+        "Completed",
+        "Ethan Davis",
+        "Tested on 8 pairs. Logged two Medium defects (diagonal pointer close, iOS rotation scroll lock); both fixed and verified."
+      ]
+    ]
+  },
+  {
+    "id": "T024",
+    "mod": "NAV",
+    "ph": 7,
+    "phase_name": "Maintenance",
+    "title": "Hotfix: mega menu flicker on Safari (INC-NAV-01)",
+    "desc": "Remove the CSS transition conflict in Safari 17.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-18",
+    "due": "2026-11-19",
+    "done": "2026-11-19",
+    "est": 6,
+    "act": 7,
+    "deps": [
+      "T023"
+    ],
+    "fr": [
+      "FR-NAV-01"
+    ],
+    "accept": "No flicker on Safari 17 and 16.",
+    "deliv": "REL-R1.0.1",
+    "note": "Replaced the transform transition with opacity and added a Safari regression test. Hotfix deployed 19 Nov and verified.",
+    "created": "2026-11-13",
+    "updated": "2026-11-19",
+    "history": [
+      [
+        "2026-11-13",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-18",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-11-19",
+        "Completed",
+        "Michael Brown",
+        "Replaced the transform transition with opacity and added a Safari regression test. Hotfix deployed 19 Nov and verified."
+      ]
+    ]
+  },
+  {
+    "id": "T025",
+    "mod": "HOME",
+    "ph": 1,
+    "phase_name": "Planning",
+    "title": "Homepage objectives and KPI baseline",
+    "desc": "Define objectives and baseline analytics for the homepage.",
+    "who": "Alex Morgan",
+    "rev": "Rachel Kim",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-05-25",
+    "due": "2026-06-03",
+    "done": "2026-06-03",
+    "est": 8,
+    "act": 8,
+    "deps": [],
+    "fr": [],
+    "accept": "Objectives and KPI baseline recorded.",
+    "deliv": "Homepage scope and objectives",
+    "note": "Objectives agreed: LCP 2.5 s, 20% more brand-page clicks. Baseline taken from the legacy site analytics.",
+    "created": "2026-05-20",
+    "updated": "2026-06-03",
+    "history": [
+      [
+        "2026-05-20",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-05-25",
+        "In Progress",
+        "Alex Morgan",
+        "Work started"
+      ],
+      [
+        "2026-06-03",
+        "Completed",
+        "Alex Morgan",
+        "Objectives agreed: LCP 2.5 s, 20% more brand-page clicks. Baseline taken from the legacy site analytics."
+      ]
+    ]
+  },
+  {
+    "id": "T026",
+    "mod": "HOME",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Homepage stakeholder workshop and user stories",
+    "desc": "Run the workshop with PepsiCo and write the user stories.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-06-08",
+    "due": "2026-06-26",
+    "done": "2026-06-25",
+    "est": 24,
+    "act": 26,
+    "deps": [],
+    "fr": [],
+    "accept": "Stories and acceptance criteria approved.",
+    "deliv": "Homepage requirements and user stories",
+    "note": "Workshop held 10 June. Four user stories and four functional requirements agreed; video-in-hero requirement added.",
+    "created": "2026-06-03",
+    "updated": "2026-06-25",
+    "history": [
+      [
+        "2026-06-03",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-06-08",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-06-25",
+        "Completed",
+        "Sarah Johnson",
+        "Workshop held 10 June. Four user stories and four functional requirements agreed; video-in-hero requirement added."
+      ]
+    ]
+  },
+  {
+    "id": "T027",
+    "mod": "HOME",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Homepage high-fidelity designs (desktop, tablet, mobile)",
+    "desc": "Design hero, brand strip, news teaser and impact tiles.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-07-06",
+    "due": "2026-08-07",
+    "done": "2026-08-06",
+    "est": 48,
+    "act": 52,
+    "deps": [],
+    "fr": [],
+    "accept": "Designs approved by Laura Bennett.",
+    "deliv": "Homepage UI design specification",
+    "note": "Designs delivered for three breakpoints. Client asked for higher caption contrast; applied and re-presented on 10 Aug.",
+    "created": "2026-07-01",
+    "updated": "2026-08-06",
+    "history": [
+      [
+        "2026-07-01",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-06",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-08-06",
+        "Completed",
+        "Emily Carter",
+        "Designs delivered for three breakpoints. Client asked for higher caption contrast; applied and re-presented on 10 Aug."
+      ]
+    ]
+  },
+  {
+    "id": "T030",
+    "mod": "HOME",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Homepage aggregation endpoint with 60-second cache",
+    "desc": "One endpoint returning all homepage blocks.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-11",
+    "done": "2026-09-10",
+    "est": 20,
+    "act": 22,
+    "deps": [
+      "T003"
+    ],
+    "fr": [
+      "FR-HOME-01",
+      "FR-HOME-02",
+      "FR-HOME-03",
+      "FR-HOME-04"
+    ],
+    "accept": "Single call returns all blocks; cached 60 s.",
+    "deliv": "pcw-api#10 merged",
+    "note": "Endpoint merged with gateway caching and preview bypass. Median response 48 ms.",
+    "created": "2026-08-19",
+    "updated": "2026-09-10",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-09-09",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-10",
+        "Completed",
+        "Daniel Thomas",
+        "Endpoint merged with gateway caching and preview bypass. Median response 48 ms."
+      ]
+    ]
+  },
+  {
+    "id": "T028",
+    "mod": "HOME",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Implement HeroCarousel with pause control",
+    "desc": "Build the hero with image/video slides, poster frame and pause button.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-17",
+    "due": "2026-09-04",
+    "done": "2026-09-04",
+    "est": 32,
+    "act": 36,
+    "deps": [
+      "T027"
+    ],
+    "fr": [
+      "FR-HOME-01"
+    ],
+    "accept": "Up to three slides; video muted with visible pause control.",
+    "deliv": "pcw-frontend#118 merged",
+    "note": "Implemented hero carousel with poster frames and a pause control. Reduced-motion preference respected.",
+    "created": "2026-08-12",
+    "updated": "2026-09-04",
+    "history": [
+      [
+        "2026-08-12",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-17",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-09-03",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-04",
+        "Completed",
+        "Michael Brown",
+        "Implemented hero carousel with poster frames and a pause control. Reduced-motion preference respected."
+      ]
+    ]
+  },
+  {
+    "id": "T029",
+    "mod": "HOME",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Implement BrandStrip, NewsTeaser and ImpactStats components",
+    "desc": "Three homepage sections fed by the aggregation endpoint.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-09-18",
+    "done": "2026-09-18",
+    "est": 28,
+    "act": 26,
+    "deps": [],
+    "fr": [
+      "FR-HOME-02",
+      "FR-HOME-03",
+      "FR-HOME-04"
+    ],
+    "accept": "Sections render CMS data in the correct order.",
+    "deliv": "pcw-frontend#124 merged",
+    "note": "Three components delivered with loading and empty states. Brand tiles use legacy URLs until R2.",
+    "created": "2026-08-26",
+    "updated": "2026-09-18",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-17",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-18",
+        "Completed",
+        "Olivia Martin",
+        "Three components delivered with loading and empty states. Brand tiles use legacy URLs until R2."
+      ]
+    ]
+  },
+  {
+    "id": "T031",
+    "mod": "HOME",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Image optimisation and LCP tuning",
+    "desc": "Renditions, hero poster preload and deferred images.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-21",
+    "due": "2026-10-07",
+    "done": "2026-10-07",
+    "est": 16,
+    "act": 20,
+    "deps": [
+      "T028"
+    ],
+    "fr": [],
+    "accept": "LCP at or under 2.5 s on mid-range mobile.",
+    "deliv": "pcw-frontend#131 merged",
+    "note": "LCP on a mid-range Android profile improved from 3.4 s to 2.1 s. Added an LCP budget check to CI.",
+    "created": "2026-09-16",
+    "updated": "2026-10-07",
+    "history": [
+      [
+        "2026-09-16",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-21",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-10-06",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-07",
+        "Completed",
+        "Michael Brown",
+        "LCP on a mid-range Android profile improved from 3.4 s to 2.1 s. Added an LCP budget check to CI."
+      ]
+    ]
+  },
+  {
+    "id": "T032",
+    "mod": "HOME",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Validate homepage responsiveness",
+    "desc": "Test layouts at desktop, tablet and mobile viewports.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-12",
+    "due": "2026-10-23",
+    "done": "2026-10-22",
+    "est": 20,
+    "act": 22,
+    "deps": [
+      "T028",
+      "T029"
+    ],
+    "fr": [],
+    "accept": "All layouts verified; defects logged.",
+    "deliv": "Responsive test results",
+    "note": "Tested homepage layouts across desktop, tablet, and mobile viewports. Identified two spacing issues, logged defects, and verified both fixes after retesting.",
+    "created": "2026-10-07",
+    "updated": "2026-10-22",
+    "history": [
+      [
+        "2026-10-07",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-12",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-10-21",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-10-22",
+        "Completed",
+        "Ethan Davis",
+        "Tested homepage layouts across desktop, tablet, and mobile viewports. Identified two spacing issues, logged defects, and verified both fixes after retesting."
+      ]
+    ]
+  },
+  {
+    "id": "T033",
+    "mod": "HOME",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Accessibility audit of homepage (WCAG 2.1 AA)",
+    "desc": "Automated and manual audit with keyboard and screen reader.",
+    "who": "Sophia Taylor",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-19",
+    "due": "2026-10-30",
+    "done": "2026-10-29",
+    "est": 16,
+    "act": 18,
+    "deps": [
+      "T031"
+    ],
+    "fr": [],
+    "accept": "No serious violations; manual checks pass.",
+    "deliv": "Accessibility audit report",
+    "note": "Audit found the hero video without a pause control (High); fixed and verified on 20 Oct. No remaining serious issues.",
+    "created": "2026-10-14",
+    "updated": "2026-10-29",
+    "history": [
+      [
+        "2026-10-14",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-19",
+        "In Progress",
+        "Sophia Taylor",
+        "Work started"
+      ],
+      [
+        "2026-10-28",
+        "Under Review",
+        "Sophia Taylor",
+        "Submitted for review by Alex Morgan"
+      ],
+      [
+        "2026-10-29",
+        "Completed",
+        "Sophia Taylor",
+        "Audit found the hero video without a pause control (High); fixed and verified on 20 Oct. No remaining serious issues."
+      ]
+    ]
+  },
+  {
+    "id": "T034",
+    "mod": "HOME",
+    "ph": 6,
+    "phase_name": "Deployment",
+    "title": "Homepage production verification after R1",
+    "desc": "Smoke test the live homepage on release day.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-16",
+    "due": "2026-11-16",
+    "done": "2026-11-16",
+    "est": 4,
+    "act": 4,
+    "deps": [
+      "T032",
+      "T033"
+    ],
+    "fr": [],
+    "accept": "Production checks passed on three viewports.",
+    "deliv": "Production verification record",
+    "note": "Verified hero, brand strip, news teaser and impact tiles on desktop, tablet and mobile in production. No issues.",
+    "created": "2026-11-11",
+    "updated": "2026-11-16",
+    "history": [
+      [
+        "2026-11-11",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-16",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-11-16",
+        "Completed",
+        "Ethan Davis",
+        "Verified hero, brand strip, news teaser and impact tiles on desktop, tablet and mobile in production. No issues."
+      ]
+    ]
+  },
+  {
+    "id": "T035",
+    "mod": "HOME",
+    "ph": 7,
+    "phase_name": "Maintenance",
+    "title": "Iteration 2: replace hero carousel with a single video banner (CR-005)",
+    "desc": "Design and build the single banner approved in CR-005.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Not Started",
+    "start": "2027-01-04",
+    "due": "2027-01-22",
+    "done": null,
+    "est": 24,
+    "act": 0,
+    "deps": [],
+    "fr": [],
+    "accept": "Single banner replaces carousel and keeps pause control and poster.",
+    "deliv": "Updated hero design and component",
+    "note": "Planned for the first sprint week of January after the holiday freeze.",
+    "created": "2026-12-04",
+    "updated": "2026-12-04",
+    "history": [
+      [
+        "2026-12-04",
+        "Not Started",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T036",
+    "mod": "ABOUT",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Requirements for history timeline and presence map",
+    "desc": "Elicit and document requirements with Corporate Communications.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-06-15",
+    "due": "2026-07-10",
+    "done": "2026-07-09",
+    "est": 20,
+    "act": 18,
+    "deps": [],
+    "fr": [],
+    "accept": "Requirements approved by Marcus Reed.",
+    "deliv": "About requirements specification",
+    "note": "Documented timeline and map requirements; accessibility parity between map and list agreed.",
+    "created": "2026-06-10",
+    "updated": "2026-07-09",
+    "history": [
+      [
+        "2026-06-10",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-06-15",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-07-09",
+        "Completed",
+        "Sarah Johnson",
+        "Documented timeline and map requirements; accessibility parity between map and list agreed."
+      ]
+    ]
+  },
+  {
+    "id": "T037",
+    "mod": "ABOUT",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Timeline and map interaction design",
+    "desc": "Design timeline entries, decade filter and the map with list fallback.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-07-20",
+    "due": "2026-08-21",
+    "done": "2026-08-20",
+    "est": 32,
+    "act": 30,
+    "deps": [],
+    "fr": [],
+    "accept": "Designs approved by Marcus Reed.",
+    "deliv": "About UI design specification",
+    "note": "Delivered timeline and map designs with keyboard interaction notes.",
+    "created": "2026-07-15",
+    "updated": "2026-08-20",
+    "history": [
+      [
+        "2026-07-15",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-20",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-08-20",
+        "Completed",
+        "Emily Carter",
+        "Delivered timeline and map designs with keyboard interaction notes."
+      ]
+    ]
+  },
+  {
+    "id": "T045",
+    "mod": "ABOUT",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Leadership profile grid and bio page design",
+    "desc": "Design the Executive Committee and Board grids and the profile page.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-07-27",
+    "due": "2026-08-26",
+    "done": "2026-08-25",
+    "est": 24,
+    "act": 22,
+    "deps": [],
+    "fr": [],
+    "accept": "Designs approved by Marcus Reed.",
+    "deliv": "Leadership design frames",
+    "note": "Designed grouped grids and profile page; long titles wrap rather than truncate.",
+    "created": "2026-07-22",
+    "updated": "2026-08-25",
+    "history": [
+      [
+        "2026-07-22",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-27",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-08-25",
+        "Completed",
+        "Emily Carter",
+        "Designed grouped grids and profile page; long titles wrap rather than truncate."
+      ]
+    ]
+  },
+  {
+    "id": "T038",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Build keyboard-operable history timeline",
+    "desc": "Timeline with decade filter and roving tabindex.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-09-25",
+    "done": "2026-09-24",
+    "est": 32,
+    "act": 38,
+    "deps": [
+      "T037"
+    ],
+    "fr": [
+      "FR-ABOUT-02"
+    ],
+    "accept": "Arrow keys move between entries; focus visible.",
+    "deliv": "pcw-frontend#142 merged",
+    "note": "Timeline built with decade filter and arrow-key navigation. Extra time spent on focus handling.",
+    "created": "2026-08-26",
+    "updated": "2026-09-24",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "Reassigned",
+        "Alex Morgan",
+        "From Michael Brown to Olivia Martin. Michael moved to Navigation fixes; Olivia took over with the same estimate."
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-23",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-24",
+        "Completed",
+        "Olivia Martin",
+        "Timeline built with decade filter and arrow-key navigation. Extra time spent on focus handling."
+      ]
+    ]
+  },
+  {
+    "id": "T046",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Build Leadership grid grouped by Executive Committee and Board",
+    "desc": "Grouped grids using the Leader content type and sort field.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-09-25",
+    "done": "2026-09-25",
+    "est": 24,
+    "act": 26,
+    "deps": [
+      "T045"
+    ],
+    "fr": [
+      "FR-ABOUT-05",
+      "FR-ABOUT-07"
+    ],
+    "accept": "Groups render in CMS order.",
+    "deliv": "pcw-frontend#150 merged",
+    "note": "Grids built with CMS sort order and wrapped titles. Placeholder photos used until sample images arrived.",
+    "created": "2026-08-26",
+    "updated": "2026-09-25",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-09-24",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-25",
+        "Completed",
+        "Michael Brown",
+        "Grids built with CMS sort order and wrapped titles. Placeholder photos used until sample images arrived."
+      ]
+    ]
+  },
+  {
+    "id": "T039",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Global presence map with accessible region list",
+    "desc": "SVG map with an equivalent region list.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-09",
+    "done": "2026-10-09",
+    "est": 24,
+    "act": 22,
+    "deps": [
+      "T037"
+    ],
+    "fr": [
+      "FR-ABOUT-03"
+    ],
+    "accept": "Map and list show the same regions.",
+    "deliv": "pcw-frontend#147 merged",
+    "note": "Map and list share one data source so they cannot drift apart. Tooltip clipping later fixed in testing.",
+    "created": "2026-09-23",
+    "updated": "2026-10-09",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-10-08",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-09",
+        "Completed",
+        "Michael Brown",
+        "Map and list share one data source so they cannot drift apart. Tooltip clipping later fixed in testing."
+      ]
+    ]
+  },
+  {
+    "id": "T047",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Leader profile page with structured data",
+    "desc": "Profile template with biography and schema.org Person markup.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-14",
+    "done": "2026-10-14",
+    "est": 16,
+    "act": 16,
+    "deps": [
+      "T046"
+    ],
+    "fr": [
+      "FR-ABOUT-06"
+    ],
+    "accept": "Structured data validates.",
+    "deliv": "pcw-frontend#153 merged",
+    "note": "Profile page with biography and Person markup validated with a structured data checker.",
+    "created": "2026-09-23",
+    "updated": "2026-10-14",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-10-13",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-14",
+        "Completed",
+        "Michael Brown",
+        "Profile page with biography and Person markup validated with a structured data checker."
+      ]
+    ]
+  },
+  {
+    "id": "T048",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "CMS validation for Leader type: required alt text and sort order",
+    "desc": "Add alt-text and sort-order rules to the Leader content type.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-10-05",
+    "due": "2026-10-16",
+    "done": "2026-10-16",
+    "est": 8,
+    "act": 8,
+    "deps": [
+      "T003"
+    ],
+    "fr": [
+      "FR-ABOUT-07"
+    ],
+    "accept": "Save fails without alt text.",
+    "deliv": "pcw-cms change merged",
+    "note": "Validation added to the Leader type; existing sample leaders updated with alt text.",
+    "created": "2026-09-30",
+    "updated": "2026-10-16",
+    "history": [
+      [
+        "2026-09-30",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-05",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-10-15",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-16",
+        "Completed",
+        "Daniel Thomas",
+        "Validation added to the Leader type; existing sample leaders updated with alt text."
+      ]
+    ]
+  },
+  {
+    "id": "T040",
+    "mod": "ABOUT",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Load revised timeline content and cross-links (CR-002)",
+    "desc": "Apply Legal-approved timeline wording and add cross-links.",
+    "who": "Olivia Martin",
+    "rev": "Sarah Johnson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-10-21",
+    "due": "2026-10-30",
+    "done": "2026-10-29",
+    "est": 8,
+    "act": 10,
+    "deps": [
+      "T038",
+      "T039",
+      "T047"
+    ],
+    "fr": [
+      "FR-ABOUT-01",
+      "FR-ABOUT-04"
+    ],
+    "accept": "Revised entries live in staging; links work.",
+    "deliv": "pcw-frontend#155 merged",
+    "note": "Loaded 31 revised timeline entries and added links to Sustainability and Contact Us. Content approved by Marcus Reed on 28 Oct.",
+    "created": "2026-10-16",
+    "updated": "2026-10-29",
+    "history": [
+      [
+        "2026-10-16",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-21",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-10-28",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by Sarah Johnson"
+      ],
+      [
+        "2026-10-29",
+        "Completed",
+        "Olivia Martin",
+        "Loaded 31 revised timeline entries and added links to Sustainability and Contact Us. Content approved by Marcus Reed on 28 Oct."
+      ]
+    ]
+  },
+  {
+    "id": "T041",
+    "mod": "ABOUT",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Execute About PepsiCo test cases and retest timeline fixes",
+    "desc": "Run About test cases and verify defect fixes.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-02",
+    "due": "2026-11-25",
+    "done": "2026-11-25",
+    "est": 24,
+    "act": 28,
+    "deps": [
+      "T038",
+      "T039",
+      "T040"
+    ],
+    "fr": [],
+    "accept": "All About cases pass.",
+    "deliv": "About test execution report",
+    "note": "Executed 5 cases; keyboard defect on the timeline (High) fixed and retested; map tooltip defect verified.",
+    "created": "2026-10-28",
+    "updated": "2026-11-25",
+    "history": [
+      [
+        "2026-10-28",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-02",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-11-24",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-11-25",
+        "Completed",
+        "Ethan Davis",
+        "Executed 5 cases; keyboard defect on the timeline (High) fixed and retested; map tooltip defect verified."
+      ]
+    ]
+  },
+  {
+    "id": "T049",
+    "mod": "ABOUT",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Execute Leadership test cases",
+    "desc": "Run Leadership grid, profile and CMS rule tests.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-02",
+    "due": "2026-11-19",
+    "done": "2026-11-19",
+    "est": 16,
+    "act": 15,
+    "deps": [
+      "T046",
+      "T047",
+      "T048"
+    ],
+    "fr": [],
+    "accept": "All Leadership cases pass.",
+    "deliv": "Leadership test execution report",
+    "note": "Executed 4 cases; one Medium defect (truncated titles) fixed and verified.",
+    "created": "2026-10-28",
+    "updated": "2026-11-19",
+    "history": [
+      [
+        "2026-10-28",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-02",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ],
+      [
+        "2026-11-18",
+        "Under Review",
+        "Ethan Davis",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-11-19",
+        "Completed",
+        "Ethan Davis",
+        "Executed 4 cases; one Medium defect (truncated titles) fixed and verified."
+      ]
+    ]
+  },
+  {
+    "id": "T050",
+    "mod": "ABOUT",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Prepare About and Leadership UAT pack and request client approval",
+    "desc": "Compile results and guide Marcus Reed through UAT.",
+    "who": "Sophia Taylor",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-25",
+    "due": "2026-11-26",
+    "done": "2026-11-26",
+    "est": 12,
+    "act": 11,
+    "deps": [
+      "T041",
+      "T049"
+    ],
+    "fr": [],
+    "accept": "UAT approval recorded.",
+    "deliv": "UAT pack",
+    "note": "UAT pack sent on 26 Nov with 9 passed cases. Marcus Reed approved on 27 Nov.",
+    "created": "2026-11-20",
+    "updated": "2026-11-26",
+    "history": [
+      [
+        "2026-11-20",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-25",
+        "In Progress",
+        "Sophia Taylor",
+        "Work started"
+      ],
+      [
+        "2026-11-25",
+        "Under Review",
+        "Sophia Taylor",
+        "Submitted for review by Alex Morgan"
+      ],
+      [
+        "2026-11-26",
+        "Completed",
+        "Sophia Taylor",
+        "UAT pack sent on 26 Nov with 9 passed cases. Marcus Reed approved on 27 Nov."
+      ]
+    ]
+  },
+  {
+    "id": "T042",
+    "mod": "ABOUT",
+    "ph": 6,
+    "phase_name": "Deployment",
+    "title": "Prepare R1.1 release checklist and release notes",
+    "desc": "Checklist, notes and rollback plan for the 14 Dec release.",
+    "who": "Noah Wilson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-30",
+    "due": "2026-12-09",
+    "done": "2026-12-09",
+    "est": 10,
+    "act": 9,
+    "deps": [
+      "T041",
+      "T050"
+    ],
+    "fr": [],
+    "accept": "Checklist approved.",
+    "deliv": "R1.1 release checklist and notes",
+    "note": "Checklist complete: release notes approved, staging verified, rollback reviewed by David Wilson.",
+    "created": "2026-11-25",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-11-25",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-30",
+        "In Progress",
+        "Noah Wilson",
+        "Work started"
+      ],
+      [
+        "2026-12-09",
+        "Completed",
+        "Noah Wilson",
+        "Checklist complete: release notes approved, staging verified, rollback reviewed by David Wilson."
+      ]
+    ]
+  },
+  {
+    "id": "T043",
+    "mod": "ABOUT",
+    "ph": 6,
+    "phase_name": "Deployment",
+    "title": "Deploy R1.1 to production",
+    "desc": "Run the R1.1 pipeline and redirect legacy About and Leadership URLs.",
+    "who": "Noah Wilson",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "To Do",
+    "start": "2026-12-14",
+    "due": "2026-12-14",
+    "done": null,
+    "est": 6,
+    "act": 0,
+    "deps": [
+      "T042"
+    ],
+    "fr": [],
+    "accept": "Deployment succeeds; redirects return 301.",
+    "deliv": "Deployment log",
+    "note": "Scheduled for Monday 14 Dec 07:00 ET.",
+    "created": "2026-12-09",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-12-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T044",
+    "mod": "ABOUT",
+    "ph": 6,
+    "phase_name": "Deployment",
+    "title": "Production smoke test of About PepsiCo",
+    "desc": "Verify About and Leadership in production.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "To Do",
+    "start": "2026-12-14",
+    "due": "2026-12-15",
+    "done": null,
+    "est": 4,
+    "act": 0,
+    "deps": [
+      "T043"
+    ],
+    "fr": [],
+    "accept": "Smoke test passes on three viewports.",
+    "deliv": "Production verification record",
+    "note": "Starts immediately after deployment.",
+    "created": "2026-12-09",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-12-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T078",
+    "mod": "SUST",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Sustainability dashboard and report library design",
+    "desc": "Design pillar pages, charts with data tables and the report library.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-08-10",
+    "due": "2026-09-18",
+    "done": "2026-09-18",
+    "est": 32,
+    "act": 30,
+    "deps": [],
+    "fr": [],
+    "accept": "Designs approved by Laura Bennett.",
+    "deliv": "Sustainability UI design specification",
+    "note": "Delivered chart designs with colour-blind-safe palette and direct labels; approved on 25 Sept.",
+    "created": "2026-08-05",
+    "updated": "2026-09-18",
+    "history": [
+      [
+        "2026-08-05",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-10",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-09-18",
+        "Completed",
+        "Emily Carter",
+        "Delivered chart designs with colour-blind-safe palette and direct labels; approved on 25 Sept."
+      ]
+    ]
+  },
+  {
+    "id": "T079",
+    "mod": "SUST",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Pillar overview pages (Agriculture, Water, Packaging, Climate)",
+    "desc": "Four pillar pages with CMS-managed content.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-23",
+    "done": "2026-10-22",
+    "est": 24,
+    "act": 22,
+    "deps": [],
+    "fr": [
+      "FR-SUST-01"
+    ],
+    "accept": "Four pillar pages live in staging.",
+    "deliv": "pcw-frontend#139 merged",
+    "note": "Four pillar pages built from CMS content with goal banners and progress summaries.",
+    "created": "2026-09-23",
+    "updated": "2026-10-22",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-10-21",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-22",
+        "Completed",
+        "Olivia Martin",
+        "Four pillar pages built from CMS content with goal banners and progress summaries."
+      ]
+    ]
+  },
+  {
+    "id": "T080",
+    "mod": "SUST",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Metrics charts with accessible data tables",
+    "desc": "Charts per pillar with synchronised data table alternative.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Blocked",
+    "start": "2026-10-26",
+    "due": "2026-12-04",
+    "done": null,
+    "est": 32,
+    "act": 14,
+    "deps": [],
+    "fr": [
+      "FR-SUST-02"
+    ],
+    "accept": "Chart and table show identical real values.",
+    "deliv": "pcw-frontend#158",
+    "note": "Component built against stub data; cannot finish or test with real values.",
+    "created": "2026-10-21",
+    "updated": "2026-11-27",
+    "history": [
+      [
+        "2026-10-21",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-26",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-11-27",
+        "Blocked",
+        "Michael Brown",
+        "Waiting for the FY2025 sample ESG dataset from PepsiCo (Nadia Farouk), due 27 Nov. Nadia expects it by 15 Dec (CMT-013). Alex Morgan shared the phase-behind-plan alert with the client."
+      ]
+    ]
+  },
+  {
+    "id": "T081",
+    "mod": "SUST",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Report library with year filter and PDF metadata",
+    "desc": "List reports with year filter and file details.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "In Progress",
+    "start": "2026-11-23",
+    "due": "2026-12-11",
+    "done": null,
+    "est": 16,
+    "act": 10,
+    "deps": [],
+    "fr": [
+      "FR-SUST-03"
+    ],
+    "accept": "Year filter works; each PDF shows size and date.",
+    "deliv": "pcw-frontend#161",
+    "note": "Library list and year filter work; adding PDF size and page count from CMS metadata. Pull request opened for early review.",
+    "created": "2026-11-18",
+    "updated": "2026-11-23",
+    "history": [
+      [
+        "2026-11-18",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-23",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T082",
+    "mod": "SUST",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Metric source and reporting-year footnotes",
+    "desc": "Footnote component driven by API source fields.",
+    "who": "Michael Brown",
+    "rev": "Sarah Johnson",
+    "prio": "Medium",
+    "status": "Not Started",
+    "start": "2026-12-14",
+    "due": "2026-12-18",
+    "done": null,
+    "est": 8,
+    "act": 0,
+    "deps": [
+      "T080"
+    ],
+    "fr": [
+      "FR-SUST-04"
+    ],
+    "accept": "No metric renders without a footnote.",
+    "deliv": "SourceFootnote component",
+    "note": "Starts when real metric data is available.",
+    "created": "2026-12-04",
+    "updated": "2026-12-04",
+    "history": [
+      [
+        "2026-12-04",
+        "Not Started",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T068",
+    "mod": "PROD",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Product listing filters and card design",
+    "desc": "Design the filter bar, cards and brand detail layout.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-03",
+    "due": "2026-09-11",
+    "done": "2026-09-10",
+    "est": 28,
+    "act": 30,
+    "deps": [],
+    "fr": [],
+    "accept": "Designs approved by Laura Bennett.",
+    "deliv": "Product UI design specification v1.0",
+    "note": "Designs for listing and detail pages approved on 18 Sept.",
+    "created": "2026-07-29",
+    "updated": "2026-09-10",
+    "history": [
+      [
+        "2026-07-29",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-03",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-09-10",
+        "Completed",
+        "Emily Carter",
+        "Designs for listing and detail pages approved on 18 Sept."
+      ]
+    ]
+  },
+  {
+    "id": "T073",
+    "mod": "PROD",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Rework nutrition panel for regional formats (CR-003)",
+    "desc": "Redesign the nutrition panel for US and EU formats with a region toggle.",
+    "who": "Emily Carter",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-12",
+    "due": "2026-10-23",
+    "done": "2026-10-23",
+    "est": 16,
+    "act": 18,
+    "deps": [],
+    "fr": [],
+    "accept": "Revised design re-approved by Laura Bennett.",
+    "deliv": "Product UI design specification v1.1",
+    "note": "Created US and EU layouts and the region toggle. Laura Bennett re-approved the design on 23 Oct.",
+    "created": "2026-10-07",
+    "updated": "2026-10-23",
+    "history": [
+      [
+        "2026-10-07",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-12",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-10-23",
+        "Completed",
+        "Emily Carter",
+        "Created US and EU layouts and the region toggle. Laura Bennett re-approved the design on 23 Oct."
+      ]
+    ]
+  },
+  {
+    "id": "T069",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Brand grid with pagination (24 per page)",
+    "desc": "Responsive grid and server-rendered pagination.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-21",
+    "due": "2026-10-16",
+    "done": "2026-10-16",
+    "est": 24,
+    "act": 24,
+    "deps": [
+      "T068"
+    ],
+    "fr": [
+      "FR-PROD-02",
+      "FR-PROD-04"
+    ],
+    "accept": "25th brand appears on page 2; cards link to detail pages.",
+    "deliv": "pcw-frontend#128 merged",
+    "note": "Grid and pagination merged using sample feed data; crawlable page links.",
+    "created": "2026-09-16",
+    "updated": "2026-10-16",
+    "history": [
+      [
+        "2026-09-16",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-21",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-10-15",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-16",
+        "Completed",
+        "Michael Brown",
+        "Grid and pagination merged using sample feed data; crawlable page links."
+      ]
+    ]
+  },
+  {
+    "id": "T074",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Brand detail page template with variants",
+    "desc": "Detail template with hero, description and variant selector.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-21",
+    "due": "2026-10-30",
+    "done": "2026-10-29",
+    "est": 36,
+    "act": 40,
+    "deps": [
+      "T068"
+    ],
+    "fr": [
+      "FR-PROD-06"
+    ],
+    "accept": "All variants listed with image and name.",
+    "deliv": "pcw-frontend#144 merged",
+    "note": "Template delivered with variant selector. Needed rework after the CR-003 design change, absorbed in the estimate.",
+    "created": "2026-09-16",
+    "updated": "2026-10-29",
+    "history": [
+      [
+        "2026-09-16",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-21",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-10-28",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-29",
+        "Completed",
+        "Olivia Martin",
+        "Template delivered with variant selector. Needed rework after the CR-003 design change, absorbed in the estimate."
+      ]
+    ]
+  },
+  {
+    "id": "T076",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Allergen statement and where-to-buy outbound link",
+    "desc": "Allergen notice above the nutrition panel and the locator link.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-11-09",
+    "due": "2026-11-20",
+    "done": "2026-11-20",
+    "est": 12,
+    "act": 11,
+    "deps": [],
+    "fr": [
+      "FR-PROD-08",
+      "FR-PROD-09"
+    ],
+    "accept": "Allergen text always appears above nutrition.",
+    "deliv": "pcw-frontend#152 merged",
+    "note": "Allergen notice and where-to-buy link implemented; outbound link warns that it opens a new tab.",
+    "created": "2026-11-04",
+    "updated": "2026-11-20",
+    "history": [
+      [
+        "2026-11-04",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-09",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-11-19",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-11-20",
+        "Completed",
+        "Michael Brown",
+        "Allergen notice and where-to-buy link implemented; outbound link warns that it opens a new tab."
+      ]
+    ]
+  },
+  {
+    "id": "T075",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Nutrition panel component (US and EU formats)",
+    "desc": "Two layouts behind one data adapter with region toggle.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-11-02",
+    "due": "2026-12-16",
+    "done": null,
+    "est": 32,
+    "act": 26,
+    "deps": [
+      "T073"
+    ],
+    "fr": [
+      "FR-PROD-07"
+    ],
+    "accept": "Values match the feed for both formats.",
+    "deliv": "pcw-frontend#166",
+    "note": "US layout done and EU layout 70% complete. Remaining: per-100 ml rounding rules and unit tests. Expected 16 Dec.",
+    "created": "2026-10-28",
+    "updated": "2026-11-02",
+    "history": [
+      [
+        "2026-10-28",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-02",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T070",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Category and region filters with URL state",
+    "desc": "Filter bar that keeps state in the URL.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Under Review",
+    "start": "2026-10-19",
+    "due": "2026-11-27",
+    "done": null,
+    "est": 24,
+    "act": 26,
+    "deps": [],
+    "fr": [
+      "FR-PROD-01",
+      "FR-PROD-05"
+    ],
+    "accept": "Pasting the URL restores the same view.",
+    "deliv": "pcw-frontend#162",
+    "note": "Implementation complete and submitted for code review on 3 Dec; waiting for reviewer.",
+    "created": "2026-10-14",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-10-14",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-19",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-12-03",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ]
+    ]
+  },
+  {
+    "id": "T071",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Sort options and empty-state handling",
+    "desc": "A-Z and newest sort plus a friendly empty state.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "In Progress",
+    "start": "2026-11-30",
+    "due": "2026-12-16",
+    "done": null,
+    "est": 12,
+    "act": 8,
+    "deps": [],
+    "fr": [
+      "FR-PROD-03"
+    ],
+    "accept": "Sort persists in the URL; empty state shown when no brands match.",
+    "deliv": "pcw-frontend#165",
+    "note": "Sort control and URL persistence done; empty-state copy awaiting Kevin Ortiz's text.",
+    "created": "2026-11-25",
+    "updated": "2026-11-30",
+    "history": [
+      [
+        "2026-11-25",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-30",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T072",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Integrate listing with the products endpoint",
+    "desc": "Replace sample data with /api/v1/products and handle errors.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "To Do",
+    "start": "2026-12-14",
+    "due": "2026-12-18",
+    "done": null,
+    "est": 10,
+    "act": 0,
+    "deps": [
+      "T060",
+      "T070"
+    ],
+    "fr": [],
+    "accept": "Listing shows live feed data with loading and error states.",
+    "deliv": "pcw-frontend integration change",
+    "note": "Ready to start once #162 (T070) is merged.",
+    "created": "2026-12-09",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-12-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T077",
+    "mod": "PROD",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Related brands block",
+    "desc": "Up to four related brands by shared category.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "Low",
+    "status": "To Do",
+    "start": "2026-12-14",
+    "due": "2026-12-18",
+    "done": null,
+    "est": 8,
+    "act": 0,
+    "deps": [
+      "T076"
+    ],
+    "fr": [
+      "FR-PROD-10"
+    ],
+    "accept": "Four related brands shown.",
+    "deliv": "RelatedBrands component",
+    "note": "Scheduled for next week.",
+    "created": "2026-12-09",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-12-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T051",
+    "mod": "NEWS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "News listing with topic and year filters",
+    "desc": "Listing with filters and pagination.",
+    "who": "Olivia Martin",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-07",
+    "due": "2026-10-02",
+    "done": "2026-10-01",
+    "est": 32,
+    "act": 30,
+    "deps": [],
+    "fr": [
+      "FR-NEWS-01"
+    ],
+    "accept": "Filters combine; 12 items per page.",
+    "deliv": "pcw-frontend#115 merged",
+    "note": "Listing and filters built; empty and error states included.",
+    "created": "2026-09-02",
+    "updated": "2026-10-01",
+    "history": [
+      [
+        "2026-09-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-07",
+        "In Progress",
+        "Olivia Martin",
+        "Work started"
+      ],
+      [
+        "2026-09-30",
+        "Under Review",
+        "Olivia Martin",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-01",
+        "Completed",
+        "Olivia Martin",
+        "Listing and filters built; empty and error states included."
+      ]
+    ]
+  },
+  {
+    "id": "T052",
+    "mod": "NEWS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Article page with share links and related articles",
+    "desc": "Article template, share bar, related articles and press contact block.",
+    "who": "Michael Brown",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-28",
+    "due": "2026-10-23",
+    "done": "2026-10-23",
+    "est": 28,
+    "act": 32,
+    "deps": [],
+    "fr": [
+      "FR-NEWS-02",
+      "FR-NEWS-05"
+    ],
+    "accept": "Share links open correct targets; contact block visible.",
+    "deliv": "pcw-frontend#133 merged",
+    "note": "Article template merged with share bar, related items and the press contact block.",
+    "created": "2026-09-23",
+    "updated": "2026-10-23",
+    "history": [
+      [
+        "2026-09-23",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-28",
+        "Reassigned",
+        "Alex Morgan",
+        "From Olivia Martin to Michael Brown. Olivia moved to the listing and the PDET rework; Michael took the article page."
+      ],
+      [
+        "2026-09-28",
+        "In Progress",
+        "Michael Brown",
+        "Work started"
+      ],
+      [
+        "2026-10-22",
+        "Under Review",
+        "Michael Brown",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-23",
+        "Completed",
+        "Michael Brown",
+        "Article template merged with share bar, related items and the press contact block."
+      ]
+    ]
+  },
+  {
+    "id": "T053",
+    "mod": "NEWS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Media kit downloads with usage-terms acknowledgement",
+    "desc": "File cards with a terms gate.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-12",
+    "due": "2026-11-06",
+    "done": "2026-11-05",
+    "est": 24,
+    "act": 26,
+    "deps": [],
+    "fr": [
+      "FR-NEWS-03"
+    ],
+    "accept": "Download starts only after terms are accepted.",
+    "deliv": "pcw-frontend#141 merged",
+    "note": "Media kit built with a terms checkbox gate and file metadata. Keyboard path later found faulty in testing.",
+    "created": "2026-10-07",
+    "updated": "2026-11-05",
+    "history": [
+      [
+        "2026-10-07",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-12",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-11-04",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-11-05",
+        "Completed",
+        "Daniel Thomas",
+        "Media kit built with a terms checkbox gate and file metadata. Keyboard path later found faulty in testing."
+      ]
+    ]
+  },
+  {
+    "id": "T054",
+    "mod": "NEWS",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "RSS 2.0 feed for press releases",
+    "desc": "Server-generated feed from the Press Release type (CR-001).",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-10-26",
+    "due": "2026-11-11",
+    "done": "2026-11-11",
+    "est": 12,
+    "act": 12,
+    "deps": [],
+    "fr": [
+      "FR-NEWS-04"
+    ],
+    "accept": "Feed validates with a standard validator.",
+    "deliv": "pcw-api#27 merged",
+    "note": "Feed generated with title, link, description and pubDate. Time zone handling later found faulty (DEF-NEWS-02).",
+    "created": "2026-10-21",
+    "updated": "2026-11-11",
+    "history": [
+      [
+        "2026-10-21",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-26",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-11-10",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-11-11",
+        "Completed",
+        "Daniel Thomas",
+        "Feed generated with title, link, description and pubDate. Time zone handling later found faulty (DEF-NEWS-02)."
+      ]
+    ]
+  },
+  {
+    "id": "T055",
+    "mod": "NEWS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Write and execute News & Media test cases",
+    "desc": "Author and run test cases for all news features.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-11-16",
+    "due": "2026-12-11",
+    "done": null,
+    "est": 36,
+    "act": 30,
+    "deps": [
+      "T051",
+      "T052",
+      "T053",
+      "T054"
+    ],
+    "fr": [],
+    "accept": "All cases executed; defects logged.",
+    "deliv": "News test execution report",
+    "note": "Executed 5 of 6 cases; logged 3 defects (media-kit keyboard path, RSS time zone, Safari share button). Remaining case: media kit file integrity, after fix.",
+    "created": "2026-11-11",
+    "updated": "2026-11-16",
+    "history": [
+      [
+        "2026-11-11",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-16",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T056",
+    "mod": "NEWS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Fix RSS pubDate time zone defect (DEF-NEWS-02)",
+    "desc": "Write pubDate in RFC 822 format with the correct offset.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-12-08",
+    "due": "2026-12-14",
+    "done": null,
+    "est": 6,
+    "act": 3,
+    "deps": [],
+    "fr": [
+      "FR-NEWS-04"
+    ],
+    "accept": "Feed passes the validator.",
+    "deliv": "pcw-api#32",
+    "note": "Reproduced and fixed offset handling locally; adding a unit test across daylight saving boundaries before review.",
+    "created": "2026-12-03",
+    "updated": "2026-12-08",
+    "history": [
+      [
+        "2026-12-03",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-08",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T057",
+    "mod": "NEWS",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Add test case for press contact block (FR-NEWS-05)",
+    "desc": "Close the requirement-without-test gap flagged by the rule engine.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "Medium",
+    "status": "To Do",
+    "start": "2026-12-14",
+    "due": "2026-12-16",
+    "done": null,
+    "est": 3,
+    "act": 0,
+    "deps": [],
+    "fr": [],
+    "accept": "Test case exists, is linked to FR-NEWS-05 and passes.",
+    "deliv": "Test case TC-NEWS-07",
+    "note": "Assigned after alert on 17 Nov; scheduled for next week.",
+    "created": "2026-11-17",
+    "updated": "2026-11-17",
+    "history": [
+      [
+        "2026-11-17",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ]
+    ]
+  },
+  {
+    "id": "T058",
+    "mod": "API",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "API gateway design and OpenAPI 3.1 specification",
+    "desc": "Specify all endpoints, caching and security.",
+    "who": "David Wilson",
+    "rev": "Grace Miller",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-07-13",
+    "due": "2026-08-14",
+    "done": "2026-08-14",
+    "est": 40,
+    "act": 42,
+    "deps": [],
+    "fr": [],
+    "accept": "Specification reviewed and approved.",
+    "deliv": "OpenAPI 3.1 file",
+    "note": "Specification complete with caching rules and security scheme. Architecture board feedback applied.",
+    "created": "2026-07-08",
+    "updated": "2026-08-14",
+    "history": [
+      [
+        "2026-07-08",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-13",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ],
+      [
+        "2026-08-14",
+        "Completed",
+        "David Wilson",
+        "Specification complete with caching rules and security scheme. Architecture board feedback applied."
+      ]
+    ]
+  },
+  {
+    "id": "T059",
+    "mod": "API",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Content aggregation endpoints with Redis caching",
+    "desc": "Page-ready endpoints with tag-based cache invalidation.",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-08-24",
+    "due": "2026-09-25",
+    "done": "2026-09-24",
+    "est": 48,
+    "act": 50,
+    "deps": [],
+    "fr": [
+      "FR-API-01",
+      "FR-API-05"
+    ],
+    "accept": "p95 under 300 ms; preview bypasses cache.",
+    "deliv": "pcw-api#12 merged",
+    "note": "Aggregation endpoints and Redis cache delivered; p95 120 ms under 200 requests/s on staging.",
+    "created": "2026-08-19",
+    "updated": "2026-09-24",
+    "history": [
+      [
+        "2026-08-19",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-24",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-09-23",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-09-24",
+        "Completed",
+        "Daniel Thomas",
+        "Aggregation endpoints and Redis cache delivered; p95 120 ms under 200 requests/s on staging."
+      ]
+    ]
+  },
+  {
+    "id": "T060",
+    "mod": "API",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Product catalogue ingestion from the client data feed (sample)",
+    "desc": "Nightly import with schema validation and quarantine.",
+    "who": "James Anderson",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-14",
+    "due": "2026-10-23",
+    "done": "2026-10-23",
+    "est": 48,
+    "act": 58,
+    "deps": [],
+    "fr": [
+      "FR-API-02"
+    ],
+    "accept": "Valid rows load; invalid rows quarantined with reason.",
+    "deliv": "pcw-api#19 merged",
+    "note": "Ingester built with JSON schema validation and a quarantine table. Took longer because of inconsistent sample feed fields.",
+    "created": "2026-09-09",
+    "updated": "2026-10-23",
+    "history": [
+      [
+        "2026-09-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-14",
+        "In Progress",
+        "James Anderson",
+        "Work started"
+      ],
+      [
+        "2026-10-22",
+        "Under Review",
+        "James Anderson",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-10-23",
+        "Completed",
+        "James Anderson",
+        "Ingester built with JSON schema validation and a quarantine table. Took longer because of inconsistent sample feed fields."
+      ]
+    ]
+  },
+  {
+    "id": "T063",
+    "mod": "API",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Rate limiting and API key management",
+    "desc": "Per-IP limits and keys for internal clients.",
+    "who": "Noah Wilson",
+    "rev": "Grace Miller",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-12",
+    "due": "2026-10-30",
+    "done": "2026-10-30",
+    "est": 16,
+    "act": 18,
+    "deps": [],
+    "fr": [
+      "FR-API-05"
+    ],
+    "accept": "More than 60 requests/min to /contact returns 429.",
+    "deliv": "pcw-api#23 merged",
+    "note": "Limits and key rotation delivered. Added Retry-After header after a QA remark.",
+    "created": "2026-10-07",
+    "updated": "2026-10-30",
+    "history": [
+      [
+        "2026-10-07",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-12",
+        "In Progress",
+        "Noah Wilson",
+        "Work started"
+      ],
+      [
+        "2026-10-29",
+        "Under Review",
+        "Noah Wilson",
+        "Submitted for review by Grace Miller"
+      ],
+      [
+        "2026-10-30",
+        "Completed",
+        "Noah Wilson",
+        "Limits and key rotation delivered. Added Retry-After header after a QA remark."
+      ]
+    ]
+  },
+  {
+    "id": "T061",
+    "mod": "API",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "ESG metrics endpoint",
+    "desc": "Endpoint for pillar metrics with sources.",
+    "who": "James Anderson",
+    "rev": "David Wilson",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-19",
+    "due": "2026-11-06",
+    "done": "2026-11-06",
+    "est": 20,
+    "act": 18,
+    "deps": [],
+    "fr": [
+      "FR-API-03"
+    ],
+    "accept": "Every metric includes source and reporting year.",
+    "deliv": "pcw-api#26 merged",
+    "note": "Endpoint delivered with sample metrics; real FY2025 dataset still pending from PepsiCo.",
+    "created": "2026-10-14",
+    "updated": "2026-11-06",
+    "history": [
+      [
+        "2026-10-14",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-19",
+        "In Progress",
+        "James Anderson",
+        "Work started"
+      ],
+      [
+        "2026-11-05",
+        "Under Review",
+        "James Anderson",
+        "Submitted for review by David Wilson"
+      ],
+      [
+        "2026-11-06",
+        "Completed",
+        "James Anderson",
+        "Endpoint delivered with sample metrics; real FY2025 dataset still pending from PepsiCo."
+      ]
+    ]
+  },
+  {
+    "id": "T062",
+    "mod": "API",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Contact submission endpoint with CRM forwarding adapter (mock)",
+    "desc": "Validation, rate limit, storage and mock forwarding.",
+    "who": "Daniel Thomas",
+    "rev": "Grace Miller",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-10-26",
+    "due": "2026-11-13",
+    "done": "2026-11-12",
+    "est": 24,
+    "act": 24,
+    "deps": [],
+    "fr": [
+      "FR-API-04"
+    ],
+    "accept": "Valid submission returns 202; invalid returns 422.",
+    "deliv": "pcw-api#28 merged",
+    "note": "Endpoint merged with adapter interface; mock stores submissions. Will be extended for consent and regional routing under CR-004.",
+    "created": "2026-10-21",
+    "updated": "2026-11-12",
+    "history": [
+      [
+        "2026-10-21",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-26",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ],
+      [
+        "2026-11-11",
+        "Under Review",
+        "Daniel Thomas",
+        "Submitted for review by Grace Miller"
+      ],
+      [
+        "2026-11-12",
+        "Completed",
+        "Daniel Thomas",
+        "Endpoint merged with adapter interface; mock stores submissions. Will be extended for consent and regional routing under CR-004."
+      ]
+    ]
+  },
+  {
+    "id": "T064",
+    "mod": "API",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Contract tests for all endpoints",
+    "desc": "Run contract tests generated from the OpenAPI file.",
+    "who": "Ethan Davis",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-11-16",
+    "due": "2026-12-11",
+    "done": null,
+    "est": 32,
+    "act": 26,
+    "deps": [
+      "T059",
+      "T060",
+      "T061",
+      "T062",
+      "T063"
+    ],
+    "fr": [],
+    "accept": "All endpoints pass contract tests.",
+    "deliv": "Contract test report",
+    "note": "Ran 112 contract checks; 111 pass. Consumer contract tests for product pages not run until the feed defect is fixed.",
+    "created": "2026-11-11",
+    "updated": "2026-11-16",
+    "history": [
+      [
+        "2026-11-11",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-16",
+        "In Progress",
+        "Ethan Davis",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T067",
+    "mod": "API",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "API security test: auth, rate limit and injection",
+    "desc": "Test API keys, limits and injection paths.",
+    "who": "Grace Miller",
+    "rev": "Sophia Taylor",
+    "prio": "Critical",
+    "status": "Completed",
+    "start": "2026-11-16",
+    "due": "2026-12-02",
+    "done": "2026-12-02",
+    "est": 24,
+    "act": 24,
+    "deps": [
+      "T063"
+    ],
+    "fr": [],
+    "accept": "No open Critical/High findings.",
+    "deliv": "API security test report",
+    "note": "No Critical or High findings. One Low (missing Retry-After header) fixed and verified.",
+    "created": "2026-11-11",
+    "updated": "2026-12-02",
+    "history": [
+      [
+        "2026-11-11",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-16",
+        "In Progress",
+        "Grace Miller",
+        "Work started"
+      ],
+      [
+        "2026-12-01",
+        "Under Review",
+        "Grace Miller",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-12-02",
+        "Completed",
+        "Grace Miller",
+        "No Critical or High findings. One Low (missing Retry-After header) fixed and verified."
+      ]
+    ]
+  },
+  {
+    "id": "T065",
+    "mod": "API",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Load test: p95 latency under 300 ms at 200 req/s",
+    "desc": "Run load tests on the staging environment.",
+    "who": "Noah Wilson",
+    "rev": "Sophia Taylor",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-11-23",
+    "due": "2026-12-04",
+    "done": "2026-12-03",
+    "est": 16,
+    "act": 18,
+    "deps": [
+      "T059"
+    ],
+    "fr": [],
+    "accept": "p95 under 300 ms for 30 minutes at 200 req/s.",
+    "deliv": "Load test report",
+    "note": "p95 142 ms and p99 260 ms at 200 req/s for 30 minutes; cache hit ratio 87%. Executed by DevOps because the performance environment is theirs; QA reviewed.",
+    "created": "2026-11-18",
+    "updated": "2026-12-03",
+    "history": [
+      [
+        "2026-11-18",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-11-23",
+        "In Progress",
+        "Noah Wilson",
+        "Work started"
+      ],
+      [
+        "2026-12-02",
+        "Under Review",
+        "Noah Wilson",
+        "Submitted for review by Sophia Taylor"
+      ],
+      [
+        "2026-12-03",
+        "Completed",
+        "Noah Wilson",
+        "p95 142 ms and p99 260 ms at 200 req/s for 30 minutes; cache hit ratio 87%. Executed by DevOps because the performance environment is theirs; QA reviewed."
+      ]
+    ]
+  },
+  {
+    "id": "T066",
+    "mod": "API",
+    "ph": 5,
+    "phase_name": "Testing",
+    "title": "Fix product feed import rejecting UTF-8 BOM (DEF-API-01)",
+    "desc": "Strip the byte-order mark before parsing.",
+    "who": "James Anderson",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "In Progress",
+    "start": "2026-12-07",
+    "due": "2026-12-15",
+    "done": null,
+    "est": 6,
+    "act": 2,
+    "deps": [],
+    "fr": [
+      "FR-API-02"
+    ],
+    "accept": "Feed with and without BOM imports.",
+    "deliv": "pcw-api#31",
+    "note": "Root cause found in the CSV parser. Fix written; adding regression tests for three BOM variants.",
+    "created": "2026-12-02",
+    "updated": "2026-12-09",
+    "history": [
+      [
+        "2026-12-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-07",
+        "In Progress",
+        "James Anderson",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T083",
+    "mod": "SRCH",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Search requirements and content-type priorities",
+    "desc": "Document search behaviour and ranking priorities with PepsiCo.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-07-20",
+    "due": "2026-08-21",
+    "done": "2026-08-21",
+    "est": 20,
+    "act": 20,
+    "deps": [],
+    "fr": [],
+    "accept": "Requirements approved by Laura Bennett.",
+    "deliv": "Search requirements specification",
+    "note": "Six requirements agreed; 30 benchmark queries to be agreed before UAT (RSK-07).",
+    "created": "2026-07-15",
+    "updated": "2026-08-21",
+    "history": [
+      [
+        "2026-07-15",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-20",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-08-21",
+        "Completed",
+        "Sarah Johnson",
+        "Six requirements agreed; 30 benchmark queries to be agreed before UAT (RSK-07)."
+      ]
+    ]
+  },
+  {
+    "id": "T084",
+    "mod": "SRCH",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Search results page design and relevance rules",
+    "desc": "Design the box, results, filters and zero-results page.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-11-27",
+    "done": "2026-11-27",
+    "est": 32,
+    "act": 40,
+    "deps": [],
+    "fr": [],
+    "accept": "Design ready for client approval.",
+    "deliv": "Search UI design specification v0.9",
+    "note": "Design complete after two iterations on grouping. Submitted to Laura Bennett 2 Dec.",
+    "created": "2026-08-26",
+    "updated": "2026-11-27",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-11-27",
+        "Completed",
+        "Emily Carter",
+        "Design complete after two iterations on grouping. Submitted to Laura Bennett 2 Dec."
+      ]
+    ]
+  },
+  {
+    "id": "T085",
+    "mod": "SRCH",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Search architecture: OpenSearch index and sync from CMS",
+    "desc": "Design the index mapping and webhook sync.",
+    "who": "David Wilson",
+    "rev": "Grace Miller",
+    "prio": "Medium",
+    "status": "Completed",
+    "start": "2026-10-05",
+    "due": "2026-11-20",
+    "done": "2026-11-20",
+    "est": 24,
+    "act": 26,
+    "deps": [],
+    "fr": [],
+    "accept": "Architecture reviewed by the board.",
+    "deliv": "Search architecture note",
+    "note": "Index per content type with webhook sync within 5 minutes; draft content excluded.",
+    "created": "2026-09-30",
+    "updated": "2026-11-20",
+    "history": [
+      [
+        "2026-09-30",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-10-05",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ],
+      [
+        "2026-11-20",
+        "Completed",
+        "David Wilson",
+        "Index per content type with webhook sync within 5 minutes; draft content excluded."
+      ]
+    ]
+  },
+  {
+    "id": "T086",
+    "mod": "SRCH",
+    "ph": 4,
+    "phase_name": "Development (Implementation)",
+    "title": "Spike: index CMS content into OpenSearch",
+    "desc": "Infrastructure-only spike started during Design review (DEC-11).",
+    "who": "Daniel Thomas",
+    "rev": "David Wilson",
+    "prio": "Medium",
+    "status": "In Progress",
+    "start": "2026-12-07",
+    "due": "2026-12-18",
+    "done": null,
+    "est": 16,
+    "act": 6,
+    "deps": [],
+    "fr": [],
+    "accept": "Sample of 200 entries indexed and queryable.",
+    "deliv": "Spike branch and notes",
+    "note": "Index created and 80 entries synced. Working on the webhook retry path. No user interface work yet.",
+    "created": "2026-12-02",
+    "updated": "2026-12-07",
+    "history": [
+      [
+        "2026-12-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-07",
+        "In Progress",
+        "Daniel Thomas",
+        "Work started"
+      ]
+    ]
+  },
+  {
+    "id": "T097",
+    "mod": "CONT",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Contact Us requirements (SRS v1.2)",
+    "desc": "Document the form, routing and spam protection requirements.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-07-20",
+    "due": "2026-08-21",
+    "done": "2026-08-20",
+    "est": 24,
+    "act": 22,
+    "deps": [],
+    "fr": [],
+    "accept": "SRS v1.2 approved by Laura Bennett and Hannah Lee.",
+    "deliv": "Contact Us requirements specification v1.2",
+    "note": "Documented four functional requirements and routing table format. Approved on 28 Aug.",
+    "created": "2026-07-15",
+    "updated": "2026-08-20",
+    "history": [
+      [
+        "2026-07-15",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-07-20",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-08-20",
+        "Completed",
+        "Sarah Johnson",
+        "Documented four functional requirements and routing table format. Approved on 28 Aug."
+      ]
+    ]
+  },
+  {
+    "id": "T088",
+    "mod": "CONT",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Contact form design with topic routing",
+    "desc": "Design the form, topic selector and errors.",
+    "who": "Emily Carter",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-08-31",
+    "due": "2026-10-30",
+    "done": "2026-10-29",
+    "est": 24,
+    "act": 26,
+    "deps": [
+      "T097"
+    ],
+    "fr": [],
+    "accept": "Design approved by Laura Bennett and Hannah Lee.",
+    "deliv": "Contact Us UI design specification v1.0",
+    "note": "Form design with six topics and accessible inline errors completed.",
+    "created": "2026-08-26",
+    "updated": "2026-10-29",
+    "history": [
+      [
+        "2026-08-26",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-08-31",
+        "In Progress",
+        "Emily Carter",
+        "Work started"
+      ],
+      [
+        "2026-10-29",
+        "Completed",
+        "Emily Carter",
+        "Form design with six topics and accessible inline errors completed."
+      ]
+    ]
+  },
+  {
+    "id": "T089",
+    "mod": "CONT",
+    "ph": 3,
+    "phase_name": "Design",
+    "title": "Form processing and anti-spam design",
+    "desc": "Design validation, honeypot, token and forwarding adapter.",
+    "who": "David Wilson",
+    "rev": "Grace Miller",
+    "prio": "High",
+    "status": "Completed",
+    "start": "2026-09-14",
+    "due": "2026-11-13",
+    "done": "2026-11-13",
+    "est": 16,
+    "act": 16,
+    "deps": [
+      "T097"
+    ],
+    "fr": [],
+    "accept": "Security review passed.",
+    "deliv": "Contact pipeline design note",
+    "note": "Design approved by Grace Miller; no CAPTCHA to avoid accessibility barriers.",
+    "created": "2026-09-09",
+    "updated": "2026-11-13",
+    "history": [
+      [
+        "2026-09-09",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-09-14",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ],
+      [
+        "2026-11-13",
+        "Completed",
+        "David Wilson",
+        "Design approved by Grace Miller; no CAPTCHA to avoid accessibility barriers."
+      ]
+    ]
+  },
+  {
+    "id": "T087",
+    "mod": "CONT",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Update SRS for consent, retention notice and regional routing (CR-004)",
+    "desc": "Add FR-CONT-05 and FR-CONT-06 and resubmit for approval.",
+    "who": "Sarah Johnson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "Under Review",
+    "start": "2026-12-02",
+    "due": "2026-12-15",
+    "done": null,
+    "est": 8,
+    "act": 9,
+    "deps": [],
+    "fr": [],
+    "accept": "Updated SRS approved by Laura Bennett and Hannah Lee.",
+    "deliv": "Contact Us requirements specification v1.3",
+    "note": "SRS v1.3 submitted to both approvers on 3 Dec; waiting for sign-off.",
+    "created": "2026-11-27",
+    "updated": "2026-12-03",
+    "history": [
+      [
+        "2026-11-27",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-02",
+        "In Progress",
+        "Sarah Johnson",
+        "Work started"
+      ],
+      [
+        "2026-12-03",
+        "Under Review",
+        "Sarah Johnson",
+        "Submitted for review by Alex Morgan"
+      ]
+    ]
+  },
+  {
+    "id": "T090",
+    "mod": "CONT",
+    "ph": 2,
+    "phase_name": "Analysis (Requirements Gathering)",
+    "title": "Impact assessment of CR-004 on the approved design",
+    "desc": "Assess design and estimate impact; decide whether Design reopens.",
+    "who": "David Wilson",
+    "rev": "Alex Morgan",
+    "prio": "High",
+    "status": "In Progress",
+    "start": "2026-12-07",
+    "due": "2026-12-15",
+    "done": null,
+    "est": 6,
+    "act": 3,
+    "deps": [],
+    "fr": [],
+    "accept": "Assessment delivered with estimate and recommendation.",
+    "deliv": "CR-004 impact assessment",
+    "note": "Initial finding: the form needs a consent checkbox, a retention notice and a country field. Estimate 110 h; recommendation to reopen Design for a small revision. Final report due 15 Dec.",
+    "created": "2026-12-02",
+    "updated": "2026-12-07",
+    "history": [
+      [
+        "2026-12-02",
+        "To Do",
+        "Alex Morgan",
+        "Task created"
+      ],
+      [
+        "2026-12-07",
+        "In Progress",
+        "David Wilson",
+        "Work started"
+      ]
+    ]
+  }
+]

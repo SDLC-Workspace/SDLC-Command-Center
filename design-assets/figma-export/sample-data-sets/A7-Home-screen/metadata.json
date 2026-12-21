@@ -1,0 +1,35 @@
+{
+  "id": "76:1251",
+  "name": "A7 Home screen",
+  "type": "spec-block",
+  "pageId": "76:478",
+  "pageName": "sample data sets",
+  "group": "SKIP",
+  "bounds": {
+    "x": 914,
+    "y": 2328,
+    "width": 850,
+    "height": 1100
+  },
+  "childrenCount": 12,
+  "flags": [
+    "reference-doc-page"
+  ],
+  "xmlPreviewLineCount": 14,
+  "xmlTree": [
+    "  <spec-block id=\"76:1251\" name=\"A7 Home screen\" x=\"914\" y=\"2328\" width=\"850\" height=\"1100\">",
+    "    <spec-block id=\"76:1252\" name=\"Heading 1\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1253\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1254\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1255\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1256\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1257\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1258\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1259\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1260\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1261\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1262\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1263\" x=\"914\" y=\"2328\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "  </spec-block>"
+  ]
+}

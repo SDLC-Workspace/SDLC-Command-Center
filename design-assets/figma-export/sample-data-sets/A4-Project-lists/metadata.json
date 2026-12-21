@@ -1,0 +1,41 @@
+{
+  "id": "76:983",
+  "name": "A4 Project lists",
+  "type": "spec-block",
+  "pageId": "76:478",
+  "pageName": "sample data sets",
+  "group": "SKIP",
+  "bounds": {
+    "x": 914,
+    "y": 1164,
+    "width": 850,
+    "height": 1100
+  },
+  "childrenCount": 18,
+  "flags": [
+    "reference-doc-page"
+  ],
+  "xmlPreviewLineCount": 20,
+  "xmlTree": [
+    "  <spec-block id=\"76:983\" name=\"A4 Project lists\" x=\"914\" y=\"1164\" width=\"850\" height=\"1100\">",
+    "    <spec-block id=\"76:984\" name=\"Heading 1\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:985\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:986\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:987\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:988\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:989\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:990\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:991\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:992\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:993\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:994\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:995\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:996\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:997\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:998\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:999\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1000\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "    <spec-block id=\"76:1001\" x=\"914\" y=\"1164\" width=\"0\" height=\"0\" hidden=\"true\" />",
+    "  </spec-block>"
+  ]
+}

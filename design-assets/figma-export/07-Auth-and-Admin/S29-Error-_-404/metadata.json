@@ -1,0 +1,29 @@
+{
+  "id": "173:3120",
+  "name": "S29 Error / 404",
+  "type": "frame",
+  "pageId": "9:277",
+  "pageName": "07 Auth and Admin",
+  "group": "B",
+  "bounds": {
+    "x": 3040,
+    "y": 6220,
+    "width": 1440,
+    "height": 900
+  },
+  "childrenCount": 6,
+  "flags": [],
+  "xmlPreviewLineCount": 10,
+  "xmlTree": [
+    "  <frame id=\"173:3120\" name=\"S29 Error / 404\" x=\"3040\" y=\"6220\" width=\"1440\" height=\"900\">",
+    "    <frame id=\"173:3121\" name=\"Error message\" x=\"502.5\" y=\"354\" width=\"435\" height=\"192\">",
+    "      <text id=\"173:3240\" name=\"SDLC Command Center wordmark\" x=\"90.5\" y=\"0\" width=\"254\" height=\"32\" />",
+    "      <frame id=\"173:3241\" name=\"Error title and guidance\" x=\"0\" y=\"56\" width=\"435\" height=\"72\">",
+    "        <text id=\"173:3242\" name=\"We can&#39;t find that page.\" x=\"54.5\" y=\"0\" width=\"326\" height=\"40\" />",
+    "        <text id=\"173:3243\" name=\"The page may have moved or the link may be out of date.\" x=\"0\" y=\"48\" width=\"435\" height=\"24\" />",
+    "      </frame>",
+    "      <instance id=\"173:3244\" name=\"Back to home\" x=\"145.5\" y=\"152\" width=\"144\" height=\"40\" />",
+    "    </frame>",
+    "  </frame>"
+  ]
+}

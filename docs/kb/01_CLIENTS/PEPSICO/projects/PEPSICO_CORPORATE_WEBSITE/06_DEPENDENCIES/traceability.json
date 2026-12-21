@@ -1,0 +1,1079 @@
+{
+  "FR-HOME-01": {
+    "br": "BR-02",
+    "stories": [
+      "US-HOME-01",
+      "US-HOME-02"
+    ],
+    "design": [
+      "DC-HOME-01"
+    ],
+    "tasks": [
+      "PCW-T030",
+      "PCW-T028"
+    ],
+    "tests": [
+      "TC-HOME-01",
+      "TC-HOME-02",
+      "TC-HOME-06",
+      "TC-HOME-07"
+    ],
+    "defects": [
+      "DEF-HOME-01",
+      "DEF-HOME-02",
+      "DEF-HOME-03"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-HOME-02": {
+    "br": "BR-03",
+    "stories": [
+      "US-HOME-04"
+    ],
+    "design": [
+      "DC-HOME-02"
+    ],
+    "tasks": [
+      "PCW-T030",
+      "PCW-T029"
+    ],
+    "tests": [
+      "TC-HOME-03",
+      "TC-HOME-06",
+      "TC-HOME-07"
+    ],
+    "defects": [
+      "DEF-HOME-01",
+      "DEF-HOME-02",
+      "DEF-HOME-03"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-HOME-03": {
+    "br": "BR-04",
+    "stories": [
+      "US-HOME-03"
+    ],
+    "design": [
+      "DC-HOME-03"
+    ],
+    "tasks": [
+      "PCW-T030",
+      "PCW-T029"
+    ],
+    "tests": [
+      "TC-HOME-04",
+      "TC-HOME-06",
+      "TC-HOME-07"
+    ],
+    "defects": [
+      "DEF-HOME-01",
+      "DEF-HOME-02",
+      "DEF-HOME-03"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-HOME-04": {
+    "br": "BR-05",
+    "stories": [],
+    "design": [
+      "DC-HOME-04"
+    ],
+    "tasks": [
+      "PCW-T030",
+      "PCW-T029"
+    ],
+    "tests": [
+      "TC-HOME-05",
+      "TC-HOME-06",
+      "TC-HOME-07"
+    ],
+    "defects": [
+      "DEF-HOME-01",
+      "DEF-HOME-02",
+      "DEF-HOME-03"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-ABOUT-01": {
+    "br": "BR-02",
+    "stories": [],
+    "design": [
+      "DC-ABOUT-01"
+    ],
+    "tasks": [
+      "PCW-T040"
+    ],
+    "tests": [
+      "TC-ABOUT-01",
+      "TC-ABOUT-09"
+    ],
+    "defects": [],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-02": {
+    "br": "BR-02",
+    "stories": [
+      "US-ABOUT-01"
+    ],
+    "design": [
+      "DC-ABOUT-02"
+    ],
+    "tasks": [
+      "PCW-T038"
+    ],
+    "tests": [
+      "TC-ABOUT-02",
+      "TC-ABOUT-03",
+      "TC-ABOUT-09"
+    ],
+    "defects": [
+      "DEF-ABOUT-01"
+    ],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-03": {
+    "br": "BR-02",
+    "stories": [
+      "US-ABOUT-02"
+    ],
+    "design": [
+      "DC-ABOUT-03"
+    ],
+    "tasks": [
+      "PCW-T039"
+    ],
+    "tests": [
+      "TC-ABOUT-04",
+      "TC-ABOUT-09"
+    ],
+    "defects": [
+      "DEF-ABOUT-02"
+    ],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-04": {
+    "br": "BR-01",
+    "stories": [],
+    "design": [
+      "DC-ABOUT-04"
+    ],
+    "tasks": [
+      "PCW-T040"
+    ],
+    "tests": [
+      "TC-ABOUT-05",
+      "TC-ABOUT-09"
+    ],
+    "defects": [],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-05": {
+    "br": "BR-02",
+    "stories": [
+      "US-ABOUT-03"
+    ],
+    "design": [
+      "DC-ABOUT-05"
+    ],
+    "tasks": [
+      "PCW-T046"
+    ],
+    "tests": [
+      "TC-ABOUT-06",
+      "TC-ABOUT-09"
+    ],
+    "defects": [
+      "DEF-ABOUT-03"
+    ],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-06": {
+    "br": "BR-02",
+    "stories": [
+      "US-ABOUT-03"
+    ],
+    "design": [
+      "DC-ABOUT-06"
+    ],
+    "tasks": [
+      "PCW-T047"
+    ],
+    "tests": [
+      "TC-ABOUT-07",
+      "TC-ABOUT-09"
+    ],
+    "defects": [],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-ABOUT-07": {
+    "br": "BR-02",
+    "stories": [
+      "US-ABOUT-04"
+    ],
+    "design": [
+      "DC-ABOUT-05"
+    ],
+    "tasks": [
+      "PCW-T046",
+      "PCW-T048"
+    ],
+    "tests": [
+      "TC-ABOUT-08",
+      "TC-ABOUT-09"
+    ],
+    "defects": [],
+    "release": "REL-R1.1",
+    "maintenance": []
+  },
+  "FR-SUST-01": {
+    "br": "BR-05",
+    "stories": [],
+    "design": [
+      "DC-SUST-01"
+    ],
+    "tasks": [
+      "PCW-T079"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-SUST-02": {
+    "br": "BR-05",
+    "stories": [
+      "US-SUST-02"
+    ],
+    "design": [
+      "DC-SUST-02"
+    ],
+    "tasks": [
+      "PCW-T080"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-SUST-03": {
+    "br": "BR-05",
+    "stories": [
+      "US-SUST-03"
+    ],
+    "design": [
+      "DC-SUST-03"
+    ],
+    "tasks": [
+      "PCW-T081"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-SUST-04": {
+    "br": "BR-05",
+    "stories": [
+      "US-SUST-01"
+    ],
+    "design": [
+      "DC-SUST-04"
+    ],
+    "tasks": [
+      "PCW-T082"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-01": {
+    "br": "BR-03",
+    "stories": [
+      "US-PROD-01"
+    ],
+    "design": [
+      "DC-PROD-01"
+    ],
+    "tasks": [
+      "PCW-T070"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-02": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-02"
+    ],
+    "tasks": [
+      "PCW-T069"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-03": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-02"
+    ],
+    "tasks": [
+      "PCW-T071"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-04": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-01"
+    ],
+    "tasks": [
+      "PCW-T069"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-05": {
+    "br": "BR-03",
+    "stories": [
+      "US-PROD-01"
+    ],
+    "design": [
+      "DC-PROD-02"
+    ],
+    "tasks": [
+      "PCW-T070"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-06": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-03"
+    ],
+    "tasks": [
+      "PCW-T074"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-07": {
+    "br": "BR-03",
+    "stories": [
+      "US-PROD-03"
+    ],
+    "design": [
+      "DC-PROD-04"
+    ],
+    "tasks": [
+      "PCW-T075"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-08": {
+    "br": "BR-03",
+    "stories": [
+      "US-PROD-02"
+    ],
+    "design": [
+      "DC-PROD-05"
+    ],
+    "tasks": [
+      "PCW-T076"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-09": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-06"
+    ],
+    "tasks": [
+      "PCW-T076"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-PROD-10": {
+    "br": "BR-03",
+    "stories": [],
+    "design": [
+      "DC-PROD-06"
+    ],
+    "tasks": [
+      "PCW-T077"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-NEWS-01": {
+    "br": "BR-04",
+    "stories": [],
+    "design": [
+      "DC-NEWS-01"
+    ],
+    "tasks": [
+      "PCW-T051"
+    ],
+    "tests": [
+      "TC-NEWS-01",
+      "TC-NEWS-05"
+    ],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-NEWS-02": {
+    "br": "BR-04",
+    "stories": [
+      "US-NEWS-03"
+    ],
+    "design": [
+      "DC-NEWS-02"
+    ],
+    "tasks": [
+      "PCW-T052"
+    ],
+    "tests": [
+      "TC-NEWS-02",
+      "TC-NEWS-05"
+    ],
+    "defects": [
+      "DEF-NEWS-03"
+    ],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-NEWS-03": {
+    "br": "BR-04",
+    "stories": [
+      "US-NEWS-01"
+    ],
+    "design": [
+      "DC-NEWS-03"
+    ],
+    "tasks": [
+      "PCW-T053"
+    ],
+    "tests": [
+      "TC-NEWS-03",
+      "TC-NEWS-06"
+    ],
+    "defects": [
+      "DEF-NEWS-01"
+    ],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-NEWS-04": {
+    "br": "BR-04",
+    "stories": [
+      "US-NEWS-02"
+    ],
+    "design": [
+      "DC-NEWS-04"
+    ],
+    "tasks": [
+      "PCW-T054",
+      "PCW-T056"
+    ],
+    "tests": [
+      "TC-NEWS-04"
+    ],
+    "defects": [
+      "DEF-NEWS-02"
+    ],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-NEWS-05": {
+    "br": "BR-04",
+    "stories": [],
+    "design": [
+      "DC-NEWS-02"
+    ],
+    "tasks": [
+      "PCW-T052"
+    ],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-CONT-01": {
+    "br": "BR-06",
+    "stories": [
+      "US-CONT-01"
+    ],
+    "design": [
+      "DC-CONT-01",
+      "DC-CONT-02"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CONT-02": {
+    "br": "BR-06",
+    "stories": [
+      "US-CONT-03"
+    ],
+    "design": [
+      "DC-CONT-01"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CONT-03": {
+    "br": "BR-06",
+    "stories": [],
+    "design": [
+      "DC-CONT-02"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CONT-04": {
+    "br": "BR-06",
+    "stories": [],
+    "design": [
+      "DC-CONT-03"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CONT-05": {
+    "br": "BR-06",
+    "stories": [
+      "US-CONT-02"
+    ],
+    "design": [],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CONT-06": {
+    "br": "BR-06",
+    "stories": [],
+    "design": [],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-NAV-01": {
+    "br": "BR-01",
+    "stories": [
+      "US-NAV-01"
+    ],
+    "design": [
+      "DC-NAV-01"
+    ],
+    "tasks": [
+      "PCW-T022",
+      "PCW-T019"
+    ],
+    "tests": [
+      "TC-NAV-01",
+      "TC-NAV-06"
+    ],
+    "defects": [
+      "DEF-NAV-01"
+    ],
+    "release": "REL-R1",
+    "maintenance": [
+      "INC-NAV-01"
+    ]
+  },
+  "FR-NAV-02": {
+    "br": "BR-01",
+    "stories": [
+      "US-NAV-03"
+    ],
+    "design": [
+      "DC-NAV-02"
+    ],
+    "tasks": [
+      "PCW-T020"
+    ],
+    "tests": [
+      "TC-NAV-02",
+      "TC-NAV-06"
+    ],
+    "defects": [
+      "DEF-NAV-02"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-NAV-03": {
+    "br": "BR-01",
+    "stories": [],
+    "design": [
+      "DC-NAV-03"
+    ],
+    "tasks": [
+      "PCW-T021"
+    ],
+    "tests": [
+      "TC-NAV-03"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-NAV-04": {
+    "br": "BR-01",
+    "stories": [
+      "US-NAV-02"
+    ],
+    "design": [
+      "DC-NAV-04"
+    ],
+    "tasks": [
+      "PCW-T021"
+    ],
+    "tests": [
+      "TC-NAV-04"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-NAV-05": {
+    "br": "BR-01",
+    "stories": [],
+    "design": [
+      "DC-NAV-04"
+    ],
+    "tasks": [
+      "PCW-T021"
+    ],
+    "tests": [
+      "TC-NAV-05"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-SRCH-01": {
+    "br": "BR-08",
+    "stories": [
+      "US-SRCH-01"
+    ],
+    "design": [
+      "DC-SRCH-02"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-SRCH-02": {
+    "br": "BR-08",
+    "stories": [
+      "US-SRCH-01"
+    ],
+    "design": [
+      "DC-SRCH-01",
+      "DC-SRCH-03"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-SRCH-03": {
+    "br": "BR-08",
+    "stories": [],
+    "design": [
+      "DC-SRCH-01"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-SRCH-04": {
+    "br": "BR-08",
+    "stories": [],
+    "design": [
+      "DC-SRCH-03"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-SRCH-05": {
+    "br": "BR-08",
+    "stories": [],
+    "design": [
+      "DC-SRCH-03"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-SRCH-06": {
+    "br": "BR-02",
+    "stories": [
+      "US-SRCH-02"
+    ],
+    "design": [
+      "DC-SRCH-04"
+    ],
+    "tasks": [],
+    "tests": [],
+    "defects": [],
+    "release": "REL-R3",
+    "maintenance": []
+  },
+  "FR-CMS-01": {
+    "br": "BR-02",
+    "stories": [],
+    "design": [
+      "DC-CMS-01"
+    ],
+    "tasks": [
+      "PCW-T003"
+    ],
+    "tests": [
+      "TC-CMS-01"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-02": {
+    "br": "BR-07",
+    "stories": [
+      "US-CMS-01",
+      "US-CMS-02"
+    ],
+    "design": [
+      "DC-CMS-02"
+    ],
+    "tasks": [
+      "PCW-T004"
+    ],
+    "tests": [
+      "TC-CMS-02",
+      "TC-CMS-03",
+      "TC-CMS-08"
+    ],
+    "defects": [
+      "DEF-CMS-01"
+    ],
+    "release": "REL-R1",
+    "maintenance": [
+      "INC-CMS-01"
+    ]
+  },
+  "FR-CMS-03": {
+    "br": "BR-02",
+    "stories": [],
+    "design": [
+      "DC-CMS-03"
+    ],
+    "tasks": [
+      "PCW-T005"
+    ],
+    "tests": [
+      "TC-CMS-04",
+      "TC-CMS-05"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-04": {
+    "br": "BR-07",
+    "stories": [
+      "US-CMS-02"
+    ],
+    "design": [
+      "DC-CMS-04"
+    ],
+    "tasks": [
+      "PCW-T006"
+    ],
+    "tests": [
+      "TC-CMS-06"
+    ],
+    "defects": [
+      "DEF-CMS-03"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-05": {
+    "br": "BR-02",
+    "stories": [
+      "US-CMS-03"
+    ],
+    "design": [
+      "DC-CMS-05"
+    ],
+    "tasks": [
+      "PCW-T004"
+    ],
+    "tests": [
+      "TC-CMS-07",
+      "TC-CMS-08"
+    ],
+    "defects": [
+      "DEF-CMS-02"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-06": {
+    "br": "BR-07",
+    "stories": [
+      "US-CMS-04"
+    ],
+    "design": [
+      "DC-CMS-06"
+    ],
+    "tasks": [
+      "PCW-T012"
+    ],
+    "tests": [
+      "TC-CMS-09",
+      "TC-CMS-10"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-07": {
+    "br": "BR-07",
+    "stories": [],
+    "design": [
+      "DC-CMS-07"
+    ],
+    "tasks": [
+      "PCW-T013"
+    ],
+    "tests": [
+      "TC-CMS-11"
+    ],
+    "defects": [
+      "DEF-CMS-04"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-08": {
+    "br": "BR-07",
+    "stories": [
+      "US-CMS-04"
+    ],
+    "design": [
+      "DC-CMS-06"
+    ],
+    "tasks": [
+      "PCW-T012"
+    ],
+    "tests": [
+      "TC-CMS-12"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-09": {
+    "br": "BR-07",
+    "stories": [],
+    "design": [
+      "DC-CMS-08"
+    ],
+    "tasks": [
+      "PCW-T012"
+    ],
+    "tests": [
+      "TC-CMS-13"
+    ],
+    "defects": [],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-CMS-10": {
+    "br": "BR-07",
+    "stories": [
+      "US-CMS-05"
+    ],
+    "design": [
+      "DC-CMS-09"
+    ],
+    "tasks": [
+      "PCW-T014"
+    ],
+    "tests": [
+      "TC-CMS-14"
+    ],
+    "defects": [
+      "DEF-CMS-05"
+    ],
+    "release": "REL-R1",
+    "maintenance": []
+  },
+  "FR-API-01": {
+    "br": "BR-01",
+    "stories": [
+      "US-API-01"
+    ],
+    "design": [
+      "DC-API-01"
+    ],
+    "tasks": [
+      "PCW-T059"
+    ],
+    "tests": [
+      "TC-API-01",
+      "TC-API-06"
+    ],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-API-02": {
+    "br": "BR-03",
+    "stories": [
+      "US-API-02"
+    ],
+    "design": [
+      "DC-API-02"
+    ],
+    "tasks": [
+      "PCW-T060",
+      "PCW-T066"
+    ],
+    "tests": [
+      "TC-API-02",
+      "TC-API-08"
+    ],
+    "defects": [
+      "DEF-API-01"
+    ],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-API-03": {
+    "br": "BR-05",
+    "stories": [
+      "US-API-03"
+    ],
+    "design": [
+      "DC-API-03"
+    ],
+    "tasks": [
+      "PCW-T061"
+    ],
+    "tests": [
+      "TC-API-03"
+    ],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-API-04": {
+    "br": "BR-06",
+    "stories": [],
+    "design": [
+      "DC-API-04"
+    ],
+    "tasks": [
+      "PCW-T062"
+    ],
+    "tests": [
+      "TC-API-04",
+      "TC-API-07"
+    ],
+    "defects": [],
+    "release": "REL-R2",
+    "maintenance": []
+  },
+  "FR-API-05": {
+    "br": "BR-01",
+    "stories": [],
+    "design": [
+      "DC-API-01",
+      "DC-API-05"
+    ],
+    "tasks": [
+      "PCW-T059",
+      "PCW-T063"
+    ],
+    "tests": [
+      "TC-API-05",
+      "TC-API-07"
+    ],
+    "defects": [
+      "DEF-API-02"
+    ],
+    "release": "REL-R2",
+    "maintenance": []
+  }
+}

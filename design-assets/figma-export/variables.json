@@ -1,0 +1,134 @@
+{
+  "fileKey": "U8upXAL2gOWUaiU2XtOiq7",
+  "sourceNodes": [
+    "9:292",
+    "11:2",
+    "5:51",
+    "9:595",
+    "68:107",
+    "73:1946"
+  ],
+  "tokens": {
+    "color/page": "#ffffff",
+    "color/section": "#f7f7f7",
+    "color/hover": "#f0f0f0",
+    "color/neutral-tint": "#ededed",
+    "color/ink": "#000000",
+    "color/ink-hover": "#222222",
+    "color/secondary": "#454545",
+    "color/border": "#e6e6e6",
+    "color/border-input": "#8a8a8a",
+    "color/disabled": "#8a8a8a",
+    "color/button-secondary": "#e6e6e6",
+    "color/button-secondary-hover": "#d9d9d9",
+    "color/scrim": "#00000066",
+    "color/success": "#5a8a6e",
+    "color/success-text": "#3f6f55",
+    "color/success-tint": "#eaf2ed",
+    "color/warning": "#c9873b",
+    "color/warning-text": "#8f5a12",
+    "color/warning-tint": "#fbf1e2",
+    "color/danger": "#c0444a",
+    "color/danger-hover": "#a83a40",
+    "color/danger-text": "#b03a40",
+    "color/danger-tint": "#f8e7e8",
+    "space/0": "0",
+    "space/4": "4",
+    "space/8": "8",
+    "space/16": "16",
+    "space/24": "24",
+    "space/32": "32",
+    "space/48": "48",
+    "radius/control": "8",
+    "radius/card": "12",
+    "radius/dialog": "16",
+    "radius/chip": "999",
+    "border/width": "1",
+    "border/icon": "1.5",
+    "size/control": "40",
+    "display": {
+      "family": "Newsreader",
+      "style": "SemiBold",
+      "size": 64,
+      "weight": 600,
+      "lineHeight": 72,
+      "letterSpacing": 0
+    },
+    "h1": {
+      "family": "Newsreader",
+      "style": "SemiBold",
+      "size": 48,
+      "weight": 600,
+      "lineHeight": 56,
+      "letterSpacing": 0
+    },
+    "h2": {
+      "family": "Newsreader",
+      "style": "SemiBold",
+      "size": 40,
+      "weight": 600,
+      "lineHeight": 48,
+      "letterSpacing": 0
+    },
+    "h3": {
+      "family": "Newsreader",
+      "style": "SemiBold",
+      "size": 32,
+      "weight": 600,
+      "lineHeight": 40,
+      "letterSpacing": 0
+    },
+    "title-24": {
+      "family": "Newsreader",
+      "style": "SemiBold",
+      "size": 24,
+      "weight": 600,
+      "lineHeight": 32,
+      "letterSpacing": 0
+    },
+    "ui-24": {
+      "family": "Inter",
+      "style": "Medium",
+      "size": 24,
+      "weight": 500,
+      "lineHeight": 32,
+      "letterSpacing": 0
+    },
+    "ui-20": {
+      "family": "Inter",
+      "style": "Medium",
+      "size": 20,
+      "weight": 500,
+      "lineHeight": 28,
+      "letterSpacing": 0
+    },
+    "ui-16": {
+      "family": "Inter",
+      "style": "Regular",
+      "size": 16,
+      "weight": 400,
+      "lineHeight": 24,
+      "letterSpacing": 0
+    },
+    "ui-14": {
+      "family": "Inter",
+      "style": "Regular",
+      "size": 14,
+      "weight": 400,
+      "lineHeight": 20,
+      "letterSpacing": 0
+    },
+    "ui-12": {
+      "family": "Inter",
+      "style": "Medium",
+      "size": 12,
+      "weight": 500,
+      "lineHeight": 16,
+      "letterSpacing": 0
+    }
+  },
+  "diffVsTokensCss": [
+    "All 21 color tokens, 7 space tokens, 4 radius tokens, border/width, border/icon, size/control, and 10 typography styles match design-assets/css/tokens.css 100%.",
+    "tokens.css adds 3 layout convenience tokens not in Figma variables: --radius-ai-label (6px, observed on node 14:200), --size-sidebar (240px), --size-topbar (72px)."
+  ]
+}

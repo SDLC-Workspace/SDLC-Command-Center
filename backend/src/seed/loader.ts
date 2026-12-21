@@ -1,0 +1,1090 @@
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { Prisma, PrismaClient } from '@prisma/client';
+import { seedBundleSchema, type SeedBundle } from './schema.js';
+import { dateToUtcStartIso } from '../modules/seed/normalize.js';
+
+export interface LoadSeedOptions {
+  prisma: PrismaClient;
+  bundlePath: string;
+  parseReportPath?: string;
+  resetDemoData?: boolean;
+}
+
+export interface LoadSeedResult {
+  seedRunId: string;
+  sha256: string;
+  insertedCounts: Record<string, number>;
+  tableCounts: Record<string, number>;
+  businessChecksum: string;
+}
+
+function toDate(dateStr: string | null | undefined): Date | null {
+  if (!dateStr) return null;
+  return new Date(dateToUtcStartIso(dateStr));
+}
+
+function extractModuleAndPhase(
+  ref: string,
+  moduleByCode: Map<string, string>,
+  phaseByCode: Map<string, string>
+): { targetType: string; targetId: string | null } {
+  const m = ref.match(/^([A-Z]+)-P(\d+)$/);
+  if (m) {
+    const pid = phaseByCode.get(ref);
+    if (pid) return { targetType: 'phase_instance', targetId: pid };
+  }
+  const modId = moduleByCode.get(ref);
+  if (modId) return { targetType: 'module', targetId: modId };
+  return { targetType: 'phase_instance', targetId: null };
+}
+
+/**
+ * Computes a deterministic checksum over core business rows/columns so two consecutive
+ * runs of loadSeedBundle() prove zero data drift.
+ */
+async function computeBusinessChecksum(prisma: PrismaClient): Promise<string> {
+  const rows = await prisma.$queryRaw<Array<{ chk: string }>>`
+    SELECT encode(sha256(convert_to(
+      concat_ws('|',
+        (SELECT COALESCE(string_agg(concat_ws(':', code, status, coalesce(due_date::text,''), coalesce(completed_at::text,'')), ',' ORDER BY code), '') FROM public.tasks),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, status, coalesce(planned_end::text,'')), ',' ORDER BY code), '') FROM public.phase_instances),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, is_met::text), ',' ORDER BY code), '') FROM public.exit_criteria),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, status), ',' ORDER BY code), '') FROM public.approval_requests),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, status, severity, shared_with_client::text), ',' ORDER BY code), '') FROM public.alerts),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, visibility), ',' ORDER BY code), '') FROM public.comments),
+        (SELECT COALESCE(string_agg(concat_ws(':', code, type, status, visibility), ',' ORDER BY code), '') FROM public.artifacts),
+        (SELECT count(*)::text FROM public.activity_events),
+        (SELECT count(*)::text FROM public.phase_events),
+        (SELECT count(*)::text FROM public.task_events),
+        (SELECT count(*)::text FROM public.alert_events),
+        (SELECT count(*)::text FROM public.document_chunks)
+      ),
+      'UTF8'
+    )), 'hex') AS chk
+  `;
+  return rows[0].chk;
+}
+
+export async function getAllPublicTableCounts(prisma: PrismaClient): Promise<Record<string, number>> {
+  const rows = await prisma.$queryRaw<Array<{ table_name: string; row_count: number }>>`
+    SELECT
+      t.tablename AS table_name,
+      (xpath('/row/cnt/text()', query_to_xml(format('SELECT count(*) AS cnt FROM public.%I', t.tablename), false, true, '')))[1]::text::int AS row_count
+    FROM pg_tables t
+    WHERE t.schemaname = 'public'
+    ORDER BY t.tablename
+  `;
+  return Object.fromEntries(rows.map((r) => [r.table_name, r.row_count]));
+}
+
+async function createManyChunked<T>(
+  rows: T[],
+  batchSize: number,
+  fn: (chunk: T[]) => Promise<{ count: number }>
+): Promise<number> {
+  let total = 0;
+  for (let i = 0; i < rows.length; i += batchSize) {
+    const res = await fn(rows.slice(i, i + batchSize));
+    total += res.count;
+  }
+  return total;
+}
+
+/**
+ * Idempotent, batched seed loader that reads ONLY the committed seed-bundle.json.
+ * Never touches docs/kb. Safe for deployed Render runtime and Step 7 Reset demo data.
+ */
+export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeedResult> {
+  const { prisma, bundlePath, parseReportPath, resetDemoData = false } = options;
+
+  const rawBundleText = fs.readFileSync(bundlePath, 'utf8');
+  const sha256 = createHash('sha256').update(rawBundleText, 'utf8').digest('hex');
+  const bundle: SeedBundle = seedBundleSchema.parse(JSON.parse(rawBundleText));
+
+  let unparsedRows: unknown = [];
+  if (parseReportPath && fs.existsSync(parseReportPath)) {
+    const pr = JSON.parse(fs.readFileSync(parseReportPath, 'utf8')) as {
+      report?: Array<{ rejected: number; file: string; notes: string[] }>;
+    };
+    unparsedRows = (pr.report ?? []).filter((r) => r.rejected > 0);
+  }
+
+  const seedRun = await prisma.seedRun.create({
+    data: {
+      status: 'running',
+      stats: { bundleSha256: sha256, mode: resetDemoData ? 'reset' : 'upsert' },
+      unparsedRows: unparsedRows as Prisma.InputJsonValue,
+    },
+  });
+
+  const inserted: Record<string, number> = {};
+  const record = (k: string, n: number) => {
+    if (n > 0) inserted[k] = (inserted[k] ?? 0) + n;
+  };
+
+  try {
+    if (resetDemoData) {
+      // Controlled reset inside a single transaction; preserves users and strictly append-only audit_log
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.reset_mode', 'on', true)`;
+          await tx.$executeRawUnsafe(`
+            DELETE FROM public.copilot_messages;
+            DELETE FROM public.copilot_conversations;
+            DELETE FROM public.generation_jobs;
+            DELETE FROM public.ai_index_state;
+            DELETE FROM public.document_chunks;
+            DELETE FROM public.notifications;
+            DELETE FROM public.notification_preferences;
+            DELETE FROM public.comment_mentions;
+            DELETE FROM public.comments;
+            DELETE FROM public.alert_events;
+            DELETE FROM public.alerts;
+            DELETE FROM public.alert_rule_configs;
+            DELETE FROM public.approval_decisions;
+            DELETE FROM public.approval_approvers;
+            DELETE FROM public.approval_requests;
+            DELETE FROM public.task_artifact_links;
+            DELETE FROM public.task_checklist_items;
+            DELETE FROM public.task_events;
+            DELETE FROM public.task_dependencies;
+            DELETE FROM public.tasks;
+            DELETE FROM public.exit_criteria;
+            DELETE FROM public.phase_events;
+            DELETE FROM public.milestones;
+            DELETE FROM public.artifact_links;
+            UPDATE public.artifacts SET current_version_id = NULL;
+            DELETE FROM public.artifact_versions;
+            DELETE FROM public.artifacts;
+            DELETE FROM public.activity_events;
+            DELETE FROM public.progress_snapshots;
+            DELETE FROM public.risk_modules;
+            DELETE FROM public.risks;
+            DELETE FROM public.decisions;
+            DELETE FROM public.budget_lines;
+            DELETE FROM public.meeting_participants;
+            DELETE FROM public.meeting_records;
+            DELETE FROM public.slo_measures;
+            DELETE FROM public.maintenance_requests;
+            DELETE FROM public.environments;
+            DELETE FROM public.member_module_access;
+            DELETE FROM public.module_dependencies;
+            DELETE FROM public.phase_instances;
+            DELETE FROM public.modules;
+            DELETE FROM public.categories;
+            DELETE FROM public.invitations;
+            DELETE FROM public.project_members;
+            DELETE FROM public.document_templates;
+            DELETE FROM public.exit_criteria_templates;
+            DELETE FROM public.projects;
+            DELETE FROM public.clients;
+            DELETE FROM public.people WHERE auth_user_id IS NULL;
+          `);
+          await tx.$executeRaw`
+            INSERT INTO public.app_settings (key, value)
+            VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+          `;
+        },
+        { maxWait: 30_000, timeout: 120_000 }
+      );
+    }
+
+    // 1. Ensure demo_date setting exists
+    await prisma.$executeRaw`
+      INSERT INTO public.app_settings (key, value)
+      VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
+      ON CONFLICT (key) DO NOTHING
+    `;
+
+    // 2. People (never create users rows; leave auth_user_id untouched)
+    record(
+      'people',
+      (
+        await prisma.person.createMany({
+          data: bundle.people.map((p) => ({
+            code: p.code,
+            displayName: p.displayName,
+            email: p.email,
+            organisationName: p.organisationName,
+            jobTitle: p.jobTitle,
+            defaultRoleLabel: p.defaultRoleLabel,
+            platformSide: p.platformSide,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const peopleRows = await prisma.person.findMany({ select: { id: true, code: true, displayName: true } });
+    const personIdByCode = new Map<string, string>();
+    const personIdByName = new Map<string, string>();
+    for (const p of peopleRows) {
+      if (p.code) personIdByCode.set(p.code, p.id);
+      personIdByName.set(p.displayName, p.id);
+    }
+    const pId = (name: string | null | undefined): string | null => {
+      if (!name) return null;
+      const found = personIdByName.get(name);
+      if (!found) throw new Error(`Missing person id for name "${name}"`);
+      return found;
+    };
+
+    // 3. Clients
+    record(
+      'clients',
+      (
+        await prisma.client.createMany({
+          data: bundle.clients.map((c) => ({
+            code: c.code,
+            name: c.name,
+            slug: c.slug,
+            industry: c.industry,
+            status: c.status,
+            relationshipOwnerId: pId(c.relationshipOwnerName),
+            notes: c.notes,
+            isStub: c.isStub,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const clientRows = await prisma.client.findMany({ select: { id: true, code: true } });
+    const clientIdByCode = new Map<string, string>();
+    for (const c of clientRows) if (c.code) clientIdByCode.set(c.code, c.id);
+
+    // 4. Projects
+    record(
+      'projects',
+      (
+        await prisma.project.createMany({
+          data: bundle.projects.map((pr) => {
+            const clientId = clientIdByCode.get(pr.clientCode);
+            if (!clientId) throw new Error(`Missing client id for "${pr.clientCode}"`);
+            return {
+              code: pr.code,
+              clientId,
+              name: pr.name,
+              vendorName: pr.vendorName,
+              status: pr.status,
+              startDate: toDate(pr.startDate),
+              targetEndDate: toDate(pr.targetEndDate),
+              hypercareEndDate: toDate(pr.hypercareEndDate),
+              closureReportDate: toDate(pr.closureReportDate),
+              vendorSponsorId: pId(pr.vendorSponsorName),
+              clientSponsorId: pId(pr.clientSponsorName),
+              projectManagerId: pId(pr.projectManagerName),
+              contractSummary: pr.contractSummary,
+              budgetTotalUsd: pr.budgetTotalUsd !== null ? new Prisma.Decimal(pr.budgetTotalUsd) : null,
+              isStub: pr.isStub,
+              isSampleData: true,
+              settings: pr.settings as Prisma.InputJsonValue,
+            };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const projectRows = await prisma.project.findMany({ select: { id: true, code: true } });
+    const projectIdByCode = new Map(projectRows.map((r) => [r.code, r.id]));
+    const prId = (code: string): string => {
+      const id = projectIdByCode.get(code);
+      if (!id) throw new Error(`Missing project id for "${code}"`);
+      return id;
+    };
+
+    // 5. Project members
+    record(
+      'project_members',
+      (
+        await prisma.projectMember.createMany({
+          data: bundle.projectMembers.map((pm) => {
+            const personId = personIdByCode.get(pm.personCode);
+            if (!personId) throw new Error(`Missing person id for member "${pm.personCode}"`);
+            return { projectId: prId(pm.projectCode), personId, role: pm.role, status: 'active' };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    // 6. Categories
+    record(
+      'categories',
+      (
+        await prisma.category.createMany({
+          data: bundle.categories.map((cat) => ({
+            projectId: prId(cat.projectCode),
+            code: cat.code,
+            name: cat.name,
+            sortOrder: cat.sortOrder,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const categoryRows = await prisma.category.findMany({ select: { id: true, code: true } });
+    const categoryIdByCode = new Map<string, string>();
+    for (const c of categoryRows) if (c.code) categoryIdByCode.set(c.code, c.id);
+
+    // 7. Modules
+    record(
+      'modules',
+      (
+        await prisma.module.createMany({
+          data: bundle.modules.map((m) => ({
+            projectId: prId(m.projectCode),
+            categoryId: categoryIdByCode.get(m.categoryCode) ?? null,
+            code: m.code,
+            name: m.name,
+            priority: m.priority,
+            targetReleaseCode: m.targetReleaseCode,
+            ownerId: pId(m.ownerName),
+            health: m.health,
+            sortOrder: m.sortOrder,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const moduleRows = await prisma.module.findMany({ select: { id: true, code: true } });
+    const moduleIdByCode = new Map<string, string>();
+    for (const m of moduleRows) if (m.code) moduleIdByCode.set(m.code, m.id);
+
+    // 8. Module dependencies
+    record(
+      'module_dependencies',
+      (
+        await prisma.moduleDependency.createMany({
+          data: bundle.moduleDependencies.map((md) => {
+            const fromModuleId = moduleIdByCode.get(md.fromModuleCode);
+            const toModuleId = moduleIdByCode.get(md.toModuleCode);
+            if (!fromModuleId || !toModuleId) throw new Error(`Missing module dep ${md.fromModuleCode} -> ${md.toModuleCode}`);
+            return { projectId: prId(md.projectCode), fromModuleId, toModuleId, kind: 'depends_on' };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    // 9. Exit criteria templates (system scope, idempotent lookup by phase+sort_order)
+    const existingTpls = await prisma.exitCriteriaTemplate.findMany({
+      where: { scope: 'system', projectId: null },
+      select: { phase: true, sortOrder: true },
+    });
+    const tplKeySet = new Set(existingTpls.map((t) => `${t.phase}:${t.sortOrder}`));
+    const missingTpls = bundle.exitCriteriaTemplates
+      .filter((t) => !tplKeySet.has(`${t.phase}:${t.sortOrder}`))
+      .map((t) => ({
+        scope: 'system',
+        projectId: null,
+        phase: t.phase,
+        title: t.title,
+        kind: 'manual',
+        required: t.required,
+        sortOrder: t.sortOrder,
+      }));
+    if (missingTpls.length > 0) {
+      record('exit_criteria_templates', (await prisma.exitCriteriaTemplate.createMany({ data: missingTpls })).count);
+    }
+
+    // 10. Phase instances (70 module + 1 project-level Planning)
+    record(
+      'phase_instances',
+      (
+        await prisma.phaseInstance.createMany({
+          data: bundle.phaseInstances.map((ph) => ({
+            projectId: prId(ph.projectCode),
+            moduleId: ph.moduleCode ? moduleIdByCode.get(ph.moduleCode) ?? null : null,
+            code: ph.code,
+            phase: ph.phase,
+            phaseNo: ph.phaseNo,
+            iteration: ph.iteration,
+            status: ph.status,
+            plannedStart: toDate(ph.plannedStart),
+            plannedEnd: toDate(ph.plannedEnd),
+            actualStart: toDate(ph.actualStart),
+            actualEnd: toDate(ph.actualEnd),
+            note: ph.note,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const phaseRows = await prisma.phaseInstance.findMany({ select: { id: true, code: true } });
+    const phaseIdByCode = new Map<string, string>();
+    for (const ph of phaseRows) if (ph.code) phaseIdByCode.set(ph.code, ph.id);
+
+    // 11. Exit criteria
+    record(
+      'exit_criteria',
+      await createManyChunked(
+        bundle.exitCriteria.map((ec) => {
+          const phaseInstanceId = phaseIdByCode.get(ec.phaseCode);
+          if (!phaseInstanceId) throw new Error(`Missing phase for criterion ${ec.code}`);
+          return {
+            projectId: prId(ec.projectCode),
+            phaseInstanceId,
+            code: ec.code,
+            position: ec.position,
+            text: ec.text,
+            isMet: ec.isMet,
+            metSource: ec.metSource,
+            metAt: ec.metAtIso ? new Date(ec.metAtIso) : null,
+            sortOrder: ec.position,
+          };
+        }),
+        200,
+        (chunk) => prisma.exitCriterion.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+
+    // 12. Phase events
+    const existingPhaseEvents = await prisma.phaseEvent.findMany({
+      select: { phaseInstanceId: true, eventDate: true, status: true, note: true },
+    });
+    const peKeys = new Set(
+      existingPhaseEvents.map((e) => `${e.phaseInstanceId}|${e.eventDate.toISOString().slice(0, 10)}|${e.status ?? ''}|${e.note ?? ''}`)
+    );
+    const missingPhaseEvents: Prisma.PhaseEventCreateManyInput[] = [];
+    for (const ev of bundle.phaseEvents) {
+      const phaseInstanceId = phaseIdByCode.get(ev.phaseCode)!;
+      const k = `${phaseInstanceId}|${ev.eventDate}|${ev.status ?? ''}|${ev.note ?? ''}`;
+      if (!peKeys.has(k)) {
+        missingPhaseEvents.push({
+          projectId: prId(ev.projectCode),
+          phaseInstanceId,
+          eventDate: toDate(ev.eventDate)!,
+          status: ev.status,
+          note: ev.note,
+        });
+        peKeys.add(k);
+      }
+    }
+    if (missingPhaseEvents.length > 0) {
+      record(
+        'phase_events',
+        await createManyChunked(missingPhaseEvents, 200, (chunk) => prisma.phaseEvent.createMany({ data: chunk }))
+      );
+    }
+
+    // 13. Artifacts (351 rows across 12 types)
+    record(
+      'artifacts',
+      await createManyChunked(
+        bundle.artifacts.map((a) => ({
+          projectId: prId(a.projectCode),
+          moduleId: a.moduleCode ? moduleIdByCode.get(a.moduleCode) ?? null : null,
+          phaseInstanceId: a.phaseCode ? phaseIdByCode.get(a.phaseCode) ?? null : null,
+          code: a.code,
+          type: a.type,
+          key: a.key,
+          title: a.title,
+          status: a.status,
+          priority: a.priority,
+          severity: a.severity,
+          ownerId: pId(a.ownerName),
+          visibility: a.visibility,
+          origin: a.origin,
+          data: a.data as Prisma.InputJsonValue,
+        })),
+        200,
+        (chunk) => prisma.artifact.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+    const artRows = await prisma.artifact.findMany({ select: { id: true, code: true, currentVersionId: true } });
+    const artifactIdByCode = new Map<string, string>();
+    const currentVerByArtifactId = new Map<string, string | null>();
+    for (const a of artRows) {
+      if (a.code) artifactIdByCode.set(a.code, a.id);
+      currentVerByArtifactId.set(a.id, a.currentVersionId);
+    }
+
+    // 14. Artifact versions (immutable) & batch-set current_version_id where null
+    record(
+      'artifact_versions',
+      await createManyChunked(
+        bundle.artifactVersions.map((av) => {
+          const artifactId = artifactIdByCode.get(av.artifactCode);
+          if (!artifactId) throw new Error(`Missing artifact for version ${av.artifactCode} v${av.versionNo}`);
+          return {
+            artifactId,
+            projectId: prId(av.projectCode),
+            versionNo: av.versionNo,
+            versionLabel: av.versionLabel,
+            kind: av.kind,
+            contentMarkdown: av.contentMarkdown,
+            changeNote: av.changeNote,
+            effectiveDate: toDate(av.effectiveDate),
+            createdBy: pId(av.createdByName),
+          };
+        }),
+        50,
+        (chunk) => prisma.artifactVersion.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+    const verRows = await prisma.artifactVersion.findMany({ select: { id: true, artifactId: true, versionNo: true } });
+    const versionIdByArtAndNo = new Map<string, string>();
+    for (const v of verRows) versionIdByArtAndNo.set(`${v.artifactId}:${v.versionNo}`, v.id);
+
+    const pendingCurrentUpdates: Array<{ artifactId: string; versionId: string }> = [];
+    for (const av of bundle.artifactVersions) {
+      if (!av.isCurrent) continue;
+      const artifactId = artifactIdByCode.get(av.artifactCode)!;
+      if (!currentVerByArtifactId.get(artifactId)) {
+        const versionId = versionIdByArtAndNo.get(`${artifactId}:${av.versionNo}`)!;
+        pendingCurrentUpdates.push({ artifactId, versionId });
+        currentVerByArtifactId.set(artifactId, versionId);
+      }
+    }
+    if (pendingCurrentUpdates.length > 0) {
+      const valueTuples = pendingCurrentUpdates.map((u) => Prisma.sql`(${u.artifactId}::uuid, ${u.versionId}::uuid)`);
+      await prisma.$executeRaw(Prisma.sql`
+        UPDATE public.artifacts AS a
+        SET current_version_id = v.version_id
+        FROM (VALUES ${Prisma.join(valueTuples)}) AS v(artifact_id, version_id)
+        WHERE a.id = v.artifact_id AND a.current_version_id IS NULL
+      `);
+    }
+
+    // 15. Document chunks (514 heading chunks for Postgres FTS)
+    record(
+      'document_chunks',
+      await createManyChunked(
+        bundle.documentChunks.map((ch) => {
+          const artifactId = artifactIdByCode.get(ch.artifactCode)!;
+          const artifactVersionId = versionIdByArtAndNo.get(`${artifactId}:${ch.versionNo}`)!;
+          return {
+            artifactVersionId,
+            projectId: prId(ch.projectCode),
+            moduleId: ch.moduleCode ? moduleIdByCode.get(ch.moduleCode) ?? null : null,
+            headingPath: ch.headingPath,
+            chunkIndex: ch.chunkIndex,
+            text: ch.text,
+            visibility: ch.visibility,
+          };
+        }),
+        150,
+        (chunk) => prisma.documentChunk.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+
+    // 16. Artifact links
+    record(
+      'artifact_links',
+      await createManyChunked(
+        bundle.artifactLinks.map((al) => {
+          const fromArtifactId = artifactIdByCode.get(al.fromArtifactCode);
+          const toArtifactId = artifactIdByCode.get(al.toArtifactCode);
+          if (!fromArtifactId || !toArtifactId) {
+            throw new Error(`Missing artifact link endpoint: ${al.fromArtifactCode} -> ${al.toArtifactCode}`);
+          }
+          return { projectId: prId(al.projectCode), fromArtifactId, toArtifactId, linkType: al.linkType };
+        }),
+        200,
+        (chunk) => prisma.artifactLink.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+
+    // 17. Tasks
+    record(
+      'tasks',
+      await createManyChunked(
+        bundle.tasks.map((t) => {
+          const phaseInstanceId = phaseIdByCode.get(t.phaseCode);
+          if (!phaseInstanceId) throw new Error(`Missing phase for task ${t.code}`);
+          return {
+            projectId: prId(t.projectCode),
+            moduleId: t.moduleCode ? moduleIdByCode.get(t.moduleCode) ?? null : null,
+            phaseInstanceId,
+            code: t.code,
+            title: t.title,
+            description: t.description,
+            assigneeId: pId(t.assigneeName),
+            reviewerId: pId(t.reviewerName),
+            priority: t.priority,
+            status: t.status,
+            startDate: toDate(t.startDate),
+            dueDate: toDate(t.dueDate),
+            completedAt: toDate(t.completedAt),
+            estHours: t.estHours !== null ? new Prisma.Decimal(t.estHours) : null,
+            actHours: t.actHours !== null ? new Prisma.Decimal(t.actHours) : null,
+            acceptance: t.acceptance,
+            deliverables: t.deliverables,
+            note: t.note,
+            visibility: t.visibility,
+            sortOrder: t.sortOrder,
+          };
+        }),
+        200,
+        (chunk) => prisma.task.createMany({ data: chunk, skipDuplicates: true })
+      )
+    );
+    const taskRows = await prisma.task.findMany({ select: { id: true, code: true } });
+    const taskIdByCode = new Map<string, string>();
+    for (const t of taskRows) if (t.code) taskIdByCode.set(t.code, t.id);
+
+    // 18. Task dependencies & task->requirement links
+    record(
+      'task_dependencies',
+      (
+        await prisma.taskDependency.createMany({
+          data: bundle.taskDependencies.map((td) => {
+            const taskId = taskIdByCode.get(td.taskCode);
+            const dependsOnTaskId = taskIdByCode.get(td.dependsOnTaskCode);
+            if (!taskId || !dependsOnTaskId) throw new Error(`Missing task dep ${td.taskCode} -> ${td.dependsOnTaskCode}`);
+            return { projectId: prId(td.projectCode), taskId, dependsOnTaskId };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    record(
+      'task_artifact_links',
+      (
+        await prisma.taskArtifactLink.createMany({
+          data: bundle.taskArtifactLinks.map((tal) => {
+            const taskId = taskIdByCode.get(tal.taskCode);
+            const artifactId = artifactIdByCode.get(tal.artifactCode);
+            if (!taskId || !artifactId) throw new Error(`Missing task_artifact_link ${tal.taskCode} -> ${tal.artifactCode}`);
+            return { projectId: prId(tal.projectCode), taskId, artifactId, linkType: tal.linkType };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    // 19. Task events
+    const existingTaskEvents = await prisma.taskEvent.findMany({
+      select: { taskId: true, eventDate: true, eventType: true, note: true },
+    });
+    const teKeys = new Set(
+      existingTaskEvents.map((e) => `${e.taskId}|${e.eventDate.toISOString().slice(0, 10)}|${e.eventType}|${e.note ?? ''}`)
+    );
+    const missingTaskEvents: Prisma.TaskEventCreateManyInput[] = [];
+    for (const te of bundle.taskEvents) {
+      const taskId = taskIdByCode.get(te.taskCode)!;
+      const k = `${taskId}|${te.eventDate}|${te.eventType}|${te.note ?? ''}`;
+      if (!teKeys.has(k)) {
+        missingTaskEvents.push({
+          projectId: prId(te.projectCode),
+          taskId,
+          eventDate: toDate(te.eventDate)!,
+          eventType: te.eventType,
+          actorId: pId(te.actorName),
+          note: te.note,
+        });
+        teKeys.add(k);
+      }
+    }
+    if (missingTaskEvents.length > 0) {
+      record(
+        'task_events',
+        await createManyChunked(missingTaskEvents, 200, (chunk) => prisma.taskEvent.createMany({ data: chunk }))
+      );
+    }
+
+    // 20. Approvals (+ approvers + decisions)
+    record(
+      'approval_requests',
+      (
+        await prisma.approvalRequest.createMany({
+          data: bundle.approvals.map((ap) => ({
+            projectId: prId(ap.projectCode),
+            phaseInstanceId: phaseIdByCode.get(ap.phaseCode)!,
+            code: ap.code,
+            kind: ap.kind,
+            approvalTypeLabel: ap.approvalTypeLabel,
+            status: ap.status,
+            visibility: ap.visibility,
+            requestedDate: toDate(ap.requestedDate),
+            requestedAt: ap.requestedDate
+              ? new Date(dateToUtcStartIso(ap.requestedDate))
+              : new Date(dateToUtcStartIso(bundle.demoDate)),
+            decidedDate: toDate(ap.decidedDate),
+            decidedAt: ap.decidedDate ? new Date(dateToUtcStartIso(ap.decidedDate)) : null,
+            closedAt: ap.decidedDate && ap.status !== 'pending' ? new Date(dateToUtcStartIso(ap.decidedDate)) : null,
+            note: ap.note,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const apprRows = await prisma.approvalRequest.findMany({ select: { id: true, code: true } });
+    const apprIdByCode = new Map<string, string>();
+    for (const a of apprRows) if (a.code) apprIdByCode.set(a.code, a.id);
+
+    record(
+      'approval_approvers',
+      (
+        await prisma.approvalApprover.createMany({
+          data: bundle.approvals.map((ap) => ({
+            approvalRequestId: apprIdByCode.get(ap.code)!,
+            personId: pId(ap.approverName)!,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    const existingDecs = await prisma.approvalDecision.findMany({
+      select: { approvalRequestId: true, approverId: true },
+    });
+    const decKeys = new Set(existingDecs.map((d) => `${d.approvalRequestId}:${d.approverId}`));
+    const missingDecs: Prisma.ApprovalDecisionCreateManyInput[] = [];
+    for (const ap of bundle.approvals) {
+      if (ap.status !== 'approved' && ap.status !== 'acknowledged') continue;
+      const approvalRequestId = apprIdByCode.get(ap.code)!;
+      const approverId = pId(ap.approverName)!;
+      const k = `${approvalRequestId}:${approverId}`;
+      if (!decKeys.has(k)) {
+        missingDecs.push({
+          approvalRequestId,
+          approverId,
+          decision: ap.status === 'acknowledged' ? 'acknowledge' : 'approve',
+          comment: ap.note,
+          decidedDate: toDate(ap.decidedDate),
+          decidedAt: ap.decidedDate
+            ? new Date(dateToUtcStartIso(ap.decidedDate))
+            : new Date(dateToUtcStartIso(bundle.demoDate)),
+        });
+        decKeys.add(k);
+      }
+    }
+    if (missingDecs.length > 0) {
+      record('approval_decisions', (await prisma.approvalDecision.createMany({ data: missingDecs })).count);
+    }
+
+    // 21. Comments (two-pass for parent_comment_id)
+    record(
+      'comments',
+      (
+        await prisma.comment.createMany({
+          data: bundle.comments.map((cm) => {
+            const { targetType, targetId } = extractModuleAndPhase(cm.ref, moduleIdByCode, phaseIdByCode);
+            return {
+              projectId: prId(cm.projectCode),
+              code: cm.code,
+              targetType,
+              targetId: targetId ?? prId(cm.projectCode),
+              authorId: pId(cm.authorName),
+              body: cm.body,
+              visibility: cm.visibility,
+              postedDate: toDate(cm.postedDate),
+            };
+          }),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const commentRows = await prisma.comment.findMany({ select: { id: true, code: true, parentCommentId: true } });
+    const commentIdByCode = new Map<string, string>();
+    const commentParentById = new Map<string, string | null>();
+    for (const c of commentRows) {
+      if (c.code) commentIdByCode.set(c.code, c.id);
+      commentParentById.set(c.id, c.parentCommentId);
+    }
+    const parentUpdates: Array<{ childId: string; parentId: string }> = [];
+    for (const cm of bundle.comments) {
+      if (!cm.parentCode) continue;
+      const childId = commentIdByCode.get(cm.code)!;
+      const parentId = commentIdByCode.get(cm.parentCode);
+      if (!parentId) throw new Error(`Missing parent comment ${cm.parentCode} for ${cm.code}`);
+      if (!commentParentById.get(childId)) {
+        parentUpdates.push({ childId, parentId });
+      }
+    }
+    if (parentUpdates.length > 0) {
+      const valueTuples = parentUpdates.map((u) => Prisma.sql`(${u.childId}::uuid, ${u.parentId}::uuid)`);
+      await prisma.$executeRaw(Prisma.sql`
+        UPDATE public.comments AS c
+        SET parent_comment_id = v.parent_id
+        FROM (VALUES ${Prisma.join(valueTuples)}) AS v(child_id, parent_id)
+        WHERE c.id = v.child_id AND c.parent_comment_id IS NULL
+      `);
+    }
+
+    // 22. Alert rule configs, Alerts, Alert events
+    record(
+      'alert_rule_configs',
+      (
+        await prisma.alertRuleConfig.createMany({
+          data: bundle.alertRuleConfigs.map((rc) => ({
+            projectId: prId(rc.projectCode),
+            ruleKey: rc.ruleKey,
+            enabled: rc.enabled,
+            params: rc.params as Prisma.InputJsonValue,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    record(
+      'alerts',
+      (
+        await prisma.alert.createMany({
+          data: bundle.alerts.map((al) => ({
+            projectId: prId(al.projectCode),
+            moduleId: al.moduleCode ? moduleIdByCode.get(al.moduleCode) ?? null : null,
+            phaseInstanceId: al.phaseCode ? phaseIdByCode.get(al.phaseCode) ?? null : null,
+            code: al.code,
+            ruleKey: al.ruleKey,
+            fingerprint: al.fingerprint,
+            subjectRef: al.subjectRef,
+            severity: al.severity,
+            status: al.status,
+            title: al.title,
+            detail: { kb_state: al.kbState, message: al.title },
+            recommendedAction: al.recommendedAction,
+            assignedTo: pId(al.assigneeName),
+            sharedWithClient: al.sharedWithClient,
+            aiText: al.aiText,
+            raisedDate: toDate(al.raisedDate),
+            resolvedAt: al.status === 'resolved' ? new Date(dateToUtcStartIso(al.raisedDate)) : null,
+            resolvedReason: al.status === 'resolved' ? 'user' : null,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const alertRows = await prisma.alert.findMany({ select: { id: true, code: true } });
+    const alertIdByCode = new Map<string, string>();
+    for (const a of alertRows) if (a.code) alertIdByCode.set(a.code, a.id);
+
+    const existingAlertEvents = await prisma.alertEvent.findMany({
+      select: { alertId: true, eventDate: true, eventType: true, actorLabel: true },
+    });
+    const aeKeys = new Set(
+      existingAlertEvents.map((e) => `${e.alertId}|${e.eventDate.toISOString().slice(0, 10)}|${e.eventType}|${e.actorLabel ?? ''}`)
+    );
+    const missingAlertEvents: Prisma.AlertEventCreateManyInput[] = [];
+    for (const al of bundle.alerts) {
+      const alertId = alertIdByCode.get(al.code)!;
+      const projectId = prId(al.projectCode);
+      for (const ev of al.events) {
+        const k = `${alertId}|${ev.eventDate}|${ev.eventType}|${ev.actorLabel}`;
+        if (!aeKeys.has(k)) {
+          missingAlertEvents.push({
+            projectId,
+            alertId,
+            eventDate: toDate(ev.eventDate)!,
+            eventType: ev.eventType,
+            actorLabel: ev.actorLabel,
+            actorId: personIdByName.get(ev.actorLabel) ?? null,
+          });
+          aeKeys.add(k);
+        }
+      }
+    }
+    if (missingAlertEvents.length > 0) {
+      record('alert_events', (await prisma.alertEvent.createMany({ data: missingAlertEvents })).count);
+    }
+
+    // 23. Governance tables (all internal except meetings honoring KB visibility)
+    record(
+      'risks',
+      (
+        await prisma.risk.createMany({
+          data: bundle.risks.map((r) => ({
+            projectId: prId(r.projectCode),
+            code: r.code,
+            title: r.title,
+            probability: r.probability,
+            impact: r.impact,
+            score: r.score,
+            ownerId: pId(r.ownerName),
+            mitigation: r.mitigation,
+            status: r.status,
+            raisedDate: toDate(r.raisedDate),
+            visibility: 'internal',
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const riskRows = await prisma.risk.findMany({ select: { id: true, code: true } });
+    const riskIdByCode = new Map<string, string>();
+    for (const r of riskRows) if (r.code) riskIdByCode.set(r.code, r.id);
+    const riskModuleRows: Prisma.RiskModuleCreateManyInput[] = [];
+    for (const r of bundle.risks) {
+      const riskId = riskIdByCode.get(r.code)!;
+      for (const mc of r.moduleCodes) {
+        const moduleId = moduleIdByCode.get(mc);
+        if (moduleId) riskModuleRows.push({ riskId, moduleId });
+      }
+    }
+    record('risk_modules', (await prisma.riskModule.createMany({ data: riskModuleRows, skipDuplicates: true })).count);
+
+    record(
+      'decisions',
+      (
+        await prisma.decision.createMany({
+          data: bundle.decisions.map((d) => ({
+            projectId: prId(d.projectCode),
+            code: d.code,
+            decisionDate: toDate(d.decisionDate),
+            topic: d.topic,
+            decision: d.decision,
+            rationale: d.rationale,
+            decidedBy: pId(d.decidedByName),
+            status: d.status,
+            visibility: 'internal',
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    record(
+      'budget_lines',
+      (
+        await prisma.budgetLine.createMany({
+          data: bundle.budgetLines.map((b) => ({
+            projectId: prId(b.projectCode),
+            code: b.code,
+            area: b.area,
+            plannedUsd: new Prisma.Decimal(b.plannedUsd),
+            spentUsd: new Prisma.Decimal(b.spentUsd),
+            committedUsd: new Prisma.Decimal(b.committedUsd),
+            notes: b.notes,
+            sortOrder: b.sortOrder,
+            visibility: 'internal',
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    record(
+      'meeting_records',
+      (
+        await prisma.meetingRecord.createMany({
+          data: bundle.meetings.map((mt) => ({
+            projectId: prId(mt.projectCode),
+            code: mt.code,
+            title: mt.title,
+            meetingDate: toDate(mt.meetingDate),
+            kind: mt.kind,
+            summary: mt.summary,
+            actions: mt.actions,
+            visibility: mt.visibility,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+    const meetingRows = await prisma.meetingRecord.findMany({ select: { id: true, code: true } });
+    const meetingIdByCode = new Map<string, string>();
+    for (const m of meetingRows) if (m.code) meetingIdByCode.set(m.code, m.id);
+    const mpRows: Prisma.MeetingParticipantCreateManyInput[] = [];
+    for (const mt of bundle.meetings) {
+      const meetingId = meetingIdByCode.get(mt.code)!;
+      for (const pn of mt.participantNames) {
+        mpRows.push({ meetingId, personId: pId(pn)! });
+      }
+    }
+    record('meeting_participants', (await prisma.meetingParticipant.createMany({ data: mpRows, skipDuplicates: true })).count);
+
+    record(
+      'slo_measures',
+      (
+        await prisma.sloMeasure.createMany({
+          data: bundle.sloMeasures.map((slo) => ({
+            projectId: prId(slo.projectCode),
+            moduleId: slo.moduleCode ? moduleIdByCode.get(slo.moduleCode) ?? null : null,
+            code: slo.code,
+            metricName: slo.metricName,
+            targetValue: slo.targetValue,
+            actualValue: slo.actualValue,
+            status: slo.status,
+            notes: slo.notes,
+            visibility: 'internal',
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    record(
+      'maintenance_requests',
+      (
+        await prisma.maintenanceRequest.createMany({
+          data: bundle.maintenanceRequests.map((mr) => ({
+            projectId: prId(mr.projectCode),
+            moduleId: mr.moduleCode ? moduleIdByCode.get(mr.moduleCode) ?? null : null,
+            code: mr.code,
+            title: mr.title,
+            status: mr.status,
+            requestedBy: pId(mr.requestedByName),
+            requestedDate: toDate(mr.requestedDate),
+            resolvedDate: toDate(mr.resolvedDate),
+            description: mr.description,
+            visibility: 'internal',
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
+    // 24. Activity events
+    const existingAct = await prisma.activityEvent.findMany({
+      select: { eventDate: true, verb: true, targetRef: true, summary: true },
+    });
+    const actKeys = new Set(
+      existingAct.map((a) => `${a.eventDate.toISOString().slice(0, 10)}|${a.verb}|${a.targetRef ?? ''}|${a.summary}`)
+    );
+    const toCreateAct: Prisma.ActivityEventCreateManyInput[] = [];
+    for (const ae of bundle.activityEvents) {
+      const k = `${ae.eventDate}|${ae.verb}|${ae.targetRef ?? ''}|${ae.summary}`;
+      if (!actKeys.has(k)) {
+        toCreateAct.push({
+          projectId: prId(ae.projectCode),
+          moduleId: ae.moduleCode ? moduleIdByCode.get(ae.moduleCode) ?? null : null,
+          eventDate: toDate(ae.eventDate)!,
+          actorId: ae.actorName ? personIdByName.get(ae.actorName) ?? null : null,
+          verb: ae.verb,
+          targetType: ae.targetType,
+          targetRef: ae.targetRef,
+          summary: ae.summary,
+          visibility: ae.visibility,
+        });
+        actKeys.add(k);
+      }
+    }
+    if (toCreateAct.length > 0) {
+      record(
+        'activity_events',
+        await createManyChunked(toCreateAct, 200, (chunk) => prisma.activityEvent.createMany({ data: chunk }))
+      );
+    }
+
+    const tableCounts = await getAllPublicTableCounts(prisma);
+    const businessChecksum = await computeBusinessChecksum(prisma);
+
+    await prisma.seedRun.update({
+      where: { id: seedRun.id },
+      data: {
+        status: 'succeeded',
+        finishedAt: new Date(),
+        stats: { bundleSha256: sha256, mode: resetDemoData ? 'reset' : 'upsert', inserted, tableCounts, businessChecksum },
+      },
+    });
+
+    return { seedRunId: seedRun.id, sha256, insertedCounts: inserted, tableCounts, businessChecksum };
+  } catch (err) {
+    await prisma.seedRun.update({
+      where: { id: seedRun.id },
+      data: {
+        status: 'failed',
+        finishedAt: new Date(),
+        error: err instanceof Error ? err.message : String(err),
+      },
+    });
+    throw err;
+  }
+}
+
+export function defaultBundlePath(): string {
+  return path.resolve(process.cwd(), 'seed', 'bundle', 'seed-bundle.json');
+}

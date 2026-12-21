@@ -1,0 +1,206 @@
+[
+  {
+    "id": "AL-001",
+    "rule": "MAIN_BUILD_FAILING",
+    "severity": "High",
+    "ref": "API-P5",
+    "raised": "2026-11-24",
+    "message": "pcw-api main branch build failed 3 runs in a row (mock CI data).",
+    "next_step": "Check the failing test stage and fix before more merges.",
+    "state": "Resolved",
+    "assignee": "Daniel Thomas",
+    "shared": false,
+    "history": [
+      [
+        "2026-11-24",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-11-24",
+        "Assigned",
+        "Alex Morgan"
+      ],
+      [
+        "2026-11-25",
+        "Resolved",
+        "Daniel Thomas"
+      ]
+    ],
+    "module": "API",
+    "phase": 4,
+    "ai_text": "The main branch build failed several times in a row, which blocks safe merging."
+  },
+  {
+    "id": "AL-002",
+    "rule": "SRS_CHANGED_AFTER_DESIGN_APPROVAL",
+    "severity": "High",
+    "ref": "CONT-P2",
+    "raised": "2026-12-02",
+    "message": "Contact Us SRS changed on 2 Dec after Design was approved on 20 Nov (FR-CONT-05, FR-CONT-06 added).",
+    "next_step": "Assess design impact and decide whether to reopen Design.",
+    "state": "Acknowledged",
+    "assignee": "David Wilson",
+    "shared": true,
+    "history": [
+      [
+        "2026-12-02",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-12-03",
+        "Acknowledged",
+        "Alex Morgan"
+      ],
+      [
+        "2026-12-03",
+        "Shared with client",
+        "Alex Morgan"
+      ]
+    ],
+    "module": "CONT",
+    "phase": 1,
+    "ai_text": "The requirements changed after the design was approved, so the approved design may no longer cover what the client now needs."
+  },
+  {
+    "id": "AL-003",
+    "rule": "PR_IDLE",
+    "severity": "Medium",
+    "ref": "PROD-P4",
+    "raised": "2026-12-09",
+    "message": "Pull request pcw-frontend#162 (T070) has had no review activity for more than 5 days (mock repository data).",
+    "next_step": "Assign or complete the review; T072 depends on it.",
+    "state": "Open",
+    "assignee": null,
+    "shared": false,
+    "history": [
+      [
+        "2026-12-09",
+        "Raised",
+        "Rule engine"
+      ]
+    ],
+    "module": "PROD",
+    "phase": 3,
+    "ai_text": "A pull request has had no review activity for several days and is holding up dependent work."
+  },
+  {
+    "id": "AL-004",
+    "rule": "PHASE_BEHIND_PLAN",
+    "severity": "High",
+    "ref": "SUST-P4",
+    "module": "SUST",
+    "phase": 3,
+    "raised": "2026-12-05",
+    "message": "Sustainability Development (Implementation) was planned to finish on 2026-12-04; it is 7 days past plan with 1 of 4 exit criteria met (status Blocked).",
+    "next_step": "Review open tasks and approvals; replan or escalate.",
+    "state": "Assigned",
+    "assignee": "Alex Morgan",
+    "shared": true,
+    "history": [
+      [
+        "2026-12-05",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-12-07",
+        "Assigned",
+        "Alex Morgan"
+      ],
+      [
+        "2026-12-07",
+        "Shared with client",
+        "Alex Morgan"
+      ]
+    ],
+    "ai_text": "This phase is past its planned end date. Check the open tasks and approvals listed below and decide whether to replan or escalate."
+  },
+  {
+    "id": "AL-005",
+    "rule": "REQUIREMENT_WITHOUT_TEST",
+    "severity": "Medium",
+    "ref": "FR-NEWS-05",
+    "module": "NEWS",
+    "phase": 4,
+    "raised": "2026-11-17",
+    "message": "FR-NEWS-05 has no linked test case while News & Media is in Testing.",
+    "next_step": "Create and link a test case (see T057).",
+    "state": "Assigned",
+    "assignee": "Sophia Taylor",
+    "shared": false,
+    "history": [
+      [
+        "2026-11-17",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-12-09",
+        "Assigned",
+        "Alex Morgan"
+      ]
+    ],
+    "ai_text": "Testing has started but this requirement has no linked test case, so its behaviour is not being verified."
+  },
+  {
+    "id": "AL-006",
+    "rule": "PHASE_BEHIND_PLAN",
+    "severity": "High",
+    "ref": "CONT-P2",
+    "module": "CONT",
+    "phase": 1,
+    "raised": "2026-12-02",
+    "message": "Contact Us Analysis (Requirements Gathering) was planned to finish on 2026-08-28; it is 105 days past plan with 3 of 4 exit criteria met (status Under Review).",
+    "next_step": "Review open tasks and approvals; replan or escalate.",
+    "state": "Acknowledged",
+    "assignee": "Alex Morgan",
+    "shared": false,
+    "history": [
+      [
+        "2026-12-02",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-12-03",
+        "Acknowledged",
+        "Alex Morgan"
+      ]
+    ],
+    "ai_text": "This phase is past its planned end date. Check the open tasks and approvals listed below and decide whether to replan or escalate."
+  },
+  {
+    "id": "AL-007",
+    "rule": "PHASE_BEHIND_PLAN",
+    "severity": "Medium",
+    "ref": "SRCH-P3",
+    "module": "SRCH",
+    "phase": 2,
+    "raised": "2026-12-05",
+    "message": "Search Design was planned to finish on 2026-12-04; it is 7 days past plan with 3 of 4 exit criteria met (status Under Review).",
+    "next_step": "Review open tasks and approvals; replan or escalate.",
+    "state": "Snoozed",
+    "assignee": "Alex Morgan",
+    "shared": false,
+    "history": [
+      [
+        "2026-12-05",
+        "Raised",
+        "Rule engine"
+      ],
+      [
+        "2026-12-07",
+        "Acknowledged",
+        "Alex Morgan"
+      ],
+      [
+        "2026-12-10",
+        "Snoozed until 2026-12-14",
+        "Alex Morgan"
+      ]
+    ],
+    "ai_text": "This phase is past its planned end date. Check the open tasks and approvals listed below and decide whether to replan or escalate."
+  }
+]
