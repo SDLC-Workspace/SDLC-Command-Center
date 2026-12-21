@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import { Banner } from '../components/shell/Banner';
-import { LABELS } from '../lib/labels';
+import { LABELS } from '../config/labels';
 
 const MIN_PASSWORD_LENGTH = 10;
 

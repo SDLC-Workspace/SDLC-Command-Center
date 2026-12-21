@@ -1,13 +1,25 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import {
+  ChevronDown,
+  Files,
+  Folder,
+  Home,
+  LayoutDashboard,
+  Settings,
+} from 'lucide-react';
+import { LABELS } from '../../config/labels';
+import type { WorkStatus } from '../../lib/format';
+import { WithTooltip } from '../ui/Button';
+import { StatusDot } from '../ui/Chips';
 import { Avatar } from './Avatar';
 import { CountBadge } from './CountBadge';
 import { PersonaSwitcherMenu } from './PersonaSwitcherMenu';
 
-export type SidebarStatusDot = 'in-progress' | 'in-review' | 'completed' | 'not-started';
-
 export interface SidebarProjectItem {
   id: string;
+  code: string;
   name: string;
   clientName: string;
   to: string;
@@ -16,16 +28,20 @@ export interface SidebarProjectItem {
 
 export interface SidebarModuleItem {
   id: string;
+  code: string | null;
   name: string;
   to: string;
   alertCount?: number;
-  statusDot?: SidebarStatusDot;
+  status: WorkStatus;
   active?: boolean;
 }
 
 export interface SidebarCategoryGroup {
   id: string;
+  code: string | null;
   name: string;
+  to: string;
+  active?: boolean;
   modules: SidebarModuleItem[];
 }
 
@@ -38,23 +54,16 @@ export interface SidebarUser {
 interface SidebarProps {
   mode: 'home' | 'project';
   projects?: SidebarProjectItem[];
-  activeProject?: { name: string; clientName: string };
+  activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings';
+  activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  showAlerts?: boolean;
   user: SidebarUser;
-  onProjectSwitchClick?: () => void;
 }
 
-const DOT_ICON_MAP: Record<SidebarStatusDot, string> = {
-  'in-progress': '/assets/icons/dot-in-progress.svg',
-  'in-review': '/assets/icons/dot-in-review.svg',
-  completed: '/assets/icons/dot-completed.svg',
-  'not-started': '/assets/icons/dot-not-started.svg',
-};
-
 /**
- * Exact Figma component: Sidebar (nodes 56:1285 Project view & 56:1428 Home view)
- * Hierarchy: Platform -> Clients -> Projects -> Categories -> Modules
+ * Exact Figma component: Sidebar (56:1476 & S-shell / 1024 collapsed 72px variant).
+ * Hierarchy: Platform -> Clients -> Projects -> Categories -> Modules.
  * The 7 SDLC phases are NEVER the sidebar.
  */
 export function Sidebar({
@@ -63,178 +72,253 @@ export function Sidebar({
   activeProject,
   categories = [],
   activeNav = 'home',
+  showAlerts = true,
   user,
-  onProjectSwitchClick,
 }: SidebarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+
+  const projectBase = activeProject ? `/projects/${encodeURIComponent(activeProject.code)}` : '/';
 
   return (
-    <aside className="flex min-h-screen w-[240px] shrink-0 flex-col justify-between border-r border-solid border-border bg-page px-[var(--space-24)] py-[var(--space-16)]">
-      <div className="flex w-full flex-col items-start gap-[var(--space-8)] overflow-hidden">
-        {/* Brand (node 56:1288 / 56:1431) */}
-        <Link to="/" className="flex w-full flex-col items-start gap-[var(--space-4)]">
-          <span className="font-title-24 w-full text-success-text">
-            SDLC Command Center
-          </span>
-          <span className="font-ui-12 w-full text-secondary">
-            PROJECT WORKSPACE
-          </span>
+    <aside className="flex min-h-screen w-[72px] shrink-0 flex-col justify-between self-stretch border-r border-solid border-border bg-page px-[12px] py-[var(--space-16)] xl:w-[240px] xl:px-[var(--space-24)]">
+      <div className="flex w-full flex-col items-center gap-[var(--space-8)] xl:items-start">
+        {/* Wordmark */}
+        <Link to="/" className="flex w-full flex-col items-center gap-[var(--space-4)] xl:items-start">
+          <span className="font-title-24 text-success-text xl:hidden" aria-hidden="true">S</span>
+          <span className="sr-only xl:hidden">{LABELS.appName}</span>
+          <span className="hidden font-title-24 text-success-text xl:block">{LABELS.appName}</span>
+          <span className="hidden font-ui-12 tracking-[0.04em] text-secondary xl:block">{LABELS.appSubtitle}</span>
         </Link>
 
         {mode === 'home' ? (
           <>
-            <Link
-              to="/"
-              className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-                activeNav === 'home' ? 'bg-hover' : 'hover:bg-hover'
-              }`}
-            >
-              <img src="/assets/icons/lucide-house.svg" alt="" width={20} height={20} className="shrink-0" />
-              <span
-                className={`font-ui text-[14px] leading-[20px] text-ink ${
-                  activeNav === 'home' ? 'font-medium' : 'font-normal'
+            <WithTooltip content={LABELS.homeTitle}>
+              <Link
+                to="/"
+                aria-current={activeNav === 'home' ? 'page' : undefined}
+                className={`flex h-[40px] w-[40px] shrink-0 items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                  activeNav === 'home' ? 'bg-hover font-medium' : 'hover:bg-hover'
                 }`}
               >
-                Home
-              </span>
-            </Link>
+                <Home size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                <span className="sr-only xl:hidden">{LABELS.homeTitle}</span>
+                <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.homeTitle}</span>
+              </Link>
+            </WithTooltip>
 
-            <div className="flex w-full flex-col items-start gap-[var(--space-4)]">
-              <div className="flex h-[20px] w-full items-start pt-[var(--space-4)]">
-                <span className="font-ui-12 whitespace-nowrap tracking-[0.04em] text-secondary">
-                  PROJECTS
-                </span>
+            <div className="flex w-full flex-col items-center gap-[var(--space-4)] xl:items-start">
+              <div className="hidden h-[24px] w-full items-center pt-[var(--space-8)] xl:flex">
+                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">PROJECTS</span>
               </div>
+              <div className="my-[var(--space-4)] h-px w-[32px] bg-border xl:hidden" />
               {projects.length === 0 ? (
-                <p className="font-ui-12 px-[var(--space-8)] py-[var(--space-8)] text-secondary">
-                  No projects loaded yet
+                <p className="hidden px-[var(--space-8)] py-[var(--space-8)] font-ui-12 text-secondary xl:block">
+                  No projects available
                 </p>
               ) : (
                 projects.map((proj) => (
-                  <Link
-                    key={proj.id}
-                    to={proj.to}
-                    className={`flex w-full flex-col items-start rounded-control p-[var(--space-8)] transition-colors ${
-                      proj.active ? 'bg-hover' : 'hover:bg-hover'
-                    }`}
-                  >
-                    <span className="font-ui w-full text-[14px] font-medium leading-[20px] text-ink">
-                      {proj.name}
-                    </span>
-                    <span className="font-ui-12 w-full text-secondary">{proj.clientName}</span>
-                  </Link>
+                  <WithTooltip key={proj.id} content={proj.name}>
+                    <Link
+                      to={proj.to}
+                      className={`flex w-[40px] shrink-0 items-center justify-center rounded-control transition-colors xl:w-full xl:flex-col xl:items-start xl:p-[var(--space-8)] ${
+                        proj.active ? 'bg-hover' : 'hover:bg-hover'
+                      }`}
+                    >
+                      <span aria-hidden="true" className="flex size-[40px] items-center justify-center rounded-full border border-solid border-border font-ui-14 font-medium text-ink xl:hidden">
+                        {proj.name.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="sr-only xl:hidden">{proj.name}</span>
+                      <span className="hidden w-full truncate font-ui-14 font-medium text-ink xl:block">
+                        {proj.name}
+                      </span>
+                      <span className="hidden w-full truncate font-ui-12 text-secondary xl:block">
+                        {proj.clientName}
+                      </span>
+                    </Link>
+                  </WithTooltip>
                 ))
               )}
             </div>
           </>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={onProjectSwitchClick}
-              className="flex h-[56px] w-full items-center gap-[var(--space-4)] rounded-control border border-solid border-border bg-page px-[var(--space-8)] text-left transition-colors hover:bg-hover"
-            >
-              <span className="flex min-w-0 flex-1 flex-col items-start">
-                <span className="font-ui w-full truncate text-[14px] font-medium leading-[20px] text-ink">
-                  {activeProject?.name ?? 'Select project'}
-                </span>
-                <span className="font-ui-12 w-full truncate text-secondary">
-                  {activeProject?.clientName ?? ''}
-                </span>
-              </span>
-              <img src="/assets/icons/lucide-chevron-down.svg" alt="" width={16} height={16} className="shrink-0" />
-            </button>
-
-            <div className="flex w-full flex-col items-start">
-              <Link
-                to="/"
-                className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-                  activeNav === 'project-dashboard' ? 'bg-hover' : 'hover:bg-hover'
-                }`}
-              >
-                <img src="/assets/icons/lucide-layout-dashboard.svg" alt="" width={20} height={20} className="shrink-0" />
-                <span
-                  className={`font-ui text-[14px] leading-[20px] text-ink ${
-                    activeNav === 'project-dashboard' ? 'font-medium' : 'font-normal'
-                  }`}
+            {/* Project Switcher (Popover) */}
+            <PopoverPrimitive.Root open={switcherOpen} onOpenChange={setSwitcherOpen}>
+              <PopoverPrimitive.Trigger asChild>
+                <button
+                  type="button"
+                  className="flex h-[40px] w-[40px] shrink-0 items-center justify-center gap-[var(--space-4)] rounded-control border border-solid border-border bg-page text-left transition-colors hover:bg-hover xl:h-[56px] xl:w-full xl:px-[var(--space-8)]"
                 >
-                  Project dashboard
-                </span>
-              </Link>
-              <Link
-                to="/"
-                className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-                  activeNav === 'project-workspace' ? 'bg-hover' : 'hover:bg-hover'
-                }`}
-              >
-                <img src="/assets/icons/lucide-folder.svg" alt="" width={20} height={20} className="shrink-0" />
-                <span
-                  className={`font-ui text-[14px] leading-[20px] text-ink ${
-                    activeNav === 'project-workspace' ? 'font-medium' : 'font-normal'
-                  }`}
-                >
-                  Project workspace
-                </span>
-              </Link>
-            </div>
-
-            <div className="flex w-full flex-col items-start gap-[var(--space-4)]">
-              {categories.map((cat) => (
-                <div key={cat.id} className="flex w-full flex-col items-start">
-                  <div className="flex h-[20px] w-full items-start pt-[var(--space-4)]">
-                    <span className="font-ui-12 whitespace-nowrap tracking-[0.04em] text-secondary uppercase">
-                      {cat.name}
+                  <span aria-hidden="true" className="font-ui-14 font-medium text-ink xl:hidden">
+                    {activeProject?.name.charAt(0).toUpperCase() ?? 'P'}
+                  </span>
+                  <span className="sr-only xl:hidden">
+                    {activeProject ? `Switch project: ${activeProject.name}` : 'Select project'}
+                  </span>
+                  <span className="hidden min-w-0 flex-1 flex-col items-start xl:flex">
+                    <span className="w-full truncate font-ui-14 font-medium text-ink">
+                      {activeProject?.name ?? 'Select project'}
                     </span>
-                  </div>
-                  {cat.modules.map((mod) => (
+                    <span className="w-full truncate font-ui-12 text-secondary">
+                      {activeProject?.clientName ?? ''}
+                    </span>
+                  </span>
+                  <ChevronDown size={16} strokeWidth={1.5} className="hidden shrink-0 text-secondary xl:block" aria-hidden="true" />
+                </button>
+              </PopoverPrimitive.Trigger>
+              <PopoverPrimitive.Portal>
+                <PopoverPrimitive.Content
+                  side="bottom"
+                  align="start"
+                  sideOffset={6}
+                  className="z-50 flex w-[248px] flex-col gap-[var(--space-4)] rounded-card border border-solid border-border bg-page p-[var(--space-8)]"
+                >
+                  <Link
+                    to="/"
+                    onClick={() => setSwitcherOpen(false)}
+                    className="flex h-[36px] items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] font-ui-14 text-ink hover:bg-hover"
+                  >
+                    <Home size={16} strokeWidth={1.5} aria-hidden="true" />
+                    <span>All projects ({LABELS.homeTitle})</span>
+                  </Link>
+                  <div className="my-[var(--space-4)] h-px w-full bg-border" />
+                  {projects.map((p) => (
                     <Link
-                      key={mod.id}
-                      to={mod.to}
-                      className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-                        mod.active ? 'bg-hover' : 'hover:bg-hover'
+                      key={p.id}
+                      to={p.to}
+                      onClick={() => setSwitcherOpen(false)}
+                      className={`flex flex-col rounded-control px-[var(--space-8)] py-[6px] transition-colors hover:bg-hover ${
+                        p.code === activeProject?.code ? 'bg-hover' : ''
                       }`}
                     >
-                      <span
-                        className={`min-w-0 flex-1 truncate font-ui text-[14px] leading-[20px] text-ink ${
-                          mod.active ? 'font-medium' : 'font-normal'
-                        }`}
-                      >
-                        {mod.name}
-                      </span>
-                      {mod.alertCount && mod.alertCount > 0 ? <CountBadge count={mod.alertCount} /> : null}
-                      {mod.statusDot ? (
-                        <img src={DOT_ICON_MAP[mod.statusDot]} alt="" width={8} height={8} className="shrink-0" />
-                      ) : null}
+                      <span className="truncate font-ui-14 font-medium text-ink">{p.name}</span>
+                      <span className="truncate font-ui-12 text-secondary">{p.clientName}</span>
                     </Link>
                   ))}
+                </PopoverPrimitive.Content>
+              </PopoverPrimitive.Portal>
+            </PopoverPrimitive.Root>
+
+            {/* Project-level rows */}
+            <div className="flex w-full flex-col items-center gap-[2px] xl:items-start">
+              <WithTooltip content={LABELS.projectDashboard}>
+                <Link
+                  to={projectBase}
+                  aria-current={activeNav === 'project-dashboard' ? 'page' : undefined}
+                  className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                    activeNav === 'project-dashboard' ? 'bg-hover font-medium' : 'hover:bg-hover'
+                  }`}
+                >
+                  <LayoutDashboard size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                  <span className="sr-only xl:hidden">{LABELS.projectDashboard}</span>
+                  <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.projectDashboard}</span>
+                </Link>
+              </WithTooltip>
+              <WithTooltip content={LABELS.projectWorkspace}>
+                <Link
+                  to={`${projectBase}/workspace`}
+                  aria-current={activeNav === 'project-workspace' ? 'page' : undefined}
+                  className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                    activeNav === 'project-workspace' ? 'bg-hover font-medium' : 'hover:bg-hover'
+                  }`}
+                >
+                  <Folder size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                  <span className="sr-only xl:hidden">{LABELS.projectWorkspace}</span>
+                  <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.projectWorkspace}</span>
+                </Link>
+              </WithTooltip>
+            </div>
+
+            {/* Categories & modules */}
+            <nav aria-label="Project categories and modules" className="flex w-full flex-col items-center gap-[var(--space-8)] xl:items-start">
+              {categories.map((cat) => (
+                <div key={cat.id} className="flex w-full flex-col items-center gap-[2px] xl:items-start">
+                  <div className="my-[var(--space-4)] h-px w-[32px] bg-border xl:hidden" />
+                  <Link
+                    to={cat.to}
+                    aria-current={cat.active ? 'page' : undefined}
+                    className={`hidden h-[24px] w-full items-center pt-[var(--space-4)] font-ui-12 uppercase tracking-[0.04em] transition-colors hover:text-ink xl:flex ${
+                      cat.active ? 'text-ink' : 'text-secondary'
+                    }`}
+                  >
+                    {cat.name}
+                  </Link>
+                  {cat.modules.map((mod) => {
+                    const alertBadge = showAlerts && mod.alertCount && mod.alertCount > 0 ? mod.alertCount : 0;
+                    return (
+                      <WithTooltip key={mod.id} content={mod.name}>
+                        <Link
+                          to={mod.to}
+                          aria-current={mod.active ? 'page' : undefined}
+                          className={`relative flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                            mod.active ? 'bg-hover font-medium' : 'hover:bg-hover'
+                          }`}
+                        >
+                          {/* Collapsed monogram circle matching S06/1024 & S09/1024 */}
+                          <span aria-hidden="true" className="relative flex size-[36px] shrink-0 items-center justify-center rounded-full border border-solid border-border bg-page font-ui-14 font-medium text-ink xl:hidden">
+                            {mod.name.charAt(0).toUpperCase()}
+                            {alertBadge > 0 && (
+                              <span className="absolute -right-[4px] -top-[4px]">
+                                <CountBadge count={alertBadge} />
+                              </span>
+                            )}
+                            <span className="absolute -bottom-[1px] -right-[1px]">
+                              <StatusDot status={mod.status} />
+                            </span>
+                          </span>
+                          <span className="sr-only xl:hidden">{mod.name}</span>
+
+                          {/* Expanded row */}
+                          <span className="hidden min-w-0 flex-1 truncate font-ui-14 text-ink xl:inline">
+                            {mod.name}
+                          </span>
+                          {alertBadge > 0 && (
+                            <span className="hidden xl:inline-flex">
+                              <CountBadge count={alertBadge} />
+                            </span>
+                          )}
+                          <span className="hidden xl:inline-flex">
+                            <StatusDot status={mod.status} />
+                          </span>
+                        </Link>
+                      </WithTooltip>
+                    );
+                  })}
                 </div>
               ))}
-            </div>
+            </nav>
           </>
         )}
       </div>
 
-      {/* Pinned utilities (node 56:1409 / 56:1457) */}
-      <div className="flex w-full flex-col items-start gap-[var(--space-8)]">
-        <div className="flex w-full flex-col items-start">
-          <Link
-            to="/library"
-            className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-              activeNav === 'library' ? 'bg-hover' : 'hover:bg-hover'
-            }`}
-          >
-            <img src="/assets/icons/lucide-files.svg" alt="" width={20} height={20} className="shrink-0" />
-            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">Document library</span>
-          </Link>
-          <Link
-            to="/settings"
-            className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
-              activeNav === 'settings' ? 'bg-hover' : 'hover:bg-hover'
-            }`}
-          >
-            <img src="/assets/icons/lucide-settings.svg" alt="" width={20} height={20} className="shrink-0" />
-            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">Settings</span>
-          </Link>
+      {/* Pinned utilities */}
+      <div className="flex w-full shrink-0 flex-col items-center gap-[var(--space-8)] pt-[var(--space-8)] xl:items-start">
+        <div className="flex w-full flex-col items-center gap-[2px] xl:items-start">
+          <WithTooltip content={LABELS.documentLibrary}>
+            <Link
+              to={mode === 'project' && activeProject ? `${projectBase}/library` : '/library'}
+              className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                activeNav === 'library' ? 'bg-hover font-medium' : 'hover:bg-hover'
+              }`}
+            >
+              <Files size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+              <span className="sr-only xl:hidden">{LABELS.documentLibrary}</span>
+              <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.documentLibrary}</span>
+            </Link>
+          </WithTooltip>
+          <WithTooltip content={LABELS.settings}>
+            <Link
+              to="/settings"
+              className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                activeNav === 'settings' ? 'bg-hover font-medium' : 'hover:bg-hover'
+              }`}
+            >
+              <Settings size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+              <span className="sr-only xl:hidden">{LABELS.settings}</span>
+              <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.settings}</span>
+            </Link>
+          </WithTooltip>
         </div>
 
         <div className="h-px w-full bg-border" />
@@ -246,16 +330,15 @@ export function Sidebar({
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((o) => !o)}
-            className="flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control text-left transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            className="flex h-[40px] w-full items-center justify-center gap-[var(--space-8)] rounded-control text-left transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink xl:justify-start"
           >
             <Avatar initials={user.initials} />
-            <span className="flex min-w-0 flex-1 flex-col items-start">
-              <span className="font-ui w-full truncate text-[14px] font-medium leading-[20px] text-ink">
-                {user.name}
-              </span>
-              <span className="font-ui-12 w-full truncate text-secondary">{user.roleLabel}</span>
+            <span className="sr-only xl:hidden">{user.name}</span>
+            <span className="hidden min-w-0 flex-1 flex-col items-start xl:flex">
+              <span className="w-full truncate font-ui-14 font-medium text-ink">{user.name}</span>
+              <span className="w-full truncate font-ui-12 text-secondary">{user.roleLabel}</span>
             </span>
-            <img src="/assets/icons/lucide-chevron-down.svg" alt="" width={16} height={16} className="shrink-0" />
+            <ChevronDown size={16} strokeWidth={1.5} className="hidden shrink-0 text-secondary xl:block" aria-hidden="true" />
           </button>
         </div>
       </div>

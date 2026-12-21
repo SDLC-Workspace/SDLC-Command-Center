@@ -117,6 +117,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: () => apiFetch<MeResponse>('/me', { token }),
   });
 
+  const meError = meQuery.error;
+  const isDeniedError = Boolean(meError && meError.status === 403 && meError.code === 'account_not_allowed');
+
   useEffect(() => {
     const err = meQuery.error;
     if (!err) return;
@@ -126,8 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setSession(null);
       });
     } else if (err.status === 403 && err.code === 'account_not_allowed') {
-      setAccessDenied(true);
       supabase.auth.signOut().finally(() => {
+        setAccessDenied(true);
         queryClient.clear();
         setSession(null);
       });
@@ -210,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionReady,
       me: meQuery.data ?? null,
       meLoading: Boolean(session && meQuery.isLoading),
-      accessDenied,
+      accessDenied: accessDenied || isDeniedError,
       clearAccessDenied,
       signInWithPassword,
       signInWithGoogle,
@@ -226,6 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       meQuery.data,
       meQuery.isLoading,
       accessDenied,
+      isDeniedError,
       clearAccessDenied,
       signInWithPassword,
       signInWithGoogle,

@@ -120,3 +120,46 @@ Chronological record of every completed Helium step, migrations applied, known i
   - ESLint is not configured in either package (skipped per user approval; `tsc --noEmit` used).
   - Note for Render deployment (Step 6C/10): set `connection_limit=5` on `DATABASE_URL` when using Supabase Free Session pooler (`max_clients = 15`).
   - `backend` `npm audit`: 10 warnings (deferred to Step 10; no `--force`).
+
+
+---
+
+## Step 5C — Typed Response Contracts & Data-Gap Closure
+- **Date:** 2026-12-21
+- **Summary:**
+  - **Part 0:** Verified zero imports and deleted stray `backend/seed/bundle/schema.js`. Committed Step 5A (`f60ae15`) and Step 5B (`12635ec`) locally on `main` (NO push per `D-92`).
+  - **Part 1:** Replaced every `z.record(z.unknown())` success response schema across all **30** read endpoints (29 original + `GET /api/v1/projects/:id/meetings`) with strict Zod DTOs using literal unions, ISO strings, explicit nullability, shared pagination envelope, and `permissions` objects (`reads/schemas.ts`, `reads/reads.routes.ts`). Regenerated `backend/openapi/openapi.json` (`34` paths) and `frontend/src/api/schema.d.ts` (`87,141` B, `0` top-level `unknown`/`Record<string, unknown>` success responses). Added `serializer-strip.test.ts` proving unknown/leaked fields are stripped.
+  - **Part 2:** Parsed `14` milestones (`M01`–`M14`) deterministically from `PCW-TML-001_Master_Project_Timeline.md` `## Milestones` (`8` `done`, `6` `open`; `visibility = 'shared'`; `M01`/`M02` linked to `PROJECT-P1`, `M03`–`M14` project-level). Deterministic bundle SHA-256 `1d129456164dacfa64d8828868dbe26d1225c1539250b8e5b0dd9e95e3222117`. Loaded idempotently (Run 1 inserted `{ milestones: 14 }`; Run 2 inserted `{}`). Reconciliation passed **92/92** checks (`89` existing + `3` milestone checks). Enriched `GET /api/v1/phases/:id/milestones` to return `{ items, timeline }` (union of milestones + phase planned dates + releases).
+  - **Part 3:** Inspected all `11` `meeting_records` (`58` participants); none are schema-scoped to modules. Added `GET /api/v1/projects/:id/meetings` (clients see `9` shared; team sees `11`) without guessing module links.
+  - **Part 4:** Audited KB docs for Design gallery (`0` image/Figma files), Implementation items (`0` structured items; narrative + 40 PRs already loaded), Test runs (`test_case` results + prose summary, no multi-run history table), and Environments (`PCW-REL-001` conceptual table only, `0` URLs). Did not implement them.
+  - **Part 5:** Installed ESLint + `typescript-eslint` flat config (`eslint.config.js`) in both packages (`npm run lint`) and added `connection_limit=5` comment guidance to `backend/.env.example`.
+- **Migrations applied:** None.
+- **Verification:** Vitest **6/6 files, 34/34 tests PASS** (`serializer-strip` + live DB `leakage` + `<= 12` queries: `home 12`, `dashboard 11`, `moduleOverview 11`). `openapi.json` (`34` paths) & `schema.d.ts` (`0` unknown responses). Lint/build/secret scan results recorded in final Step 5C report.
+- **Open questions:** Confirm whether project-level meetings should stay project-only or gain explicit links to modules/requirements in a future migration, and decide which Part 4 gaps (if any) to mock/defer.
+
+
+---
+
+## Step 6A — Component Library, Sidebar, S00 Home, S06 Project, S08 Category, S09 Module Overview
+- **Date:** 2026-12-21
+- **Summary:**
+  - Installed approved frontend packages (`@radix-ui/react-dialog`, `tabs`, `popover`, `tooltip`, `checkbox`, `select`, `switch`, `lucide-react`, `dompurify` + `@types/dompurify`, `@playwright/test`, `@axe-core/playwright`).
+  - Moved `frontend/src/lib/labels.ts` → `frontend/src/config/labels.ts` (Step 6 §0.3, `D-90` `Tasks`, `D-46`/`D-95` 7 statuses). Added `frontend/src/lib/format.ts` (demo-clock date helpers, zero relative times), `frontend/src/api/types.ts` (strictly derived from generated `schema.d.ts`), and `frontend/src/api/queries.ts` (TanStack Query w/ `keepPreviousData`).
+  - Built reusable Figma component library in `frontend/src/components/ui/` (all 12 Figma groups: `Button`, `Chips` incl. `To do`/`On hold`/`Under review`, `Forms`, `Navigation` incl. `PhaseStepper` & `UnderlineTabs`, `Progress`, `Cards`, `WorkItems`, `Comments`, `Tables`, `Overlays`, `States`, `PeopleFiles`) using `tokens.css` variables only (zero raw hex codes).
+  - Upgraded `Sidebar` (wired to `GET /projects/:id/structure`, Radix project switcher popover, uppercase category links, team-only alert badges, real status dots, `72px` collapsed mode at `1024px` matching Figma), `TopBar` (team-only Alerts bell, `Demo date: Dec 11, 2026`, Copilot Preview popover with zero calls), `AppShell`, and `WorkspaceLayout`.
+  - Built screens on live API data: `HomePage` (S00 + empty + loading + client view), `ProjectDashboardPage` (S06 + client view + 1280/1024), `CategoryDashboardPage` (S08), `ModuleOverviewPage` (S09 + client view + loading + archived + 1280/1024), `PhasePlaceholderPage` (S10 shell w/ neutral `"Coming in 6B"`), and `ComingSoonPage` (for 6C routes). Fixed `AuthProvider.tsx` `useMemo` lint warning.
+  - Caught & fixed 5 visual/a11y polish items via Playwright + axe-core (`--space-12` undefined token → `12px`, `NeutralChip` overflow wrapping on S09 `Documents`, `S06` header `"+ Add module"` alignment, `ProgressRing` 56px font breathing room, `Sidebar` & `TopBar` `label-content-name-mismatch` axe violations, and `Sidebar` clipping at full height).
+  - User loaded & provisioned 2 real accounts via `npm run accounts:load` / `accounts:provision`. Local dev servers started outside sandbox (`:4000`, `:5173`).
+- **Migrations applied:** None.
+- **Verification:**
+  - Live Step 4 parity confirmed via API snapshot: `projectProgress = 73.8` (exact `73.75`), `openAlerts = 6` (`3` open + `2` ack + `1` snoozed; `1` resolved = `7` total rows), `pendingApprovals = 3`, `modulesBlocked = 1`, `delayedPhases = 3`, `overdueTasks = 2`, `dueIn14Days = 15` (team) / `0` (client), `tasksCountTeam = 3` / `tasksCountClient = 0` (`CONT-P2`).
+  - `tsc --noEmit`: PASS (`0` errors).
+  - `eslint .`: PASS (`0` errors, `0` warnings).
+  - `vite build`: PASS (`dist/assets/index-DdfMMo-r.js` `639.87 kB`, `index-B8H7qhkx.css` `25.68 kB`).
+  - Forbidden-strings source & rendered DOM scan: **0 hits**. Raw hex scan (`components`/`pages`): **0 hits**. Secret scan: **0 hits** across `631` repo files and `frontend/dist`.
+  - Playwright (`1440×900` + `1024×768`) & axe-core (local Google Chrome, real DB snapshot intercepted in test script): **0 total / 0 critical / 0 serious violations** on all 6 audited views (`S00`, `S06`, `S09` × team & client), **0 horizontal overflow**, **0 text < 12px**, computed styles match Figma (`bodyBg rgb(255,255,255)`, `sidebarW 240/72`, `topbarH 72`, `h1 Newsreader 48/56`, `h2 40/48`, primary btn `40px rgb(0,0,0) 8px`).
+- **Deviations / API gaps:**
+  - `ModuleOverviewResponse` lacks module-level `recentActivity` and a dedicated `members` array (omitted rather than fabricated). `isArchived` checks `statusRollup === 'on_hold'` (no `archived` boolean on module DTO).
+  - Right-column lists capped at `5` deadlines / `5` activity rows (`6` attention rows on Home) to match Figma vertical balance.
+  - One transient `500` occurred during parallel scratch DB dump (likely Supabase Session pooler drop; re-run succeeded cleanly) — reinforces `connection_limit=5` on Render.
+- **Open questions:** Confirm manual login/password check + review Part 6A screens at `http://localhost:5173` before starting Part 6B. Confirm `D-92` repo path before Step 6C deploy checkpoint.

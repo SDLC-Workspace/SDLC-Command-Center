@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { LABELS } from '../../lib/labels';
+import { LABELS } from '../../config/labels';
 
 interface BannerProps {
   tone: 'danger' | 'info' | 'neutral';

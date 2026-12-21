@@ -1,20 +1,15 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
-import { AppShell } from './components/shell/AppShell';
-import { getInitials } from './lib/api';
-import { LABELS } from './lib/labels';
+import { CategoryDashboardPage } from './pages/CategoryDashboardPage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
 import { ForbiddenPage } from './pages/ForbiddenPage';
+import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { ModuleOverviewPage } from './pages/ModuleOverviewPage';
+import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
+import { ProjectDashboardPage } from './pages/ProjectDashboardPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
-
-function formatDemoDateLabel(isoDate: string | undefined): string {
-  if (!isoDate) return 'Demo date: Dec 11, 2026';
-  const [y, m, d] = isoDate.split('-').map(Number);
-  if (!y || !m || !d) return `Demo date: ${isoDate}`;
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return `Demo date: ${months[m - 1]} ${d}, ${y}`;
-}
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
   const { session, sessionReady, me, meLoading, accessDenied } = useAuth();
@@ -36,45 +31,6 @@ function ProtectedRoute({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-function AuthenticatedShell() {
-  const { me, switchPersona } = useAuth();
-
-  if (!me) return null;
-
-  const displayName = me.persona?.name ?? me.user.displayName;
-  const roleLabel = me.persona?.roleLabel ?? me.memberships[0]?.role ?? LABELS.platformAdminRole;
-  const uiModeLabel = me.uiMode === 'client' ? LABELS.clientView : LABELS.teamView;
-
-  const actingBanner =
-    me.actingAs && me.persona
-      ? {
-          message: `Viewing as ${me.persona.name}, ${roleLabel}.`,
-          onReturn: () => {
-            void switchPersona(null);
-          },
-        }
-      : null;
-
-  return (
-    <AppShell
-      mode="home"
-      title="Home"
-      activeNav="home"
-      user={{
-        name: displayName,
-        roleLabel,
-        initials: getInitials(displayName),
-      }}
-      uiModeLabel={uiModeLabel}
-      demoDateLabel={formatDemoDateLabel(me.demoDate)}
-      actingBanner={actingBanner}
-    >
-      {/* Empty dashed placeholder from S-shell / 1440 (screens come in Step 6) */}
-      <div className="flex min-h-[520px] w-full flex-1 border border-dashed border-border-input p-[var(--space-16)]" />
-    </AppShell>
-  );
-}
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -83,14 +39,96 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/set-password" element={<SetPasswordPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
+
           <Route
-            path="*"
+            path="/"
             element={
               <ProtectedRoute>
-                <AuthenticatedShell />
+                <HomePage />
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/projects/:projectId"
+            element={
+              <ProtectedRoute>
+                <ProjectDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/workspace"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Project workspace" nav="project-workspace" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/categories/:categoryId"
+            element={
+              <ProtectedRoute>
+                <CategoryDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/modules/:moduleId"
+            element={
+              <ProtectedRoute>
+                <ModuleOverviewPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/modules/:moduleId/phases/:phase"
+            element={
+              <ProtectedRoute>
+                <PhasePlaceholderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/alerts"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Alerts" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:projectId/library"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Document library" nav="library" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/alerts"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Alerts" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/library"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Document library" nav="library" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <ComingSoonPage title="Settings" nav="settings" />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

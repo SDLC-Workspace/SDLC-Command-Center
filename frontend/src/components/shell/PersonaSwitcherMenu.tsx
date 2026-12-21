@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth, type PersonaOption } from '../../auth/AuthProvider';
-import { LABELS } from '../../lib/labels';
+import { LABELS } from '../../config/labels';
 
 interface PersonaSwitcherMenuProps {
   onClose: () => void;
@@ -14,7 +14,7 @@ interface PersonaSwitcherMenuProps {
 export function PersonaSwitcherMenu({ onClose }: PersonaSwitcherMenuProps) {
   const { me, fetchPersonas, switchPersona, signOut } = useAuth();
   const [personas, setPersonas] = useState<PersonaOption[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => Boolean(me?.canSwitchPersona));
   const [busyCode, setBusyCode] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -38,11 +38,20 @@ export function PersonaSwitcherMenu({ onClose }: PersonaSwitcherMenuProps) {
 
   useEffect(() => {
     if (!me?.canSwitchPersona) return;
-    setLoading(true);
+    let active = true;
     fetchPersonas()
-      .then(setPersonas)
-      .catch(() => setErr('Could not load personas.'))
-      .finally(() => setLoading(false));
+      .then((list) => {
+        if (active) setPersonas(list);
+      })
+      .catch(() => {
+        if (active) setErr('Could not load personas.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [me?.canSwitchPersona, fetchPersonas]);
 
   const handleSelect = async (code: string | null) => {

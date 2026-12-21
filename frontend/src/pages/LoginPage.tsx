@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { consumeReturnTo, saveReturnTo, useAuth } from '../auth/AuthProvider';
 import { Banner } from '../components/shell/Banner';
-import { LABELS } from '../lib/labels';
+import { LABELS } from '../config/labels';
 
 /**
  * Exact Figma frame: S01 Login / 1440 (151:5641), error (151:5709), loading (151:5789).

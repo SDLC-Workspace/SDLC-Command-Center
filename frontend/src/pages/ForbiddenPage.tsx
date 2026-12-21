@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
-import { LABELS } from '../lib/labels';
+import { LABELS } from '../config/labels';
 
 /**
  * Exact Figma frame: S29 Error / 403 (173:3118).
