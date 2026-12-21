@@ -107,6 +107,7 @@ model Person {
   generationJobsRequested  GenerationJob[]          @relation("GenJobRequestedBy")
   copilotConversations     CopilotConversation[]
   appSettingsUpdated       AppSetting[]             @relation("AppSettingUpdatedBy")
+  allowlistEntries         AccountAllowlist[]
 
   @@map("people")
 }
@@ -1314,4 +1315,20 @@ model SeedRun {
   error        String?
 
   @@map("seed_runs")
+}
+
+model AccountAllowlist {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email            String
+  personId         String?   @map("person_id") @db.Uuid
+  isPlatformAdmin  Boolean   @default(false) @map("is_platform_admin")
+  canSwitchPersona Boolean   @default(false) @map("can_switch_persona")
+  note             String?
+  createdAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("updated_at") @db.Timestamptz
+  disabledAt       DateTime? @map("disabled_at") @db.Timestamptz
+
+  person Person? @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@map("account_allowlist")
 }

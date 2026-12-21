@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Avatar } from './Avatar';
 import { CountBadge } from './CountBadge';
+import { PersonaSwitcherMenu } from './PersonaSwitcherMenu';
 
 export type SidebarStatusDot = 'in-progress' | 'in-review' | 'completed' | 'not-started';
 
@@ -40,7 +42,6 @@ interface SidebarProps {
   categories?: SidebarCategoryGroup[];
   activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings';
   user: SidebarUser;
-  onUserMenuClick?: () => void;
   onProjectSwitchClick?: () => void;
 }
 
@@ -63,9 +64,10 @@ export function Sidebar({
   categories = [],
   activeNav = 'home',
   user,
-  onUserMenuClick,
   onProjectSwitchClick,
 }: SidebarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
     <aside className="flex min-h-screen w-[240px] shrink-0 flex-col justify-between border-r border-solid border-border bg-page px-[var(--space-24)] py-[var(--space-16)]">
       <div className="flex w-full flex-col items-start gap-[var(--space-8)] overflow-hidden">
@@ -81,20 +83,13 @@ export function Sidebar({
 
         {mode === 'home' ? (
           <>
-            {/* Home link (node 56:1434) */}
             <Link
               to="/"
               className={`flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control px-[var(--space-8)] transition-colors ${
                 activeNav === 'home' ? 'bg-hover' : 'hover:bg-hover'
               }`}
             >
-              <img
-                src="/assets/icons/lucide-house.svg"
-                alt=""
-                width={20}
-                height={20}
-                className="shrink-0"
-              />
+              <img src="/assets/icons/lucide-house.svg" alt="" width={20} height={20} className="shrink-0" />
               <span
                 className={`font-ui text-[14px] leading-[20px] text-ink ${
                   activeNav === 'home' ? 'font-medium' : 'font-normal'
@@ -104,7 +99,6 @@ export function Sidebar({
               </span>
             </Link>
 
-            {/* Projects group (node 56:1438) */}
             <div className="flex w-full flex-col items-start gap-[var(--space-4)]">
               <div className="flex h-[20px] w-full items-start pt-[var(--space-4)]">
                 <span className="font-ui-12 whitespace-nowrap tracking-[0.04em] text-secondary">
@@ -127,9 +121,7 @@ export function Sidebar({
                     <span className="font-ui w-full text-[14px] font-medium leading-[20px] text-ink">
                       {proj.name}
                     </span>
-                    <span className="font-ui-12 w-full text-secondary">
-                      {proj.clientName}
-                    </span>
+                    <span className="font-ui-12 w-full text-secondary">{proj.clientName}</span>
                   </Link>
                 ))
               )}
@@ -137,7 +129,6 @@ export function Sidebar({
           </>
         ) : (
           <>
-            {/* Project switcher (node 56:1291) */}
             <button
               type="button"
               onClick={onProjectSwitchClick}
@@ -151,16 +142,9 @@ export function Sidebar({
                   {activeProject?.clientName ?? ''}
                 </span>
               </span>
-              <img
-                src="/assets/icons/lucide-chevron-down.svg"
-                alt=""
-                width={16}
-                height={16}
-                className="shrink-0"
-              />
+              <img src="/assets/icons/lucide-chevron-down.svg" alt="" width={16} height={16} className="shrink-0" />
             </button>
 
-            {/* Project navigation (node 56:1297) */}
             <div className="flex w-full flex-col items-start">
               <Link
                 to="/"
@@ -168,13 +152,7 @@ export function Sidebar({
                   activeNav === 'project-dashboard' ? 'bg-hover' : 'hover:bg-hover'
                 }`}
               >
-                <img
-                  src="/assets/icons/lucide-layout-dashboard.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="shrink-0"
-                />
+                <img src="/assets/icons/lucide-layout-dashboard.svg" alt="" width={20} height={20} className="shrink-0" />
                 <span
                   className={`font-ui text-[14px] leading-[20px] text-ink ${
                     activeNav === 'project-dashboard' ? 'font-medium' : 'font-normal'
@@ -189,13 +167,7 @@ export function Sidebar({
                   activeNav === 'project-workspace' ? 'bg-hover' : 'hover:bg-hover'
                 }`}
               >
-                <img
-                  src="/assets/icons/lucide-folder.svg"
-                  alt=""
-                  width={20}
-                  height={20}
-                  className="shrink-0"
-                />
+                <img src="/assets/icons/lucide-folder.svg" alt="" width={20} height={20} className="shrink-0" />
                 <span
                   className={`font-ui text-[14px] leading-[20px] text-ink ${
                     activeNav === 'project-workspace' ? 'font-medium' : 'font-normal'
@@ -206,7 +178,6 @@ export function Sidebar({
               </Link>
             </div>
 
-            {/* Category -> Module tree (node 56:1309) */}
             <div className="flex w-full flex-col items-start gap-[var(--space-4)]">
               {categories.map((cat) => (
                 <div key={cat.id} className="flex w-full flex-col items-start">
@@ -230,17 +201,9 @@ export function Sidebar({
                       >
                         {mod.name}
                       </span>
-                      {mod.alertCount && mod.alertCount > 0 ? (
-                        <CountBadge count={mod.alertCount} />
-                      ) : null}
+                      {mod.alertCount && mod.alertCount > 0 ? <CountBadge count={mod.alertCount} /> : null}
                       {mod.statusDot ? (
-                        <img
-                          src={DOT_ICON_MAP[mod.statusDot]}
-                          alt=""
-                          width={8}
-                          height={8}
-                          className="shrink-0"
-                        />
+                        <img src={DOT_ICON_MAP[mod.statusDot]} alt="" width={8} height={8} className="shrink-0" />
                       ) : null}
                     </Link>
                   ))}
@@ -260,16 +223,8 @@ export function Sidebar({
               activeNav === 'library' ? 'bg-hover' : 'hover:bg-hover'
             }`}
           >
-            <img
-              src="/assets/icons/lucide-files.svg"
-              alt=""
-              width={20}
-              height={20}
-              className="shrink-0"
-            />
-            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">
-              Document library
-            </span>
+            <img src="/assets/icons/lucide-files.svg" alt="" width={20} height={20} className="shrink-0" />
+            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">Document library</span>
           </Link>
           <Link
             to="/settings"
@@ -277,43 +232,32 @@ export function Sidebar({
               activeNav === 'settings' ? 'bg-hover' : 'hover:bg-hover'
             }`}
           >
-            <img
-              src="/assets/icons/lucide-settings.svg"
-              alt=""
-              width={20}
-              height={20}
-              className="shrink-0"
-            />
-            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">
-              Settings
-            </span>
+            <img src="/assets/icons/lucide-settings.svg" alt="" width={20} height={20} className="shrink-0" />
+            <span className="font-ui text-[14px] font-normal leading-[20px] text-ink">Settings</span>
           </Link>
         </div>
 
         <div className="h-px w-full bg-border" />
 
-        <button
-          type="button"
-          onClick={onUserMenuClick}
-          className="flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control text-left transition-colors hover:bg-hover"
-        >
-          <Avatar initials={user.initials} />
-          <span className="flex min-w-0 flex-1 flex-col items-start">
-            <span className="font-ui w-full truncate text-[14px] font-medium leading-[20px] text-ink">
-              {user.name}
+        <div className="relative w-full">
+          {menuOpen && <PersonaSwitcherMenu onClose={() => setMenuOpen(false)} />}
+          <button
+            type="button"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="flex h-[40px] w-full items-center gap-[var(--space-8)] rounded-control text-left transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            <Avatar initials={user.initials} />
+            <span className="flex min-w-0 flex-1 flex-col items-start">
+              <span className="font-ui w-full truncate text-[14px] font-medium leading-[20px] text-ink">
+                {user.name}
+              </span>
+              <span className="font-ui-12 w-full truncate text-secondary">{user.roleLabel}</span>
             </span>
-            <span className="font-ui-12 w-full truncate text-secondary">
-              {user.roleLabel}
-            </span>
-          </span>
-          <img
-            src="/assets/icons/lucide-chevron-down.svg"
-            alt=""
-            width={16}
-            height={16}
-            className="shrink-0"
-          />
-        </button>
+            <img src="/assets/icons/lucide-chevron-down.svg" alt="" width={16} height={16} className="shrink-0" />
+          </button>
+        </div>
       </div>
     </aside>
   );

@@ -19,6 +19,7 @@ Authoritative source of truth for the PostgreSQL 17 schema on Supabase project `
 | `20261220221011_security_hardening.sql` | `20261220164718` | Enables RLS on all 54 `public` tables with zero policies; revokes all privileges from `PUBLIC`, `anon`, and `authenticated`; sets default privileges. |
 | `20261220221012_triggers_and_views.sql` | `20261220164729` | `updated_at` & `version` triggers, append-only guards, same-project / visibility consistency triggers, and `v_modules_without_seven_phases` (`security_invoker = true`, revoked from public roles). |
 | `20261220221013_indexes_and_fts.sql` | `20261220164745` | Foreign-key indexes, composite indexes, partial unique indexes (project-level `phase_instances`, active `alerts`), and generated stored English `tsvector` + GIN indexes (`document_chunks`, `comments`, `tasks`, `artifacts`). |
+| `20261221054500_account_allowlist.sql` | `20261221054236` | `account_allowlist` table for closed invite-only auth (`lower(email)` unique index, non-admin `person_id` CHECK, `updated_at` trigger, RLS enabled with zero policies and zero grants to `PUBLIC`/`anon`/`authenticated`). |
 
 ## How to rebuild an empty Supabase project from this repo
 1. Create a blank Supabase Postgres 17 project (or local Postgres 17 database).

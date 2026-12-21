@@ -1,80 +1,98 @@
-import { useQuery } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth/AuthProvider';
 import { AppShell } from './components/shell/AppShell';
+import { getInitials } from './lib/api';
+import { LABELS } from './lib/labels';
+import { ForbiddenPage } from './pages/ForbiddenPage';
+import { LoginPage } from './pages/LoginPage';
+import { SetPasswordPage } from './pages/SetPasswordPage';
 
-interface HealthResponse {
-  status: string;
-  service: string;
-  demoDate: string;
-  timestamp: string;
+function formatDemoDateLabel(isoDate: string | undefined): string {
+  if (!isoDate) return 'Demo date: Dec 11, 2026';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return `Demo date: ${isoDate}`;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `Demo date: ${months[m - 1]} ${d}, ${y}`;
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v1';
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { session, sessionReady, me, meLoading, accessDenied } = useAuth();
+  const location = useLocation();
 
-function WorkspacePlaceholder() {
-  const { data, isLoading, isError } = useQuery<HealthResponse>({
-    queryKey: ['health'],
-    queryFn: async () => {
-      const res = await fetch(`${API_BASE}/health`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    },
-    retry: 1,
-  });
+  if (accessDenied) {
+    return <Navigate to="/403" replace />;
+  }
+  if (!sessionReady || meLoading) {
+    return (
+      <main className="flex min-h-screen w-full items-center justify-center bg-page">
+        <p className="font-ui-14 text-secondary">Loading...</p>
+      </main>
+    );
+  }
+  if (!session || !me) {
+    return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  }
+  return <>{children}</>;
+}
+
+function AuthenticatedShell() {
+  const { me, switchPersona } = useAuth();
+
+  if (!me) return null;
+
+  const displayName = me.persona?.name ?? me.user.displayName;
+  const roleLabel = me.persona?.roleLabel ?? me.memberships[0]?.role ?? LABELS.platformAdminRole;
+  const uiModeLabel = me.uiMode === 'client' ? LABELS.clientView : LABELS.teamView;
+
+  const actingBanner =
+    me.actingAs && me.persona
+      ? {
+          message: `Viewing as ${me.persona.name}, ${roleLabel}.`,
+          onReturn: () => {
+            void switchPersona(null);
+          },
+        }
+      : null;
 
   return (
-    <div className="flex min-h-[520px] w-full flex-1 flex-col items-start justify-between border border-dashed border-border-input p-[var(--space-16)]">
-      <div className="flex flex-col gap-[var(--space-8)]">
-        <span className="font-ui-12 text-secondary">Workspace</span>
-        <h1 className="font-h1 text-ink">Step 2 Shell Verified</h1>
-        <p className="font-ui-16 max-w-[640px] text-secondary">
-          Exact Figma shell frame (tokens, Newsreader + Inter, downloaded Figma SVG icons,
-          240px sidebar, 72px top bar, 48px workspace padding). Database schema and PepsiCo x IBM
-          knowledge base seeding come in Steps 3 and 4.
-        </p>
-      </div>
-
-      <div className="flex items-center gap-[var(--space-8)] rounded-card border border-solid border-border bg-section px-[var(--space-16)] py-[var(--space-8)]">
-        <span className="font-ui-12 text-secondary">Backend /api/v1/health:</span>
-        {isLoading && <span className="font-ui-14 text-secondary">Checking...</span>}
-        {isError && (
-          <span className="font-ui-14 text-danger-text">Not reachable (start backend on :4000)</span>
-        )}
-        {data && (
-          <span className="font-ui-14 text-success-text">
-            {data.status} · demoDate {data.demoDate}
-          </span>
-        )}
-      </div>
-    </div>
+    <AppShell
+      mode="home"
+      title="Home"
+      activeNav="home"
+      user={{
+        name: displayName,
+        roleLabel,
+        initials: getInitials(displayName),
+      }}
+      uiModeLabel={uiModeLabel}
+      demoDateLabel={formatDemoDateLabel(me.demoDate)}
+      actingBanner={actingBanner}
+    >
+      {/* Empty dashed placeholder from S-shell / 1440 (screens come in Step 6) */}
+      <div className="flex min-h-[520px] w-full flex-1 border border-dashed border-border-input p-[var(--space-16)]" />
+    </AppShell>
   );
 }
 
 export default function App() {
-  const shellUser = {
-    name: 'Not signed in',
-    roleLabel: 'Auth wired in Step 5',
-    initials: '--',
-  };
-
   return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="*"
-          element={
-            <AppShell
-              mode="home"
-              title="Home"
-              activeNav="home"
-              user={shellUser}
-              demoDateLabel="Demo date: Dec 11, 2026"
-            >
-              <WorkspacePlaceholder />
-            </AppShell>
-          }
-        />
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/set-password" element={<SetPasswordPage />} />
+          <Route path="/403" element={<ForbiddenPage />} />
+          <Route
+            path="*"
+            element={
+              <ProtectedRoute>
+                <AuthenticatedShell />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
