@@ -76,3 +76,47 @@ Chronological record of every completed Helium step, migrations applied, known i
   - `backend` `npm audit`: 9 warnings (deferred to Step 10; no `--force`).
   - Initial `backend/.env` `DATABASE_URL` failed auth until user reset DB password and updated `.env`.
 - **Open questions:** Confirm GitHub repo visibility (Private), commit/push plan (including whether to exclude untracked root duplicate docs/`test.css`/`.zip`), and whether to add `D-90` (loader/parser conventions). Ready for Step 5 after approval.
+
+
+---
+
+## Step 5A — Real Authentication End to End (No RBAC Yet)
+- **Date:** 2026-12-21
+- **Summary:**
+  - **Part 0:** Updated stale `seed_runs` row `ab28963b-4945-483c-9e66-3faf189563e6` (`running` → `failed` with note). Copied `PROJECT_CONTEXT (1).md` (v1.9) and `HELIUM_STEP_05A_AUTH.md` into `docs/`. Added `.gitattributes` (`* text=auto`), expanded `.gitignore` (`*.local.json`, `Mini Project Keys.txt`, KB zip, `test.css`, `.prisma`, root duplicate docs). Confirmed repo commit size `20.68 MB` (`design-assets/figma-export` `17.14 MB`, largest file `seed-bundle.json` `1.37 MB`). Created single initial local commit `662195e` on `main` (NO push, `origin` unchanged per `D-92`).
+  - **Migration 0014:** Applied `20261221054500_account_allowlist.sql` (Supabase version `20261221054236`), updated `backend/supabase/README.md` and `backend/prisma/schema.prisma` (`AccountAllowlist`), validated & generated Prisma client v6.1.0.
+  - **Accounts & scripts:** Added `backend/seed/accounts.example.json`, `schema.ts`, `mask.ts`, `load.ts` (`npm run accounts:load`), `provision.ts` (`npm run accounts:provision`). Masked emails only; one-time recovery links printed to stdout only.
+  - **Backend auth & hardening:** Confirmed live Supabase JWKS uses asymmetric **ES256** (`kid: a68af1d2-8740-4721-be3f-64a94cded541`). Added `src/lib/errors.ts`, `src/plugins/auth.ts` (`jose` JWKS verifier, 30s allow-list cache, `realIdentity` & `effectiveIdentity`, `409` persona-link conflict guard), `src/modules/identity/me.routes.ts` (`/api/v1/me`, `/api/v1/me/personas`, `/api/v1/me/persona` with `audit_log`), `src/app.ts` (helmet, strict `FRONTEND_ORIGINS` CORS allow-list, 30/min rate limit on `/me*`, 1 MiB body limit, `x-request-id`, redacted logs, standard error & 404 envelopes).
+  - **Frontend auth & shell:** Created `frontend/.env` (public keys only; fixed trailing `/rest/v1/` suffix caught on **both** `backend/.env` and `frontend/.env`!). Built `labels.ts`, `supabase.ts`, `api.ts`, `AuthProvider.tsx`, `Banner.tsx`, `PersonaSwitcherMenu.tsx`, `LoginPage.tsx` (exact S01, Microsoft removed per `D-74`), `SetPasswordPage.tsx` (deviation: S01 card pattern), `ForbiddenPage.tsx` (exact S29 403), updated `Sidebar.tsx`, `TopBar.tsx`, `AppShell.tsx` (persistent Info banner when `actingAs` — deviation), `App.tsx`.
+  - **Verification:** Vitest **17/17** passed (2 files: `seed-and-progress.test.ts` 8, `auth.test.ts` 9); backend `tsc` PASS; frontend `tsc --noEmit && vite build` PASS (`dist/assets/index-NZVXNOVC.js` 469.07 kB); secret scan **0 hits** across 590 repo files and `frontend/dist`; `.gitignore` verified for `accounts.local.json`, `backend/.env`, `frontend/.env`; live PostgREST anon check on `/rest/v1/tasks` returned HTTP `401` (`42501 permission denied for table tasks`).
+- **Migrations applied:** `20261221054500_account_allowlist.sql` (`20261221054236`).
+- **Deviations / notes:**
+  - `/set-password` screen: built from S01 card pattern & existing form controls (no Figma frame exists).
+  - Persona switcher menu & persistent `"Viewing as {name}, {role}."` Info banner: built from existing Figma Banner/popover patterns (no Figma frame exists).
+  - Caught & stripped unintended `/rest/v1/` suffix from `SUPABASE_URL` / `VITE_SUPABASE_URL` in both `.env` files.
+  - Stray `backend/seed/bundle/schema.js` was present from earlier and included in commit `662195e` (harmless; can remove in cleanup).
+  - Email confirmation check rejects explicit `email_verified === false` (in token root or `user_metadata`); Supabase Auth sign-up is closed and provisioning sets `email_confirm: true`.
+  - Supabase Dashboard Auth settings cannot be read via MCP — listed in Step 5A report for user confirmation.
+- **Open questions:** User to create `backend/seed/accounts.local.json`, run `accounts:load` & `accounts:provision`, execute the 7-point manual checklist, and decide `D-92` repo location before pushing.
+
+
+---
+
+## Step 5B — Permissions, Visibility Filter, Progress Engine & Read APIs
+- **Date:** 2026-12-21
+- **Summary:** Implemented pure RBAC policy module (`backend/src/modules/identity-access/policy.ts`, strictly matching `ARCHITECTURE.md §19.2`), centralized scoping/visibility layer (`scoped.ts`), batched D-57 progress rollup service (`progress/service.ts` reusing `calc.ts` + `app_demo_date()`), single repository (`reads/repository.ts`), Zod schemas (`reads/schemas.ts`), all **29** read endpoints (`reads/reads.routes.ts`, zero Prisma imports), production-safe test identity injection guard, OpenAPI generation (`backend/openapi/openapi.json`, 33 paths), frontend generated types (`frontend/src/api/schema.d.ts`), and `docs/API_CONTRACT.md` (with full Figma screens-versus-data table). Upgraded `zod` to `3.25.76` for `zod-to-json-schema` `./v3` export compatibility. Replaced nested Prisma relation fan-out in rollups with flat parameterized `$queryRaw` queries, dropping overview/dashboard query counts from `25` → **`11`** (<= 12).
+- **Migrations applied:** None (all 5 `EXPLAIN ANALYZE` queries executed in `< 1 ms` using existing indexes).
+- **Verification:**
+  - Vitest: **5/5 files, 33/33 tests PASS** (`prisma-boundary` 1, `policy.matrix` 10, `seed-and-progress` 8, `auth` 9, live DB `leakage` 5).
+  - Step 4 parity verified through live API for Admin & PM (`U02`): `73.8` / `73.75`, 4 categories, 6 phase-wise %, `2/5/10/2/1/74/1`, overdue `PCW-T070,PCW-T080`, blocked `PCW-T080`, 3 delayed phases, 6 open alerts, 3 pending approvals.
+  - Leakage verified across `C01`, `C04`, `C05` (temporary `HOME`-only restriction reverted cleanly, `restricted_cnt = 0`): 0 internal rows leaked, `404` on internal IDs, `403` on internal routes.
+  - Query counts / payload / remote Singapore timings: `home` (`11` q, `8,904` B, p50 `719 ms` / p95 `782 ms`), `dashboard` (`11` q, `25,936` B, p50 `651 ms` / p95 `720 ms`), `moduleOverview` (`11` q, `4,921` B, p50 `624 ms` / p95 `682 ms`).
+  - OpenAPI & types deterministic (`OPENAPI_DIFF=False`, `TYPES_DIFF=False`).
+  - Builds: backend `tsc` PASS (`BE_BUILD_EXIT=0`), frontend `tsc --noEmit && vite build` PASS (`FE_BUILD_EXIT=0`).
+  - Secret scan: **0** hits across 604 repo files and `frontend/dist`.
+- **Known issues / open questions:**
+  - Step 5A & Step 5B remain uncommitted in working tree pending combined user + Claude approval.
+  - All 95 seeded tasks are `internal` (`0` shared) → clients see empty task lists (`no_shared_items`) — flagged for Claude.
+  - ESLint is not configured in either package (skipped per user approval; `tsc --noEmit` used).
+  - Note for Render deployment (Step 6C/10): set `connection_limit=5` on `DATABASE_URL` when using Supabase Free Session pooler (`max_clients = 15`).
+  - `backend` `npm audit`: 10 warnings (deferred to Step 10; no `--force`).
