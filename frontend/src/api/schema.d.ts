@@ -160,7 +160,58 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            demoDate: string;
+                            stats: {
+                                approvalsWaiting: number;
+                                openAlerts: number | null;
+                                dueIn14Days: number;
+                                modulesBlocked: number;
+                            };
+                            attention: {
+                                /** @enum {string} */
+                                kind: "pending_approval" | "alert" | "overdue_task";
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                moduleName: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                            }[];
+                            projects: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                                isStub: boolean;
+                                progress: number | null;
+                                moduleCount: number;
+                                delayedCount: number;
+                                blockedCount: number;
+                                atRiskCount: number;
+                                /** @enum {string|null} */
+                                myRole: "platform_admin" | "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer" | null;
+                            }[];
+                            upcomingDeadlines: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                dueDate: string;
+                                /** @enum {string} */
+                                kind: "task";
+                                moduleName: string | null;
+                            }[];
+                            recentActivity: {
+                                id: string;
+                                eventDate: string | null;
+                                verb: string;
+                                targetRef: string | null;
+                                summary: string;
+                                actorName: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                            }[];
                         };
                     };
                 };
@@ -200,7 +251,33 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                            };
+                            categories: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                progress: number;
+                                modules: {
+                                    id: string;
+                                    code: string | null;
+                                    name: string;
+                                    progress: number;
+                                    /** @enum {string} */
+                                    statusRollup: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                    /** @enum {string} */
+                                    currentPhase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    alertCount: number;
+                                    delayed: boolean;
+                                    atRisk: boolean;
+                                }[];
+                            }[];
                         };
                     };
                 };
@@ -240,7 +317,133 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            demoDate: string;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                clientName: string;
+                                /** @enum {string} */
+                                status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                                startDate: string | null;
+                                targetEndDate: string | null;
+                            };
+                            stats: {
+                                projectProgress: number;
+                                projectProgressExact: number;
+                                moduleCount: number;
+                                openAlerts: number;
+                                pendingApprovals: number;
+                                delayedPhaseCount: number;
+                                overdueTaskCount: number;
+                                blockedTaskCount: number;
+                                tasksByStatus: {
+                                    not_started: number;
+                                    to_do: number;
+                                    in_progress: number;
+                                    under_review: number;
+                                    blocked: number;
+                                    completed: number;
+                                    on_hold: number;
+                                };
+                                overdueTaskCodes: string[];
+                                blockedTaskCodes: string[];
+                                atRiskModuleCodes: string[];
+                            };
+                            phaseWiseProgress: {
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                phaseNo: number;
+                                progress: number;
+                            }[];
+                            categoryRollups: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                progress: number;
+                                moduleCount: number;
+                            }[];
+                            delayedPhases: {
+                                moduleId: string;
+                                moduleName: string;
+                                phaseId: string;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            }[];
+                            grid: {
+                                moduleId: string;
+                                moduleCode: string | null;
+                                moduleName: string;
+                                categoryName: string | null;
+                                progress: number;
+                                /** @enum {string|null} */
+                                health: "Healthy" | "Attention" | "Critical" | null;
+                                delayed: boolean;
+                                atRisk: boolean;
+                                phases: {
+                                    phaseId: string;
+                                    phaseCode: string | null;
+                                    /** @enum {string} */
+                                    phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    phaseNo: number;
+                                    /** @enum {string} */
+                                    status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                    progress: number | null;
+                                    /** @enum {string|null} */
+                                    health: "Healthy" | "Attention" | "Critical" | null;
+                                    delayed: boolean;
+                                }[];
+                            }[];
+                            topAlerts: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "acknowledged" | "snoozed" | "resolved";
+                                moduleCode: string | null;
+                                moduleName: string | null;
+                                /** @enum {string|null} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                                raisedDate: string | null;
+                                sharedWithClient: boolean;
+                                clientText: string | null;
+                                title: string;
+                                ruleKey: string | null;
+                                detail: {
+                                    [key: string]: unknown;
+                                } | null;
+                                recommendedAction: string | null;
+                                aiText: string | null;
+                                assigneeName: string | null;
+                            }[];
+                            deadlines: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                dueDate: string | null;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                moduleName: string | null;
+                            }[];
+                            recentActivity: {
+                                id: string;
+                                eventDate: string | null;
+                                verb: string;
+                                targetRef: string | null;
+                                summary: string;
+                                actorName: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
                         };
                     };
                 };
@@ -280,7 +483,55 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            planningPhase: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                phaseNo: number;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                plannedStart: string | null;
+                                plannedEnd: string | null;
+                                note: string | null;
+                            } | null;
+                            documents: {
+                                id: string;
+                                code: string | null;
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                currentVersionId: string | null;
+                                updatedAt: string | null;
+                            }[];
+                            releases: {
+                                id: string;
+                                code: string | null;
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                data: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                            isClientView: boolean;
                         };
                     };
                 };
@@ -320,7 +571,63 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            category: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                description: string | null;
+                            };
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            progress: number;
+                            moduleCount: number;
+                            modules: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                categoryId: string | null;
+                                categoryCode: string | null;
+                                categoryName: string | null;
+                                priority: string | null;
+                                targetReleaseCode: string | null;
+                                ownerName: string | null;
+                                progress: number;
+                                /** @enum {string|null} */
+                                health: "Healthy" | "Attention" | "Critical" | null;
+                                /** @enum {string} */
+                                currentPhase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                /** @enum {string} */
+                                statusRollup: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                delayed: boolean;
+                                atRisk: boolean;
+                                blocked: boolean;
+                                openAlertCount: number;
+                                phases: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    phaseNo: number;
+                                    /** @enum {string} */
+                                    status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                    progress: number | null;
+                                    /** @enum {string|null} */
+                                    health: "Healthy" | "Attention" | "Critical" | null;
+                                    criteriaMet: number;
+                                    criteriaTotal: number;
+                                    tasksDone: number;
+                                    tasksTotal: number;
+                                    plannedStart: string | null;
+                                    plannedEnd: string | null;
+                                    actualStart: string | null;
+                                    actualEnd: string | null;
+                                    delayed: boolean;
+                                    atRisk: boolean;
+                                }[];
+                            }[];
                         };
                     };
                 };
@@ -358,7 +665,26 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                slug: string;
+                                industry: string | null;
+                                /** @enum {string} */
+                                status: "active" | "inactive" | "archived";
+                                isStub: boolean;
+                                relationshipOwnerName: string | null;
+                                projectCount: number;
+                                projects: {
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                    /** @enum {string} */
+                                    status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                                    isStub: boolean;
+                                }[];
+                            }[];
                         };
                     };
                 };
@@ -398,7 +724,25 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            client: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                industry: string | null;
+                                /** @enum {string} */
+                                status: "active" | "inactive" | "archived";
+                                isStub: boolean;
+                            };
+                            projects: {
+                                id: string;
+                                code: string;
+                                name: string;
+                                /** @enum {string} */
+                                status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                                isStub: boolean;
+                                progress: number | null;
+                                moduleCount: number;
+                            }[];
                         };
                     };
                 };
@@ -438,7 +782,19 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                personCode: string | null;
+                                name: string;
+                                email: string;
+                                organisation: string | null;
+                                jobTitle: string | null;
+                                /** @enum {string} */
+                                side: "vendor" | "client";
+                                /** @enum {string} */
+                                role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                                moduleRestricted: boolean;
+                            }[];
                         };
                     };
                 };
@@ -478,7 +834,107 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            demoDate: string;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            category: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                            } | null;
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                categoryId: string | null;
+                                categoryCode: string | null;
+                                categoryName: string | null;
+                                priority: string | null;
+                                targetReleaseCode: string | null;
+                                ownerName: string | null;
+                                progress: number;
+                                /** @enum {string|null} */
+                                health: "Healthy" | "Attention" | "Critical" | null;
+                                /** @enum {string} */
+                                currentPhase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                /** @enum {string} */
+                                statusRollup: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                delayed: boolean;
+                                atRisk: boolean;
+                                blocked: boolean;
+                                openAlertCount: number;
+                                phases: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    phaseNo: number;
+                                    /** @enum {string} */
+                                    status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                    progress: number | null;
+                                    /** @enum {string|null} */
+                                    health: "Healthy" | "Attention" | "Critical" | null;
+                                    criteriaMet: number;
+                                    criteriaTotal: number;
+                                    tasksDone: number;
+                                    tasksTotal: number;
+                                    plannedStart: string | null;
+                                    plannedEnd: string | null;
+                                    actualStart: string | null;
+                                    actualEnd: string | null;
+                                    delayed: boolean;
+                                    atRisk: boolean;
+                                }[];
+                            };
+                            dependencies: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                kind: string;
+                            }[];
+                            alerts: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "acknowledged" | "snoozed" | "resolved";
+                                moduleCode: string | null;
+                                moduleName: string | null;
+                                /** @enum {string|null} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                                raisedDate: string | null;
+                                sharedWithClient: boolean;
+                                clientText: string | null;
+                                title: string;
+                                ruleKey: string | null;
+                                detail: {
+                                    [key: string]: unknown;
+                                } | null;
+                                recommendedAction: string | null;
+                                aiText: string | null;
+                                assigneeName: string | null;
+                            }[];
+                            documents: {
+                                id: string;
+                                code: string | null;
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
                         };
                     };
                 };
@@ -518,7 +974,30 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            moduleId: string;
+                            moduleCode: string | null;
+                            phases: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                phaseNo: number;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                progress: number | null;
+                                /** @enum {string|null} */
+                                health: "Healthy" | "Attention" | "Critical" | null;
+                                criteriaMet: number;
+                                criteriaTotal: number;
+                                tasksDone: number;
+                                tasksTotal: number;
+                                plannedStart: string | null;
+                                plannedEnd: string | null;
+                                actualStart: string | null;
+                                actualEnd: string | null;
+                                delayed: boolean;
+                                atRisk: boolean;
+                            }[];
                         };
                     };
                 };
@@ -558,7 +1037,49 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            phaseNo: number;
+                            /** @enum {string} */
+                            status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            note: string | null;
+                            plannedStart: string | null;
+                            plannedEnd: string | null;
+                            actualStart: string | null;
+                            actualEnd: string | null;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                targetReleaseCode: string | null;
+                            } | null;
+                            criteriaMet: number;
+                            criteriaTotal: number;
+                            approvalBanner: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                                /** @enum {string} */
+                                kind: "approval" | "acknowledgment" | "internal_review";
+                                approvalTypeLabel: string | null;
+                            } | null;
+                            availableTabs: string[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
                         };
                     };
                 };
@@ -601,7 +1122,26 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                priority: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                assigneeName: string | null;
+                                reviewerName: string | null;
+                                startDate: string | null;
+                                dueDate: string | null;
+                                completedAt: string | null;
+                                estHours: number | null;
+                                actHours: number | null;
+                            }[];
+                            nextCursor: string | null;
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -641,7 +1181,20 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                position: number;
+                                text: string;
+                                required: boolean;
+                                isMet: boolean;
+                                /** @enum {string|null} */
+                                metSource: "manual" | "approval" | "derived" | null;
+                                metAt: string | null;
+                                evidenceNote: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -662,7 +1215,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Milestones for a phase */
+        /** Milestones and computed timeline union for a phase */
         get: {
             parameters: {
                 query?: never;
@@ -681,7 +1234,28 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                dueDate: string;
+                                /** @enum {string} */
+                                status: "open" | "done" | "missed";
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                /** @enum {string} */
+                                scope: "phase" | "project";
+                            }[];
+                            timeline: {
+                                /** @enum {string} */
+                                kind: "milestone" | "phase_date" | "release";
+                                code: string | null;
+                                title: string;
+                                date: string;
+                                status: string;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -721,7 +1295,19 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                currentVersionId: string | null;
+                                updatedAt: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -761,7 +1347,32 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                kind: "approval" | "acknowledgment" | "internal_review";
+                                approvalTypeLabel: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                requestedDate: string | null;
+                                decidedDate: string | null;
+                                note: string | null;
+                                approvers: {
+                                    code: string | null;
+                                    name: string;
+                                }[];
+                                decisions: {
+                                    decision: string;
+                                    comment: string | null;
+                                    decidedDate: string | null;
+                                    approverName: string;
+                                }[];
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -801,7 +1412,19 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                parentCommentId: string | null;
+                                body: string;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                postedDate: string | null;
+                                authorName: string | null;
+                                authorRole: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -841,7 +1464,16 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                eventDate: string | null;
+                                status: string | null;
+                                eventType: string;
+                                note: string | null;
+                                actorName: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -881,7 +1513,16 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                /** @enum {string} */
+                                kind: "dev" | "staging" | "prod";
+                                url: string;
+                                notes: string | null;
+                                embeddable: boolean | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -921,7 +1562,17 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                metricName: string;
+                                targetValue: string;
+                                actualValue: string | null;
+                                status: string | null;
+                                notes: string | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -965,7 +1616,25 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                priority: string | null;
+                                severity: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                data: {
+                                    [key: string]: unknown;
+                                };
+                            }[];
+                            nextCursor: string | null;
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -1005,7 +1674,20 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            moduleId: string;
+                            moduleCode: string | null;
+                            items: {
+                                requirementId: string;
+                                code: string | null;
+                                key: string;
+                                title: string;
+                                /** @enum {string} */
+                                coverageStatus: "Covered" | "Gap" | "Not due yet" | "N/A";
+                                testCaseCount: number | null;
+                                linkedDefectCount: number | null;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -1045,7 +1727,24 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                probability: "Low" | "Medium" | "High";
+                                /** @enum {string} */
+                                impact: "Low" | "Medium" | "High";
+                                score: number;
+                                status: string;
+                                mitigation: string | null;
+                                raisedDate: string | null;
+                                ownerName: string | null;
+                                modules: {
+                                    code: string | null;
+                                    name: string;
+                                }[];
+                            }[];
                         };
                     };
                 };
@@ -1085,7 +1784,72 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            totalBudgetUsd: number | null;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                area: string;
+                                plannedUsd: number;
+                                spentUsd: number;
+                                committedUsd: number;
+                                notes: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project-level stakeholder meetings & records (visibility filtered) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                meetingDate: string | null;
+                                kind: string | null;
+                                summary: string | null;
+                                actions: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                participants: {
+                                    code: string | null;
+                                    name: string;
+                                }[];
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -1125,7 +1889,74 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                            key: string;
+                            title: string;
+                            status: string | null;
+                            priority: string | null;
+                            severity: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            /** @enum {string} */
+                            origin: "manual" | "uploaded" | "generated" | "integration";
+                            data: {
+                                [key: string]: unknown;
+                            };
+                            ownerName: string | null;
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                            } | null;
+                            phaseInstance: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            } | null;
+                            linksOut: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            linksIn: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            versions: {
+                                id: string;
+                                versionNo: number;
+                                versionLabel: string | null;
+                                kind: string;
+                                changeNote: string | null;
+                                effectiveDate: string | null;
+                                createdAt: string | null;
+                            }[];
+                            commentCount: number;
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
                         };
                     };
                 };
@@ -1166,7 +1997,17 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            artifactId: string;
+                            artifactCode: string | null;
+                            title: string;
+                            id: string;
+                            versionNo: number;
+                            versionLabel: string | null;
+                            kind: string;
+                            contentMarkdown: string | null;
+                            changeNote: string | null;
+                            effectiveDate: string | null;
+                            createdAt: string | null;
                         };
                     };
                 };
@@ -1214,7 +2055,24 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                key: string;
+                                title: string;
+                                status: string | null;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                moduleCode: string | null;
+                                moduleName: string | null;
+                                /** @enum {string|null} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            }[];
+                            nextCursor: string | null;
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -1262,7 +2120,32 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                severity: "low" | "medium" | "high";
+                                /** @enum {string} */
+                                status: "open" | "acknowledged" | "snoozed" | "resolved";
+                                moduleCode: string | null;
+                                moduleName: string | null;
+                                /** @enum {string|null} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                                raisedDate: string | null;
+                                sharedWithClient: boolean;
+                                clientText: string | null;
+                                title: string;
+                                ruleKey: string | null;
+                                detail: {
+                                    [key: string]: unknown;
+                                } | null;
+                                recommendedAction: string | null;
+                                aiText: string | null;
+                                assigneeName: string | null;
+                            }[];
+                            nextCursor: string | null;
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
                         };
                     };
                 };
@@ -1302,7 +2185,42 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            [key: string]: unknown;
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
                         };
                     };
                 };

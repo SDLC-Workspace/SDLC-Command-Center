@@ -429,6 +429,17 @@ export const seedBundleSchema = z.object({
       visibility: visSchema,
     })
   ),
+  milestones: z.array(
+    z.object({
+      projectCode: z.string().min(1),
+      phaseCode: z.string().nullable(),
+      code: z.string().min(1),
+      title: z.string().min(1),
+      dueDate: dateSchema,
+      status: z.enum(['open', 'done', 'missed']),
+      visibility: visSchema,
+    })
+  ),
 });
 
 export type SeedBundle = z.infer<typeof seedBundleSchema>;

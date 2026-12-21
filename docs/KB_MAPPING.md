@@ -80,3 +80,5 @@ Maps every JSON and Markdown source inside `docs/kb/` (`PEPSICO_IBM_KNOWLEDGE_BA
 - **Documents & FTS chunks:** `71` `document` artifacts (`19` project-level, `52` module-level), `175` `artifact_versions` (full Markdown on current version), `514` `document_chunks` split by Markdown heading with `heading_path` citations.
 - **Comment `@mentions`:** Verified `0` `@` mentions exist in KB `comments.json`, so `comment_mentions = 0`.
 - **Timestamps:** Date-only KB values become `YYYY-MM-DDT00:00:00.000Z` deterministically via `dateToUtcStartIso()` while retaining original `date` columns.
+
+- **Milestones (Step 5C):** Parsed `14` rows (`M01`–`M14`) from `01_PROJECT_WORKSPACE/timeline/PCW-TML-001_Master_Project_Timeline.md` `## Milestones` (`Done` ×8 → `done`, `Scheduled` ×1 + `Planned` ×5 → `open`; `visibility = 'shared'` per document header; `M01`/`M02` linked to `PROJECT-P1`, `M03`–`M14` project-level with `phase_instance_id = NULL`). `M10` had KB note `"Planned (at risk: Sustainability data)"` normalized to `status = 'open'`.

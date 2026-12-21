@@ -1,5 +1,72 @@
 import { z } from 'zod';
 
+// Shared strict literal unions matching DB CHECK constraints & D-46 / D-20 / §19.2
+export const workStatusSchema = z.enum([
+  'not_started',
+  'to_do',
+  'in_progress',
+  'under_review',
+  'blocked',
+  'completed',
+  'on_hold',
+]);
+export const phaseNameSchema = z.enum([
+  'planning',
+  'analysis',
+  'design',
+  'development',
+  'testing',
+  'deployment',
+  'maintenance',
+]);
+export const visibilitySchema = z.enum(['internal', 'shared']);
+export const severitySchema = z.enum(['low', 'medium', 'high']);
+export const alertStatusSchema = z.enum(['open', 'acknowledged', 'snoozed', 'resolved']);
+export const healthSchema = z.enum(['Healthy', 'Attention', 'Critical']);
+export const emptyReasonSchema = z.enum(['no_data', 'no_shared_items']).nullable();
+export const roleNameSchema = z.enum([
+  'platform_admin',
+  'project_manager',
+  'developer',
+  'tester',
+  'designer',
+  'client_approver',
+  'client_viewer',
+]);
+export const projectStatusSchema = z.enum(['planning', 'active', 'on_hold', 'delivered', 'archived']);
+export const milestoneStatusSchema = z.enum(['open', 'done', 'missed']);
+export const artifactTypeSchema = z.enum([
+  'business_requirement',
+  'nonfunctional_requirement',
+  'requirement',
+  'user_story',
+  'stakeholder_input',
+  'design_element',
+  'implementation_item',
+  'test_case',
+  'test_run',
+  'defect',
+  'build',
+  'pull_request',
+  'release',
+  'incident',
+  'change_request',
+  'document',
+  'file',
+  'link',
+  'design_file',
+]);
+export const approvalKindSchema = z.enum(['approval', 'acknowledgment', 'internal_review']);
+export const approvalStatusSchema = z.enum([
+  'pending',
+  'approved',
+  'acknowledged',
+  'rejected',
+  'invalidated',
+  'withdrawn',
+]);
+export const coverageStatusSchema = z.enum(['Covered', 'Gap', 'Not due yet', 'N/A']);
+
 export const idParamSchema = z.object({ id: z.string().min(1) });
 export const artifactVersionParamSchema = z.object({
   id: z.string().min(1),
@@ -20,12 +87,12 @@ export const libraryQuerySchema = paginationQuerySchema.extend({
   phase: z.string().min(1).optional(),
   module: z.string().min(1).optional(),
   status: z.string().min(1).optional(),
-  visibility: z.enum(['internal', 'shared']).optional(),
+  visibility: visibilitySchema.optional(),
 });
 
 export const alertsQuerySchema = paginationQuerySchema.extend({
-  severity: z.enum(['low', 'medium', 'high']).optional(),
-  status: z.enum(['open', 'acknowledged', 'snoozed', 'resolved']).optional(),
+  severity: severitySchema.optional(),
+  status: alertStatusSchema.optional(),
   module: z.string().min(1).optional(),
   rule: z.string().min(1).optional(),
   assignedToMe: z
@@ -43,4 +110,799 @@ export const resourcePermissionsSchema = z.object({
   canViewInternal: z.boolean(),
 });
 
-export const genericOkSchema = z.record(z.unknown());
+const jsonValueMapSchema = z.record(z.string(), z.unknown());
+
+// Shared sub-DTOs
+export const tasksByStatusSchema = z.object({
+  not_started: z.number().int(),
+  to_do: z.number().int(),
+  in_progress: z.number().int(),
+  under_review: z.number().int(),
+  blocked: z.number().int(),
+  completed: z.number().int(),
+  on_hold: z.number().int(),
+});
+
+export const phaseSummaryDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  phase: phaseNameSchema,
+  phaseNo: z.number().int(),
+  status: workStatusSchema,
+  progress: z.number().nullable(),
+  health: healthSchema.nullable(),
+  criteriaMet: z.number().int(),
+  criteriaTotal: z.number().int(),
+  tasksDone: z.number().int(),
+  tasksTotal: z.number().int(),
+  plannedStart: z.string().nullable(),
+  plannedEnd: z.string().nullable(),
+  actualStart: z.string().nullable(),
+  actualEnd: z.string().nullable(),
+  delayed: z.boolean(),
+  atRisk: z.boolean(),
+});
+
+export const moduleSummaryDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  name: z.string(),
+  categoryId: z.string().nullable(),
+  categoryCode: z.string().nullable(),
+  categoryName: z.string().nullable(),
+  priority: z.string().nullable(),
+  targetReleaseCode: z.string().nullable(),
+  ownerName: z.string().nullable(),
+  progress: z.number(),
+  health: healthSchema.nullable(),
+  currentPhase: phaseNameSchema,
+  statusRollup: workStatusSchema,
+  delayed: z.boolean(),
+  atRisk: z.boolean(),
+  blocked: z.boolean(),
+  openAlertCount: z.number().int(),
+  phases: z.array(phaseSummaryDto),
+});
+
+export const alertDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  severity: severitySchema,
+  status: alertStatusSchema,
+  moduleCode: z.string().nullable(),
+  moduleName: z.string().nullable(),
+  phase: phaseNameSchema.nullable(),
+  raisedDate: z.string().nullable(),
+  sharedWithClient: z.boolean(),
+  clientText: z.string().nullable(),
+  title: z.string(),
+  ruleKey: z.string().nullable(),
+  detail: jsonValueMapSchema.nullable(),
+  recommendedAction: z.string().nullable(),
+  aiText: z.string().nullable(),
+  assigneeName: z.string().nullable(),
+});
+
+export const activityEventDto = z.object({
+  id: z.string(),
+  eventDate: z.string().nullable(),
+  verb: z.string(),
+  targetRef: z.string().nullable(),
+  summary: z.string(),
+  actorName: z.string().nullable(),
+  visibility: visibilitySchema,
+});
+
+export const documentItemDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  key: z.string(),
+  title: z.string(),
+  status: z.string().nullable(),
+  visibility: visibilitySchema,
+  currentVersionId: z.string().nullable(),
+  updatedAt: z.string().nullable(),
+});
+
+// 1. HomeResponse
+export const homeResponseDto = z.object({
+  demoDate: z.string(),
+  stats: z.object({
+    approvalsWaiting: z.number().int(),
+    openAlerts: z.number().int().nullable(),
+    dueIn14Days: z.number().int(),
+    modulesBlocked: z.number().int(),
+  }),
+  attention: z.array(
+    z.object({
+      kind: z.enum(['pending_approval', 'alert', 'overdue_task']),
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      moduleName: z.string().nullable(),
+      severity: severitySchema,
+    })
+  ),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      clientName: z.string(),
+      status: projectStatusSchema,
+      isStub: z.boolean(),
+      progress: z.number().nullable(),
+      moduleCount: z.number().int(),
+      delayedCount: z.number().int(),
+      blockedCount: z.number().int(),
+      atRiskCount: z.number().int(),
+      myRole: roleNameSchema.nullable(),
+    })
+  ),
+  upcomingDeadlines: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      dueDate: z.string(),
+      kind: z.literal('task'),
+      moduleName: z.string().nullable(),
+    })
+  ),
+  recentActivity: z.array(activityEventDto),
+});
+
+// 2. ProjectStructureResponse
+export const projectStructureResponseDto = z.object({
+  project: z.object({
+    id: z.string(),
+    code: z.string(),
+    name: z.string(),
+    clientName: z.string(),
+    status: projectStatusSchema,
+  }),
+  categories: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      progress: z.number(),
+      modules: z.array(
+        z.object({
+          id: z.string(),
+          code: z.string().nullable(),
+          name: z.string(),
+          progress: z.number(),
+          statusRollup: workStatusSchema,
+          currentPhase: phaseNameSchema,
+          alertCount: z.number().int(),
+          delayed: z.boolean(),
+          atRisk: z.boolean(),
+        })
+      ),
+    })
+  ),
+});
+
+// 3. ProjectDashboardResponse
+export const projectDashboardResponseDto = z.object({
+  demoDate: z.string(),
+  project: z.object({
+    id: z.string(),
+    code: z.string(),
+    name: z.string(),
+    clientName: z.string(),
+    status: projectStatusSchema,
+    startDate: z.string().nullable(),
+    targetEndDate: z.string().nullable(),
+  }),
+  stats: z.object({
+    projectProgress: z.number(),
+    projectProgressExact: z.number(),
+    moduleCount: z.number().int(),
+    openAlerts: z.number().int(),
+    pendingApprovals: z.number().int(),
+    delayedPhaseCount: z.number().int(),
+    overdueTaskCount: z.number().int(),
+    blockedTaskCount: z.number().int(),
+    tasksByStatus: tasksByStatusSchema,
+    overdueTaskCodes: z.array(z.string()),
+    blockedTaskCodes: z.array(z.string()),
+    atRiskModuleCodes: z.array(z.string()),
+  }),
+  phaseWiseProgress: z.array(
+    z.object({
+      phase: phaseNameSchema,
+      phaseNo: z.number().int(),
+      progress: z.number(),
+    })
+  ),
+  categoryRollups: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      progress: z.number(),
+      moduleCount: z.number().int(),
+    })
+  ),
+  delayedPhases: z.array(
+    z.object({
+      moduleId: z.string(),
+      moduleName: z.string(),
+      phaseId: z.string(),
+      phase: phaseNameSchema,
+    })
+  ),
+  grid: z.array(
+    z.object({
+      moduleId: z.string(),
+      moduleCode: z.string().nullable(),
+      moduleName: z.string(),
+      categoryName: z.string().nullable(),
+      progress: z.number(),
+      health: healthSchema.nullable(),
+      delayed: z.boolean(),
+      atRisk: z.boolean(),
+      phases: z.array(
+        z.object({
+          phaseId: z.string(),
+          phaseCode: z.string().nullable(),
+          phase: phaseNameSchema,
+          phaseNo: z.number().int(),
+          status: workStatusSchema,
+          progress: z.number().nullable(),
+          health: healthSchema.nullable(),
+          delayed: z.boolean(),
+        })
+      ),
+    })
+  ),
+  topAlerts: z.array(alertDto),
+  deadlines: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      dueDate: z.string().nullable(),
+      status: workStatusSchema,
+      moduleName: z.string().nullable(),
+    })
+  ),
+  recentActivity: z.array(activityEventDto),
+  permissions: resourcePermissionsSchema,
+});
+
+// 4. ProjectWorkspaceResponse
+export const projectWorkspaceResponseDto = z.object({
+  project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
+  planningPhase: z
+    .object({
+      id: z.string(),
+      code: z.string().nullable(),
+      phase: phaseNameSchema,
+      phaseNo: z.number().int(),
+      status: workStatusSchema,
+      plannedStart: z.string().nullable(),
+      plannedEnd: z.string().nullable(),
+      note: z.string().nullable(),
+    })
+    .nullable(),
+  documents: z.array(documentItemDto),
+  releases: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      key: z.string(),
+      title: z.string(),
+      status: z.string().nullable(),
+      visibility: visibilitySchema,
+      data: jsonValueMapSchema,
+    })
+  ),
+  permissions: resourcePermissionsSchema,
+  isClientView: z.boolean(),
+});
+
+// 5. CategoryDashboardResponse
+export const categoryDashboardResponseDto = z.object({
+  category: z.object({
+    id: z.string(),
+    code: z.string().nullable(),
+    name: z.string(),
+    description: z.string().nullable(),
+  }),
+  project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
+  progress: z.number(),
+  moduleCount: z.number().int(),
+  modules: z.array(moduleSummaryDto),
+});
+
+// 6. ClientsListResponse
+export const clientsListResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      slug: z.string(),
+      industry: z.string().nullable(),
+      status: z.enum(['active', 'inactive', 'archived']),
+      isStub: z.boolean(),
+      relationshipOwnerName: z.string().nullable(),
+      projectCount: z.number().int(),
+      projects: z.array(
+        z.object({
+          id: z.string(),
+          code: z.string(),
+          name: z.string(),
+          status: projectStatusSchema,
+          isStub: z.boolean(),
+        })
+      ),
+    })
+  ),
+});
+
+// 7. ClientDashboardResponse
+export const clientDashboardResponseDto = z.object({
+  client: z.object({
+    id: z.string(),
+    code: z.string().nullable(),
+    name: z.string(),
+    industry: z.string().nullable(),
+    status: z.enum(['active', 'inactive', 'archived']),
+    isStub: z.boolean(),
+  }),
+  projects: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string(),
+      name: z.string(),
+      status: projectStatusSchema,
+      isStub: z.boolean(),
+      progress: z.number().nullable(),
+      moduleCount: z.number().int(),
+    })
+  ),
+});
+
+// 8. ProjectMembersResponse
+export const projectMembersResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      personCode: z.string().nullable(),
+      name: z.string(),
+      email: z.string(),
+      organisation: z.string().nullable(),
+      jobTitle: z.string().nullable(),
+      side: z.enum(['vendor', 'client']),
+      role: z.enum(['project_manager', 'developer', 'tester', 'designer', 'client_approver', 'client_viewer']),
+      moduleRestricted: z.boolean(),
+    })
+  ),
+});
+
+// 9. ModuleOverviewResponse
+export const moduleOverviewResponseDto = z.object({
+  demoDate: z.string(),
+  project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
+  category: z.object({ id: z.string(), code: z.string().nullable(), name: z.string() }).nullable(),
+  module: moduleSummaryDto,
+  dependencies: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      kind: z.string(),
+    })
+  ),
+  alerts: z.array(alertDto),
+  documents: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      key: z.string(),
+      title: z.string(),
+      status: z.string().nullable(),
+      visibility: visibilitySchema,
+    })
+  ),
+  permissions: resourcePermissionsSchema,
+});
+
+// 10. ModulePhasesResponse
+export const modulePhasesResponseDto = z.object({
+  moduleId: z.string(),
+  moduleCode: z.string().nullable(),
+  phases: z.array(phaseSummaryDto),
+});
+
+// 11. PhaseDetailResponse
+export const phaseDetailResponseDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  phase: phaseNameSchema,
+  phaseNo: z.number().int(),
+  status: workStatusSchema,
+  note: z.string().nullable(),
+  plannedStart: z.string().nullable(),
+  plannedEnd: z.string().nullable(),
+  actualStart: z.string().nullable(),
+  actualEnd: z.string().nullable(),
+  project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
+  module: z
+    .object({
+      id: z.string(),
+      code: z.string().nullable(),
+      name: z.string(),
+      targetReleaseCode: z.string().nullable(),
+    })
+    .nullable(),
+  criteriaMet: z.number().int(),
+  criteriaTotal: z.number().int(),
+  approvalBanner: z
+    .object({
+      id: z.string(),
+      code: z.string().nullable(),
+      status: approvalStatusSchema,
+      kind: approvalKindSchema,
+      approvalTypeLabel: z.string().nullable(),
+    })
+    .nullable(),
+  availableTabs: z.array(z.string()),
+  permissions: resourcePermissionsSchema,
+});
+
+// 12. PhaseTasksResponse
+export const phaseTasksResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      status: workStatusSchema,
+      priority: z.string().nullable(),
+      visibility: visibilitySchema,
+      assigneeName: z.string().nullable(),
+      reviewerName: z.string().nullable(),
+      startDate: z.string().nullable(),
+      dueDate: z.string().nullable(),
+      completedAt: z.string().nullable(),
+      estHours: z.number().nullable(),
+      actHours: z.number().nullable(),
+    })
+  ),
+  nextCursor: z.string().nullable(),
+  reason: emptyReasonSchema,
+});
+
+// 13. PhaseCriteriaResponse
+export const phaseCriteriaResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      position: z.number().int(),
+      text: z.string(),
+      required: z.boolean(),
+      isMet: z.boolean(),
+      metSource: z.enum(['manual', 'approval', 'derived']).nullable(),
+      metAt: z.string().nullable(),
+      evidenceNote: z.string().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 14. PhaseMilestonesResponse (union of milestones + phase planned dates + releases)
+export const phaseMilestonesResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      dueDate: z.string(),
+      status: milestoneStatusSchema,
+      visibility: visibilitySchema,
+      scope: z.enum(['phase', 'project']),
+    })
+  ),
+  timeline: z.array(
+    z.object({
+      kind: z.enum(['milestone', 'phase_date', 'release']),
+      code: z.string().nullable(),
+      title: z.string(),
+      date: z.string(),
+      status: z.string(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 15. PhaseDocumentsResponse
+export const phaseDocumentsResponseDto = z.object({
+  items: z.array(documentItemDto),
+  reason: emptyReasonSchema,
+});
+
+// 16. PhaseApprovalsResponse
+export const phaseApprovalsResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      kind: approvalKindSchema,
+      approvalTypeLabel: z.string().nullable(),
+      status: approvalStatusSchema,
+      visibility: visibilitySchema,
+      requestedDate: z.string().nullable(),
+      decidedDate: z.string().nullable(),
+      note: z.string().nullable(),
+      approvers: z.array(z.object({ code: z.string().nullable(), name: z.string() })),
+      decisions: z.array(
+        z.object({
+          decision: z.string(),
+          comment: z.string().nullable(),
+          decidedDate: z.string().nullable(),
+          approverName: z.string(),
+        })
+      ),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 17. PhaseCommentsResponse
+export const phaseCommentsResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      parentCommentId: z.string().nullable(),
+      body: z.string(),
+      visibility: visibilitySchema,
+      postedDate: z.string().nullable(),
+      authorName: z.string().nullable(),
+      authorRole: z.string().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 18. PhaseHistoryResponse
+export const phaseHistoryResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      eventDate: z.string().nullable(),
+      status: z.string().nullable(),
+      eventType: z.string(),
+      note: z.string().nullable(),
+      actorName: z.string().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 19. PhaseEnvironmentsResponse
+export const phaseEnvironmentsResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      kind: z.enum(['dev', 'staging', 'prod']),
+      url: z.string(),
+      notes: z.string().nullable(),
+      embeddable: z.boolean().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 20. PhaseMonitoringResponse
+export const phaseMonitoringResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      metricName: z.string(),
+      targetValue: z.string(),
+      actualValue: z.string().nullable(),
+      status: z.string().nullable(),
+      notes: z.string().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 21. PhaseArtifactsResponse
+export const phaseArtifactsResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      type: artifactTypeSchema,
+      key: z.string(),
+      title: z.string(),
+      status: z.string().nullable(),
+      priority: z.string().nullable(),
+      severity: z.string().nullable(),
+      visibility: visibilitySchema,
+      data: jsonValueMapSchema,
+    })
+  ),
+  nextCursor: z.string().nullable(),
+  reason: emptyReasonSchema,
+});
+
+// 22. ModuleCoverageResponse
+export const moduleCoverageResponseDto = z.object({
+  moduleId: z.string(),
+  moduleCode: z.string().nullable(),
+  items: z.array(
+    z.object({
+      requirementId: z.string(),
+      code: z.string().nullable(),
+      key: z.string(),
+      title: z.string(),
+      coverageStatus: coverageStatusSchema,
+      testCaseCount: z.number().int().nullable(),
+      linkedDefectCount: z.number().int().nullable(),
+    })
+  ),
+  reason: emptyReasonSchema,
+});
+
+// 23. ProjectRisksResponse
+export const projectRisksResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      probability: z.enum(['Low', 'Medium', 'High']),
+      impact: z.enum(['Low', 'Medium', 'High']),
+      score: z.number().int(),
+      status: z.string(),
+      mitigation: z.string().nullable(),
+      raisedDate: z.string().nullable(),
+      ownerName: z.string().nullable(),
+      modules: z.array(z.object({ code: z.string().nullable(), name: z.string() })),
+    })
+  ),
+});
+
+// 24. ProjectBudgetResponse
+export const projectBudgetResponseDto = z.object({
+  totalBudgetUsd: z.number().nullable(),
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      area: z.string(),
+      plannedUsd: z.number(),
+      spentUsd: z.number(),
+      committedUsd: z.number(),
+      notes: z.string().nullable(),
+    })
+  ),
+});
+
+// 25. ArtifactDetailResponse
+const linkedArtifactRefDto = z.object({
+  linkType: z.string(),
+  artifact: z.object({
+    id: z.string(),
+    code: z.string().nullable(),
+    type: artifactTypeSchema,
+    key: z.string(),
+    title: z.string(),
+  }),
+});
+
+export const artifactDetailResponseDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  type: artifactTypeSchema,
+  key: z.string(),
+  title: z.string(),
+  status: z.string().nullable(),
+  priority: z.string().nullable(),
+  severity: z.string().nullable(),
+  visibility: visibilitySchema,
+  origin: z.enum(['manual', 'uploaded', 'generated', 'integration']),
+  data: jsonValueMapSchema,
+  ownerName: z.string().nullable(),
+  module: z.object({ id: z.string(), code: z.string().nullable(), name: z.string() }).nullable(),
+  phaseInstance: z.object({ id: z.string(), code: z.string().nullable(), phase: phaseNameSchema }).nullable(),
+  linksOut: z.array(linkedArtifactRefDto),
+  linksIn: z.array(linkedArtifactRefDto),
+  versions: z.array(
+    z.object({
+      id: z.string(),
+      versionNo: z.number().int(),
+      versionLabel: z.string().nullable(),
+      kind: z.string(),
+      changeNote: z.string().nullable(),
+      effectiveDate: z.string().nullable(),
+      createdAt: z.string().nullable(),
+    })
+  ),
+  commentCount: z.number().int(),
+  permissions: resourcePermissionsSchema,
+});
+
+// 26. ArtifactVersionResponse
+export const artifactVersionResponseDto = z.object({
+  artifactId: z.string(),
+  artifactCode: z.string().nullable(),
+  title: z.string(),
+  id: z.string(),
+  versionNo: z.number().int(),
+  versionLabel: z.string().nullable(),
+  kind: z.string(),
+  contentMarkdown: z.string().nullable(),
+  changeNote: z.string().nullable(),
+  effectiveDate: z.string().nullable(),
+  createdAt: z.string().nullable(),
+});
+
+// 27. ProjectLibraryResponse
+export const projectLibraryResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      type: artifactTypeSchema,
+      key: z.string(),
+      title: z.string(),
+      status: z.string().nullable(),
+      visibility: visibilitySchema,
+      moduleCode: z.string().nullable(),
+      moduleName: z.string().nullable(),
+      phase: phaseNameSchema.nullable(),
+    })
+  ),
+  nextCursor: z.string().nullable(),
+  reason: emptyReasonSchema,
+});
+
+// 28. ProjectAlertsResponse
+export const projectAlertsResponseDto = z.object({
+  items: z.array(alertDto),
+  nextCursor: z.string().nullable(),
+  reason: emptyReasonSchema,
+});
+
+// 29. AlertDetailResponse
+export const alertDetailResponseDto = alertDto.extend({
+  events: z.array(
+    z.object({
+      id: z.string(),
+      eventDate: z.string().nullable(),
+      eventType: z.string(),
+      actorLabel: z.string().nullable(),
+      note: z.string().nullable(),
+    })
+  ),
+  permissions: resourcePermissionsSchema,
+});
+
+// 30. ProjectMeetingsResponse (Step 5C Part 3 — project-level only, no module guessing)
+export const projectMeetingsResponseDto = z.object({
+  items: z.array(
+    z.object({
+      id: z.string(),
+      code: z.string().nullable(),
+      title: z.string(),
+      meetingDate: z.string().nullable(),
+      kind: z.string().nullable(),
+      summary: z.string().nullable(),
+      actions: z.string().nullable(),
+      visibility: visibilitySchema,
+      participants: z.array(z.object({ code: z.string().nullable(), name: z.string() })),
+    })
+  ),
+  reason: emptyReasonSchema,
+});

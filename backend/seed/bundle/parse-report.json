@@ -33,6 +33,7 @@
     "maintenanceRequests": 4,
     "meetingParticipants": 58,
     "meetings": 11,
+    "milestones": 14,
     "moduleDependencies": 16,
     "modules": 10,
     "people": 18,
@@ -142,6 +143,16 @@
         "riskModules=19"
       ],
       "parsed": 10,
+      "rejected": 0
+    },
+    {
+      "file": "01_CLIENTS/PEPSICO/projects/PEPSICO_CORPORATE_WEBSITE/01_PROJECT_WORKSPACE/timeline/PCW-TML-001_Master_Project_Timeline.md",
+      "found": 14,
+      "kind": "markdown",
+      "notes": [
+        "M01/M02 linked to PROJECT-P1; M03-M14 left project-level (phaseCode=null); M10 \"at risk\" qualifier normalized to status=open"
+      ],
+      "parsed": 14,
       "rejected": 0
     },
     {
@@ -1467,5 +1478,5 @@
       "rejected": 0
     }
   ],
-  "sha256": "17414ad6344e82a314e3bc81d4f077f0a0e187ca2c04ec41aeaf413d11fd7519"
+  "sha256": "1d129456164dacfa64d8828868dbe26d1225c1539250b8e5b0dd9e95e3222117"
 }

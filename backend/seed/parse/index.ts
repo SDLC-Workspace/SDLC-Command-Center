@@ -10,7 +10,6 @@ import {
   normalizeApprovalKind,
   normalizePhaseFromOneIndexed,
   normalizePhaseFromZeroIndexed,
-  normalizePhaseName,
   normalizeStatus,
   normalizeTaskCode,
   normalizeVisibility,
@@ -1165,6 +1164,47 @@ function main() {
   const actTable = extractSectionTable(readKbText(actPath));
   if (!actTable) throw new Error('Could not parse table in activity_log.md');
   const actRecs = tableToRecords(actTable);
+  // Parse Milestones from PCW-TML-001_Master_Project_Timeline.md (## Milestones)
+  const tmlPath = path.join(PJ_ROOT, '01_PROJECT_WORKSPACE', 'timeline', 'PCW-TML-001_Master_Project_Timeline.md');
+  const tmlMd = readKbText(tmlPath);
+  const tmlTable = extractSectionTable(tmlMd, /^##\s+Milestones\b/i);
+  if (!tmlTable) throw new Error('Missing ## Milestones table in PCW-TML-001');
+  const tmlRecs = tableToRecords(tmlTable);
+  const milestones: SeedBundle['milestones'] = tmlRecs.map((r) => {
+    const code = (r['ID'] ?? '').trim();
+    const title = (r['Milestone'] ?? '').trim();
+    const dueDate = parseIsoDateOrNull(r['Date']);
+    const rawStatus = (r['Status'] ?? '').trim().toLowerCase();
+    if (!code || !title || !dueDate) {
+      throw new Error(`Invalid milestone row in PCW-TML-001: ${JSON.stringify(r)}`);
+    }
+    let status: 'open' | 'done' | 'missed';
+    if (rawStatus === 'done') status = 'done';
+    else if (rawStatus === 'missed') status = 'missed';
+    else if (rawStatus.startsWith('scheduled') || rawStatus.startsWith('planned')) status = 'open';
+    else throw new Error(`Unknown milestone status "${r['Status']}" on ${code}`);
+
+    // Only link milestones explicitly tied to project-level Planning (kickoff / charter)
+    const phaseCode = code === 'M01' || code === 'M02' ? 'PROJECT-P1' : null;
+    return {
+      projectCode: 'PR-001',
+      phaseCode,
+      code,
+      title,
+      dueDate,
+      status,
+      visibility: 'shared',
+    };
+  });
+  report.push({
+    file: path.relative(KB_ROOT, tmlPath).replace(/\\/g, '/'),
+    kind: 'markdown',
+    found: tmlRecs.length,
+    parsed: milestones.length,
+    rejected: 0,
+    notes: ['M01/M02 linked to PROJECT-P1; M03-M14 left project-level (phaseCode=null); M10 "at risk" qualifier normalized to status=open'],
+  });
+
   const activityEvents: SeedBundle['activityEvents'] = actRecs.map((r) => {
     const ref = r['Reference'] || null;
     let moduleCode: string | null = null;
@@ -1359,6 +1399,7 @@ function main() {
     sloMeasures: [...sloMeasures].sort((a, b) => a.code.localeCompare(b.code)),
     maintenanceRequests: [...maintenanceRequests].sort((a, b) => a.code.localeCompare(b.code)),
     activityEvents: [...activityEvents].sort((a, b) => `${a.eventDate}:${a.verb}:${a.targetRef ?? ''}:${a.summary}`.localeCompare(`${b.eventDate}:${b.verb}:${b.targetRef ?? ''}:${b.summary}`)),
+    milestones: [...milestones].sort((a, b) => a.code.localeCompare(b.code)),
   };
 
   // Validate strictly with Zod
@@ -1416,6 +1457,7 @@ function main() {
       sloMeasures: validated.sloMeasures.length,
       maintenanceRequests: validated.maintenanceRequests.length,
       activityEvents: validated.activityEvents.length,
+      milestones: validated.milestones.length,
     },
     rejectedTotal: report.reduce((a, r) => a + r.rejected, 0),
     report: [...report].sort((a, b) => a.file.localeCompare(b.file)),

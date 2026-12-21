@@ -28059,6 +28059,134 @@
       "visibility": "shared"
     }
   ],
+  "milestones": [
+    {
+      "code": "M01",
+      "dueDate": "2026-05-04",
+      "phaseCode": "PROJECT-P1",
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "Project kickoff",
+      "visibility": "shared"
+    },
+    {
+      "code": "M02",
+      "dueDate": "2026-05-14",
+      "phaseCode": "PROJECT-P1",
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "Charter approved",
+      "visibility": "shared"
+    },
+    {
+      "code": "M03",
+      "dueDate": "2026-06-26",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "Master SRS approved",
+      "visibility": "shared"
+    },
+    {
+      "code": "M04",
+      "dueDate": "2026-07-31",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "Architecture approved",
+      "visibility": "shared"
+    },
+    {
+      "code": "M05",
+      "dueDate": "2026-08-13",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "CI/CD and environments ready",
+      "visibility": "shared"
+    },
+    {
+      "code": "M06",
+      "dueDate": "2026-11-12",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "R1 go/no-go",
+      "visibility": "shared"
+    },
+    {
+      "code": "M07",
+      "dueDate": "2026-11-16",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "R1 released",
+      "visibility": "shared"
+    },
+    {
+      "code": "M08",
+      "dueDate": "2026-11-19",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "done",
+      "title": "R1.0.1 hotfix released",
+      "visibility": "shared"
+    },
+    {
+      "code": "M09",
+      "dueDate": "2026-12-14",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "R1.1 About PepsiCo release",
+      "visibility": "shared"
+    },
+    {
+      "code": "M10",
+      "dueDate": "2027-01-15",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "R2 UAT complete (Product, News, Sustainability, API)",
+      "visibility": "shared"
+    },
+    {
+      "code": "M11",
+      "dueDate": "2027-01-25",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "R2 released",
+      "visibility": "shared"
+    },
+    {
+      "code": "M12",
+      "dueDate": "2027-02-22",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "R3 released (Search, Contact Us); build complete",
+      "visibility": "shared"
+    },
+    {
+      "code": "M13",
+      "dueDate": "2027-05-31",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "Hypercare ends",
+      "visibility": "shared"
+    },
+    {
+      "code": "M14",
+      "dueDate": "2027-06-11",
+      "phaseCode": null,
+      "projectCode": "PR-001",
+      "status": "open",
+      "title": "Closure report",
+      "visibility": "shared"
+    }
+  ],
   "moduleDependencies": [
     {
       "fromModuleCode": "ABOUT",

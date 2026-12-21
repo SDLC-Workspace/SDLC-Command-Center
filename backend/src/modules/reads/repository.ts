@@ -1126,18 +1126,91 @@ export class ReadsRepository {
     };
   }
 
-  // 14. GET /api/v1/phases/:id/milestones
+  // 14. GET /api/v1/phases/:id/milestones (union of milestones + phase planned dates + releases)
   async getPhaseMilestones(identity: EffectiveIdentity, phaseIdOrCode: string) {
     const scope = await this.resolveScope(identity);
     const ph = await this.findScopedPhase(scope, phaseIdOrCode);
     const visFilter = scope.visibilityFilter(ph.projectId);
-    const rows = await this.prisma.milestone.findMany({
-      where: { phaseInstanceId: ph.id, ...visFilter },
-      orderBy: { dueDate: 'asc' },
+    const isRestricted = Boolean(scope.allowedModulesFor(ph.projectId));
+
+    const [rows, releases] = await Promise.all([
+      this.prisma.milestone.findMany({
+        where: {
+          projectId: ph.projectId,
+          ...(isRestricted ? { phaseInstanceId: ph.id } : { OR: [{ phaseInstanceId: ph.id }, { phaseInstanceId: null }] }),
+          ...visFilter,
+        },
+        orderBy: [{ dueDate: 'asc' }, { code: 'asc' }],
+      }),
+      isRestricted
+        ? Promise.resolve([])
+        : this.prisma.artifact.findMany({
+            where: { projectId: ph.projectId, type: 'release', archivedAt: null, ...visFilter },
+            orderBy: { code: 'asc' },
+            select: { code: true, title: true, status: true, data: true },
+          }),
+    ]);
+
+    const items = rows.map((m) => ({
+      id: m.id,
+      code: m.code,
+      title: m.title,
+      dueDate: toIsoDate(m.dueDate)!,
+      status: m.status,
+      visibility: m.visibility,
+      scope: m.phaseInstanceId === ph.id ? ('phase' as const) : ('project' as const),
+    }));
+
+    const timeline: Array<{ kind: 'milestone' | 'phase_date' | 'release'; code: string | null; title: string; date: string; status: string }> = [];
+    for (const m of items) {
+      timeline.push({ kind: 'milestone', code: m.code, title: m.title, date: m.dueDate, status: m.status });
+    }
+    if (ph.plannedStart) {
+      timeline.push({ kind: 'phase_date', code: ph.code, title: `${ph.phase} planned start`, date: toIsoDate(ph.plannedStart)!, status: ph.status });
+    }
+    if (ph.plannedEnd) {
+      timeline.push({ kind: 'phase_date', code: ph.code, title: `${ph.phase} planned end`, date: toIsoDate(ph.plannedEnd)!, status: ph.status });
+    }
+    for (const rel of releases) {
+      const dataObj = (rel.data ?? {}) as Record<string, unknown>;
+      const relDate = typeof dataObj.date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(dataObj.date) ? dataObj.date.slice(0, 10) : null;
+      if (relDate) {
+        timeline.push({ kind: 'release', code: rel.code, title: rel.title, date: relDate, status: rel.status ?? 'planned' });
+      }
+    }
+    timeline.sort((a, b) => a.date.localeCompare(b.date) || (a.code ?? '').localeCompare(b.code ?? ''));
+
+    return {
+      items,
+      timeline,
+      reason: items.length === 0 && timeline.length === 0 ? 'no_data' : null,
+    };
+  }
+
+  // 30. GET /api/v1/projects/:id/meetings (project-level stakeholder inputs; zero module guessing)
+  async getProjectMeetings(identity: EffectiveIdentity, projectIdOrCode: string) {
+    const scope = await this.resolveScope(identity);
+    const project = assertFoundOrNotFound(await this.findProject(projectIdOrCode), 'Project not found.');
+    scope.assertProject(project.id);
+    const visFilter = scope.visibilityFilter(project.id);
+    const rows = await this.prisma.meetingRecord.findMany({
+      where: { projectId: project.id, ...visFilter },
+      orderBy: [{ meetingDate: 'desc' }, { code: 'asc' }],
+      include: { participants: { include: { person: { select: { code: true, displayName: true } } } } },
     });
     return {
-      items: rows.map((m) => ({ id: m.id, code: m.code, title: m.title, dueDate: toIsoDate(m.dueDate), status: m.status, visibility: m.visibility })),
-      reason: rows.length === 0 ? 'no_data' : null,
+      items: rows.map((m) => ({
+        id: m.id,
+        code: m.code,
+        title: m.title,
+        meetingDate: toIsoDate(m.meetingDate),
+        kind: m.kind,
+        summary: m.summary,
+        actions: m.actions,
+        visibility: m.visibility,
+        participants: m.participants.map((p) => ({ code: p.person.code, name: p.person.displayName })),
+      })),
+      reason: rows.length === 0 ? (scope.isClientFor(project.id) ? 'no_shared_items' : 'no_data') : null,
     };
   }
 

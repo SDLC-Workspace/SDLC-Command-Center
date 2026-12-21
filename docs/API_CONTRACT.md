@@ -40,7 +40,7 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | `GET /api/v1/phases/:id` | Phase workspace header | All project roles; `availableTabs` hides internal tabs for clients | `id, phase, status, dates, criteriaMet/Total, approvalBanner, availableTabs[], permissions` | S10 shell | `phase_instances, exit_criteria, approval_requests` |
 | `GET /api/v1/phases/:id/tasks` | Phase tasks (paginated) | All project roles; **all 95 KB tasks are `internal` → clients get `[]` (`no_shared_items`)** | `items[], nextCursor, reason` | S10 Tasks tab (`D-90`) | `tasks (95)` |
 | `GET /api/v1/phases/:id/criteria` | Exit criteria checklist | All project roles | `items[]` (4 per module phase), `reason` | S10 Exit criteria tab | `exit_criteria (280)` |
-| `GET /api/v1/phases/:id/milestones` | Phase milestones | All project roles | `items[], reason` | S10 Planning Timeline | **Empty in KB (`no_data`)** |
+| `GET /api/v1/phases/:id/milestones` | Milestones + timeline union | All project roles; visibility filtered | `items[]` (`14` milestones: `M01`/`M02` phase-scoped on `PROJECT-P1`, `M03`–`M14` project-level), `timeline[]` (union of milestones + phase planned start/end + release dates), `reason` (`phaseMilestonesResponseDto`) | S10 Planning Timeline | `milestones (14)` from `PCW-TML-001`, `phase_instances`, `artifacts(release)` |
 | `GET /api/v1/phases/:id/documents` | Phase documents | All project roles; visibility filtered | `items[], reason` | S10 Deliverables / SRS / Specs | `artifacts(type='document')` (52 module-level) |
 | `GET /api/v1/phases/:id/approvals` | Approvals + history | All project roles; visibility filtered (58 shared / 6 internal) | `items[].{approvers[], decisions[]}, reason` | S10 Approvals tab | `approval_requests (64), approvers (64), decisions (59)` |
 | `GET /api/v1/phases/:id/comments` | Threaded comments | All project roles; visibility filtered (11 shared / 13 internal) | `items[]` (`parentCommentId`), `reason` | S10 Discussion tab | `comments (24)` |
@@ -50,7 +50,8 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | `GET /api/v1/phases/:id/artifacts?type=` | Artifacts by type (paginated) | All roles; internal types return `[]` (`no_shared_items`) to clients | `items[], nextCursor, reason` | S10 phase-specific tabs | `requirement (62), user_story (33), design_element (49), test_case (50), defect (18), pull_request (40), release (5, project-matched), change_request (5, module-matched), incident (2)` |
 | `GET /api/v1/modules/:id/coverage` | Req-to-test coverage | All roles; clients see `coverageStatus: 'N/A'` & null internal counts | `items[]` (`Covered`, `Gap`, `Not due yet`, `N/A`) | S10 Testing Coverage | `requirement (62), artifact_links(verifies, covers)` |
 | `GET /api/v1/projects/:id/risks` | Risk register | Delivery team only (`403` for clients) | `items[]` (10 risks + linked modules) | S07 / S10 Risks | `risks (10), risk_modules (19)` |
-| `GET /api/v1/projects/:id/budget` | Budget lines | Delivery team only (`403` for clients) | `totalBudgetUsd, items[]` (8) | S10 Planning Budget | `budget_lines (8)` |
+| `GET /api/v1/projects/:id/budget` | Budget lines | Delivery team only (`403` for clients) | `totalBudgetUsd, items[]` (8) (`projectBudgetResponseDto`) | S10 Planning Budget | `budget_lines (8)` |
+| `GET /api/v1/projects/:id/meetings` | Project-level stakeholder meetings | All project roles; client sees **9 shared** only, team sees **11** | `items[].{code, title, meetingDate, kind, summary, actions, visibility, participants[]}, reason` (`projectMeetingsResponseDto`) | S07 / Stakeholder inputs (project-level) | `meeting_records (11)`, `meeting_participants (58)` — **not scoped to modules** |
 | `GET /api/v1/artifacts/:id` | Artifact detail + links + versions | Visibility filtered; **`404`** for internal/unallowed IDs | `fields, linksIn[], linksOut[], versions[], commentCount, permissions` | S10 Requirement detail / S17-like | `artifacts (351), artifact_links (336), artifact_versions (175)` |
 | `GET /api/v1/artifacts/:id/versions/:n` | Markdown content for version | Visibility filtered; **`404`** for internal/unallowed IDs | `contentMarkdown, versionLabel, effectiveDate` | S18 Viewer / SRS | `artifact_versions (175)` |
 | `GET /api/v1/projects/:id/library` | Document & artifact library | Visibility & module filtered; paginated | `items[], nextCursor, reason` | S20 Document library | `artifacts (351: 234 shared, 117 internal)` |
@@ -82,12 +83,12 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | S08 Category dashboard | `GET /categories/:id/dashboard` | `full` | 4 categories with exact roll-ups |
 | S09 Module overview | `GET /modules/:id/overview`, `/phases` | `full` | 10 modules, 7 phases each, Maintenance health |
 | S10 Planning / Scope & goals | `/phases/:id/documents` | `full` | Module `scope_and_plan.md` docs |
-| S10 Planning / Timeline & milestones | `/phases/:id/milestones` | `no data` | `milestones` table has 0 KB rows (phase dates exist in `/phases/:id`) |
+| S10 Planning / Timeline & milestones | `/phases/:id/milestones` | `full` | `14` milestones (`M01`–`M14` from `PCW-TML-001`) + phase planned dates + release dates union |
 | S10 Planning / Budget | `GET /projects/:id/budget` | `full` | Project-level only (8 internal budget lines) |
 | S10 Planning / Feasibility | `/phases/:id/documents` | `partial` | Project-level `PCW-PLN-003` doc exists; no per-module feasibility doc |
 | S10 Planning / Resources | `GET /projects/:id/members` | `partial` | 18 project members exist; no hour-allocation breakdown table |
 | S10 Planning / Deliverables | `/phases/:id/documents` | `full` | Phase documents |
-| S10 Analysis / Stakeholder inputs | `/phases/:id/artifacts?type=stakeholder_input` | `no data` | 0 KB rows |
+| S10 Analysis / Stakeholder inputs | `/phases/:id/artifacts?type=stakeholder_input` & `/projects/:id/meetings` | `partial` | `0` module-scoped `stakeholder_input` rows; `11` project-level `meeting_records` (9 shared, 2 internal) exposed via `GET /projects/:id/meetings` without guessing module links |
 | S10 Analysis / Requirements register | `/phases/:id/artifacts?type=requirement` | `full` | 62 FRs (+ 8 BR, 8 NFR project-level) |
 | S10 Analysis / Requirement detail | `GET /artifacts/:id` | `full` | Links in/out, versions, comment count |
 | S10 Analysis / SRS | `/phases/:id/documents`, `/artifacts/:id/versions/:n` | `full` | Full Markdown on version 1 |

@@ -1027,6 +1027,24 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       ).count
     );
 
+    record(
+      'milestones',
+      (
+        await prisma.milestone.createMany({
+          data: bundle.milestones.map((ms) => ({
+            projectId: prId(ms.projectCode),
+            phaseInstanceId: ms.phaseCode ? phaseIdByCode.get(ms.phaseCode) ?? null : null,
+            code: ms.code,
+            title: ms.title,
+            dueDate: toDate(ms.dueDate)!,
+            status: ms.status,
+            visibility: ms.visibility,
+          })),
+          skipDuplicates: true,
+        })
+      ).count
+    );
+
     // 24. Activity events
     const existingAct = await prisma.activityEvent.findMany({
       select: { eventDate: true, verb: true, targetRef: true, summary: true },

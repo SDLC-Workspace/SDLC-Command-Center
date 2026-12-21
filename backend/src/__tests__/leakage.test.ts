@@ -254,7 +254,24 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
       // Internal-only tabs hidden in phase detail availableTabs
       const phaseRes = (await callAs(client, '/api/v1/phases/HOME-P5')).res.json();
       expect(phaseRes.availableTabs).not.toContain('defects');
+
+      // Meetings: client sees ONLY the 9 shared meetings (COM-04 and COM-10 excluded)
+      const meetingsRes = (await callAs(client, '/api/v1/projects/PR-001/meetings')).res;
+      expect(meetingsRes.statusCode).toBe(200);
+      expect(meetingsRes.json().items.length).toBe(9);
+      expect(meetingsRes.json().items.every((m: { visibility: string }) => m.visibility === 'shared')).toBe(true);
+
+      // Milestones + timeline union: 14 shared milestones on PROJECT-P1
+      const msRes = (await callAs(client, '/api/v1/phases/PROJECT-P1/milestones')).res;
+      expect(msRes.statusCode).toBe(200);
+      expect(msRes.json().items.length).toBe(14);
+      expect(msRes.json().timeline.length).toBeGreaterThanOrEqual(14);
     }
+
+    // Team sees all 11 meetings
+    const teamMeetings = (await callAs('U02', '/api/v1/projects/PR-001/meetings')).res;
+    expect(teamMeetings.statusCode).toBe(200);
+    expect(teamMeetings.json().items.length).toBe(11);
 
     // Verify Developer / QA / Designer CAN see internal items & routes, cannot manage clients
     for (const devRole of ['U06', 'U10', 'U05']) {

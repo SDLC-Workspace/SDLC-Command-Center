@@ -223,7 +223,7 @@ try {
     ['comments', 24], ['alerts', 7], ['alert_events', 17], ['alert_rule_configs', 5],
     ['risks', 10], ['risk_modules', 19], ['decisions', 11], ['budget_lines', 8],
     ['meeting_records', 11], ['meeting_participants', 58], ['slo_measures', 7],
-    ['maintenance_requests', 4], ['activity_events', 587],
+    ['maintenance_requests', 4], ['activity_events', 587], ['milestones', 14],
   ];
   const actualCountMap: Record<string, number> = {
     clients: await prisma.client.count(),
@@ -256,10 +256,13 @@ try {
     slo_measures: await prisma.sloMeasure.count(),
     maintenance_requests: await prisma.maintenanceRequest.count(),
     activity_events: await prisma.activityEvent.count(),
+    milestones: await prisma.milestone.count(),
   };
   for (const [tbl, exp] of expectedCounts) {
     assertEq(`count(${tbl})`, exp, actualCountMap[tbl]);
   }
+  assertEq('milestones(done)', 8, await prisma.milestone.count({ where: { status: 'done' } }));
+  assertEq('milestones(open)', 6, await prisma.milestone.count({ where: { status: 'open' } }));
 
   // Visibility sanity checks (§6.3)
   const visBudget = await prisma.budgetLine.count({ where: { visibility: 'shared' } });
