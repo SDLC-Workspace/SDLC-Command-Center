@@ -5246,6 +5246,20 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "manual",
+                "uploaded",
+                "generated",
+                "integration"
+              ]
+            },
+            "in": "query",
+            "name": "origin",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1
             },
             "in": "path",
@@ -5314,6 +5328,15 @@
                               "shared"
                             ]
                           },
+                          "origin": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "uploaded",
+                              "generated",
+                              "integration"
+                            ]
+                          },
                           "moduleCode": {
                             "type": "string",
                             "nullable": true
@@ -5344,6 +5367,7 @@
                           "title",
                           "status",
                           "visibility",
+                          "origin",
                           "moduleCode",
                           "moduleName",
                           "phase"

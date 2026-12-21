@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { LABELS } from '../../config/labels';
+import { OfflineBanner } from '../ui/States';
 import { Banner } from './Banner';
 import type { BreadcrumbItem } from './Breadcrumb';
 import { Sidebar, type SidebarCategoryGroup, type SidebarProjectItem, type SidebarUser } from './Sidebar';
@@ -12,10 +13,11 @@ interface AppShellProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
   user: SidebarUser;
   uiModeLabel: string;
   isClientView?: boolean;
+  showClientsLink?: boolean;
   demoDateLabel?: string;
   alertCount?: number;
   hasUnreadNotifications?: boolean;
@@ -25,6 +27,7 @@ interface AppShellProps {
 
 /**
  * Exact Figma shell frame: S-shell / 1440, 1280, 1024 (68:107, 68:266, 70:332, 70:2182).
+ * Wires live browser online/offline banner (S29 / States).
  */
 export function AppShell({
   mode,
@@ -37,12 +40,26 @@ export function AppShell({
   user,
   uiModeLabel,
   isClientView = false,
+  showClientsLink = false,
   demoDateLabel,
   alertCount,
   hasUnreadNotifications,
   actingBanner,
   children,
 }: AppShellProps) {
+  const [isOffline, setIsOffline] = useState(() => (typeof navigator !== 'undefined' ? !navigator.onLine : false));
+
+  useEffect(() => {
+    const onOffline = () => setIsOffline(true);
+    const onOnline = () => setIsOffline(false);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+    };
+  }, []);
+
   return (
     <div className="flex min-h-screen w-full items-start bg-page">
       <Sidebar
@@ -52,6 +69,7 @@ export function AppShell({
         categories={categories}
         activeNav={activeNav}
         showAlerts={!isClientView}
+        showClientsLink={showClientsLink}
         user={user}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col items-start">
@@ -66,6 +84,11 @@ export function AppShell({
           alertCount={alertCount}
           hasUnreadNotifications={hasUnreadNotifications}
         />
+        {isOffline && (
+          <div className="w-full px-[var(--space-24)] pt-[var(--space-16)] xl:px-[var(--space-48)]">
+            <OfflineBanner onRetry={() => window.location.reload()} />
+          </div>
+        )}
         {actingBanner && (
           <div className="w-full px-[var(--space-24)] pt-[var(--space-16)] xl:px-[var(--space-48)]">
             <Banner

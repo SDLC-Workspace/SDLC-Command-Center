@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import {
+  Building2,
   ChevronDown,
   Files,
   Folder,
@@ -56,8 +57,9 @@ interface SidebarProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
   showAlerts?: boolean;
+  showClientsLink?: boolean;
   user: SidebarUser;
 }
 
@@ -73,6 +75,7 @@ export function Sidebar({
   categories = [],
   activeNav = 'home',
   showAlerts = true,
+  showClientsLink = false,
   user,
 }: SidebarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -106,6 +109,22 @@ export function Sidebar({
                 <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.homeTitle}</span>
               </Link>
             </WithTooltip>
+
+            {showClientsLink && (
+              <WithTooltip content="Clients">
+                <Link
+                  to="/clients"
+                  aria-current={activeNav === 'clients' ? 'page' : undefined}
+                  className={`flex h-[40px] w-[40px] shrink-0 items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                    activeNav === 'clients' ? 'bg-hover font-medium' : 'hover:bg-hover'
+                  }`}
+                >
+                  <Building2 size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                  <span className="sr-only xl:hidden">Clients</span>
+                  <span className="hidden truncate font-ui-14 text-ink xl:inline">Clients</span>
+                </Link>
+              </WithTooltip>
+            )}
 
             <div className="flex w-full flex-col items-center gap-[var(--space-4)] xl:items-start">
               <div className="hidden h-[24px] w-full items-center pt-[var(--space-8)] xl:flex">

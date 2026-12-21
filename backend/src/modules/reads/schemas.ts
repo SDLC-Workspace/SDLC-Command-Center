@@ -88,6 +88,7 @@ export const libraryQuerySchema = paginationQuerySchema.extend({
   module: z.string().min(1).optional(),
   status: z.string().min(1).optional(),
   visibility: visibilitySchema.optional(),
+  origin: z.enum(['manual', 'uploaded', 'generated', 'integration']).optional(),
 });
 
 export const alertsQuerySchema = paginationQuerySchema.extend({
@@ -873,6 +874,7 @@ export const projectLibraryResponseDto = z.object({
       title: z.string(),
       status: z.string().nullable(),
       visibility: visibilitySchema,
+      origin: z.enum(['manual', 'uploaded', 'generated', 'integration']),
       moduleCode: z.string().nullable(),
       moduleName: z.string().nullable(),
       phase: phaseNameSchema.nullable(),

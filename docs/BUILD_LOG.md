@@ -186,3 +186,36 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Google OAuth still disabled in Supabase Dashboard (`validation_failed: provider is not enabled`).
   - `PROJECT_CONTEXT.md` v2.1 stays at `PROJECT_CONTEXT (1).md` per user instruction (`docs/PROJECT_CONTEXT.md` left untouched).
   - Ready for **Part 6C** (S07, S19, S20, S25, S03, S04, S29 404/500/offline) and then **6D deploy** after approval.
+
+
+---
+
+## Step 6C — Remaining Screens (S07, S19, S20, S25, S03, S04, S29), Code Splitting, Full Axe & Keyboard Audit
+- **Date:** 2026-12-21
+- **Summary:**
+  - **Part A (housekeeping):** Committed Step 6B locally on `main` (`663b33f`, `feat(ui): step 6B phase workspace and API gap fixes`, NO push). Playwright tooling & snapshots kept outside repo in `<appDataDir>/brain/f1d674f8-2df9-4a04-8aec-82eb1c9c31d1/scratch/`.
+  - **Backend minor addition:** Added optional `origin` query param and response field to `GET /api/v1/projects/:id/library` (`schemas.ts`, `repository.ts`, `API_CONTRACT.md`); regenerated `openapi.json` (`34` paths) and `schema.d.ts`. Kept `GET /api/v1/projects/:id/members` returning HTTP `403` for client roles per `ARCHITECTURE.md §19.2` (flagged for Claude).
+  - **Part B (screens):**
+    - `ProjectWorkspacePage` (S07 + client view: `19` team / `17` client docs, releases, planning card, Markdown viewer SlideOver, team-only `Members` link).
+    - `AlertsPage` (S19 + client view + Alert detail SlideOver: filters, High-first sort, redacted generic copy for clients, inert lifecycle actions with tooltip, grey `AI` `"AI explanation coming soon"` card). Removed `opacity-75` on resolved alert cards to satisfy WCAG AA contrast (`0/0` axe violations).
+    - `DocumentLibraryPage` (S20 + client view + Markdown viewer SlideOver: filters by `type`, `phase`, `module`, `status`, `visibility`, `origin`, paginated `25` rows + `"Load more"` button).
+    - `MembersPage` (S25: read-only table `18` members + empty `Invitations` tab for Step 9A; clients receive `403` → `PermissionDeniedState`).
+    - `ClientsPage` (S03) & `ClientDashboardPage` (S04): admin-only (`403` → `PermissionDeniedState` for non-admin), added admin-only `Clients` link on Home sidebar.
+    - `ErrorPages` (S29: 404 catch-all, 500 global React `ErrorBoundary`, offline page) + live browser `online`/`offline` `OfflineBanner` inside `AppShell`.
+    - Added 6 TanStack Query hooks in `queries.ts`.
+  - **Part C (code splitting & quality):**
+    - Added route-level `React.lazy` + `<Suspense>` in `App.tsx` and vendor `manualChunks` in `vite.config.ts`.
+    - **Bundle size:** entry chunk dropped from **`780.33 kB`** (`224.29 kB` gzip) → **`38.28 kB`** (`11.35 kB` gzip, **`-95.1%`**) with zero Vite chunk warnings (`vendor-supabase 233.15 kB`, `vendor-react 187.15 kB`, `vendor-radix 107.56 kB`, `PhaseWorkspacePage 49.70 kB`, `WorkspaceLayout 43.60 kB`, `vendor-query 36.18 kB`, `vendor-dompurify 34.07 kB`, all other route chunks `0.75–11.60 kB`).
+    - **No deploy in Step 6C** (deployment is Step 6D).
+- **Migrations applied:** None.
+- **Verification:**
+  - `backend`: `openapi:generate` (`34` paths), `lint` (`0` errors/warnings), `build` (`PASS`), `vitest run` (`6/6` files, **`34/34` pass**; `home 11q`, `dashboard 11q`, `moduleOverview 10q`).
+  - `frontend`: `api:types`, `typecheck` (`0`), `lint` (`0` errors/warnings), `build` (`PASS`, zero warnings).
+  - Scans: forbidden strings **0 hits**, raw hex **0 hits**, `< 12px` text **0 nodes**, secret scan **0 hits** (`646` repo files + `frontend/dist`).
+  - Playwright & axe (`1440×900`, real DB snapshot): **`27/27` views = `0` critical or serious violations** (`S00`, `S06`, `S07`, `S08`, `S09`, `S10` across all 7 phases, `S19`, `S20`, `S25`, `S03`, `S04`, `S29-404`, `S29-403` × team & client). Minor/moderate count `1` on `S25-403`/`S03-403` (`PermissionDeniedState` heading level — non-blocking, `0` critical/serious).
+  - Keyboard walk-through (`Home` → `Project` → `Module` → `Phase tab` → `Alert` → `Library`): **`6/6` steps `trapped: false`**, visible `solid 2px` focus ring on every step.
+- **Deviations / API gaps:**
+  - `S25 Members` stays team-only (`403` for clients per approved `ARCHITECTURE.md §19.2`) — flagged for Claude confirmation.
+  - `S20 Document Library` fetches up to `limit=200` (backend max page size); cursor chaining for items `201..351` can be added in Step 7/10 if needed.
+  - Conflict dialog (`ConflictDialog`) remains ready in `components/ui/States.tsx` to be wired when mutations arrive in Step 7A.
+  - Ready for Step 6C approval and **Step 6D (`HELIUM_STEP_06D_DEPLOY.md`)**.

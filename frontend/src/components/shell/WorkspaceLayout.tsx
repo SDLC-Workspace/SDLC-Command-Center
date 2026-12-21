@@ -11,7 +11,7 @@ import type { SidebarCategoryGroup, SidebarProjectItem } from './Sidebar';
 interface WorkspaceLayoutProps {
   mode: 'home' | 'project';
   projectId?: string;
-  activeNav?: 'home' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
   activeCategoryId?: string;
   activeModuleId?: string;
   title?: string;
@@ -112,6 +112,7 @@ export function WorkspaceLayout({
       }}
       uiModeLabel={uiModeLabel}
       isClientView={isClientView}
+      showClientsLink={Boolean(me.isPlatformAdmin && !me.actingAs)}
       demoDateLabel={formatDemoDateLabel(homeQuery.data?.demoDate ?? me.demoDate)}
       alertCount={isClientView ? 0 : computedAlertCount}
       actingBanner={actingBanner}

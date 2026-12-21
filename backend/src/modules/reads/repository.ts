@@ -1760,7 +1760,7 @@ export class ReadsRepository {
   async getProjectLibrary(
     identity: EffectiveIdentity,
     projectIdOrCode: string,
-    filters: { type?: string; phase?: string; module?: string; status?: string; visibility?: string; limit: number; cursor?: string }
+    filters: { type?: string; phase?: string; module?: string; status?: string; visibility?: string; origin?: string; limit: number; cursor?: string }
   ) {
     const scope = await this.resolveScope(identity);
     const project = assertFoundOrNotFound(await this.findProject(projectIdOrCode), 'Project not found.');
@@ -1774,6 +1774,7 @@ export class ReadsRepository {
       ...(isClient ? { visibility: 'shared' } : filters.visibility ? { visibility: filters.visibility } : {}),
       ...(filters.type ? { type: filters.type } : {}),
       ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.origin ? { origin: filters.origin } : {}),
       ...(filters.phase ? { phaseInstance: { phase: filters.phase } } : {}),
     };
 
@@ -1799,6 +1800,7 @@ export class ReadsRepository {
         title: true,
         status: true,
         visibility: true,
+        origin: true,
         module: { select: { code: true, name: true } },
         phaseInstance: { select: { phase: true } },
       },
@@ -1811,6 +1813,7 @@ export class ReadsRepository {
       title: r.title,
       status: r.status,
       visibility: r.visibility,
+      origin: r.origin as 'manual' | 'uploaded' | 'generated' | 'integration',
       moduleCode: r.module?.code ?? null,
       moduleName: r.module?.name ?? null,
       phase: r.phaseInstance?.phase ?? null,

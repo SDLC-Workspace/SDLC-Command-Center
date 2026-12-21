@@ -2,9 +2,12 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { ApiError, apiFetch } from '../lib/api';
 import type {
+  AlertDetailResponse,
   ArtifactDetailResponse,
   ArtifactVersionResponse,
   CategoryDashboardResponse,
+  ClientDashboardResponse,
+  ClientsListResponse,
   HomeResponse,
   ModuleCoverageResponse,
   ModuleOverviewResponse,
@@ -19,11 +22,14 @@ import type {
   PhaseMilestonesResponse,
   PhaseMonitoringResponse,
   PhaseTasksResponse,
+  ProjectAlertsResponse,
   ProjectBudgetResponse,
   ProjectDashboardResponse,
+  ProjectLibraryResponse,
   ProjectMeetingsResponse,
   ProjectMembersResponse,
   ProjectStructureResponse,
+  ProjectWorkspaceResponse,
 } from './types';
 
 function useToken() {
@@ -264,5 +270,102 @@ export function useArtifactVersionQuery(
         `/artifacts/${encodeURIComponent(artifactId!)}/versions/${versionNo}`,
         { token }
       ),
+  });
+}
+
+export function useProjectWorkspaceQuery(projectId: string | undefined) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ProjectWorkspaceResponse, ApiError>({
+    queryKey: ['project-workspace', scopeKey, projectId],
+    enabled: Boolean(token && projectId),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      apiFetch<ProjectWorkspaceResponse>(`/projects/${encodeURIComponent(projectId!)}/workspace`, { token }),
+  });
+}
+
+export function useProjectAlertsQuery(
+  projectId: string | undefined,
+  filters: { severity?: string; status?: string; module?: string; rule?: string; assignedToMe?: boolean } = {}
+) {
+  const { token, scopeKey } = useToken();
+  const params = new URLSearchParams();
+  params.set('limit', '200');
+  if (filters.severity) params.set('severity', filters.severity);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.module) params.set('module', filters.module);
+  if (filters.rule) params.set('rule', filters.rule);
+  if (filters.assignedToMe) params.set('assignedToMe', 'true');
+  const qs = params.toString();
+
+  return useQuery<ProjectAlertsResponse, ApiError>({
+    queryKey: ['project-alerts', scopeKey, projectId, qs],
+    enabled: Boolean(token && projectId),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      apiFetch<ProjectAlertsResponse>(`/projects/${encodeURIComponent(projectId!)}/alerts?${qs}`, { token }),
+  });
+}
+
+export function useAlertDetailQuery(alertId: string | undefined, enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<AlertDetailResponse, ApiError>({
+    queryKey: ['alert-detail', scopeKey, alertId],
+    enabled: Boolean(token && alertId && enabled),
+    placeholderData: keepPreviousData,
+    queryFn: () => apiFetch<AlertDetailResponse>(`/alerts/${encodeURIComponent(alertId!)}`, { token }),
+  });
+}
+
+export function useProjectLibraryQuery(
+  projectId: string | undefined,
+  filters: {
+    type?: string;
+    phase?: string;
+    module?: string;
+    status?: string;
+    visibility?: string;
+    origin?: string;
+    limit?: number;
+  } = {}
+) {
+  const { token, scopeKey } = useToken();
+  const params = new URLSearchParams();
+  params.set('limit', String(filters.limit ?? 200));
+  if (filters.type) params.set('type', filters.type);
+  if (filters.phase) params.set('phase', filters.phase);
+  if (filters.module) params.set('module', filters.module);
+  if (filters.status) params.set('status', filters.status);
+  if (filters.visibility) params.set('visibility', filters.visibility);
+  if (filters.origin) params.set('origin', filters.origin);
+  const qs = params.toString();
+
+  return useQuery<ProjectLibraryResponse, ApiError>({
+    queryKey: ['project-library', scopeKey, projectId, qs],
+    enabled: Boolean(token && projectId),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      apiFetch<ProjectLibraryResponse>(`/projects/${encodeURIComponent(projectId!)}/library?${qs}`, { token }),
+  });
+}
+
+export function useClientsQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ClientsListResponse, ApiError>({
+    queryKey: ['clients', scopeKey],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    queryFn: () => apiFetch<ClientsListResponse>('/clients', { token }),
+  });
+}
+
+export function useClientDashboardQuery(clientId: string | undefined, enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ClientDashboardResponse, ApiError>({
+    queryKey: ['client-dashboard', scopeKey, clientId],
+    enabled: Boolean(token && clientId && enabled),
+    placeholderData: keepPreviousData,
+    queryFn: () =>
+      apiFetch<ClientDashboardResponse>(`/clients/${encodeURIComponent(clientId!)}/dashboard`, { token }),
   });
 }

@@ -2062,6 +2062,7 @@ export interface paths {
                     module?: string;
                     status?: string;
                     visibility?: "internal" | "shared";
+                    origin?: "manual" | "uploaded" | "generated" | "integration";
                 };
                 header?: never;
                 path: {
@@ -2088,6 +2089,8 @@ export interface paths {
                                 status: string | null;
                                 /** @enum {string} */
                                 visibility: "internal" | "shared";
+                                /** @enum {string} */
+                                origin: "manual" | "uploaded" | "generated" | "integration";
                                 moduleCode: string | null;
                                 moduleName: string | null;
                                 /** @enum {string|null} */
