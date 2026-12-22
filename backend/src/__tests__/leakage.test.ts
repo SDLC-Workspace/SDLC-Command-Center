@@ -204,6 +204,13 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
     const dbInternalAlerts = await prisma.alert.count({ where: { sharedWithClient: false } });
     const dbSharedAlerts = await prisma.alert.count({ where: { sharedWithClient: true } });
 
+    const dbDocTotal = await prisma.artifact.count({ where: { type: { in: ['document', 'file', 'link', 'design_file'] }, archivedAt: null } });
+    expect(dbDocTotal).toBe(71);
+    const teamLibRes = (await callAs('U02', '/api/v1/projects/PR-001/library?limit=200')).res;
+    expect(teamLibRes.statusCode).toBe(200);
+    expect(teamLibRes.json().items.length).toBe(71);
+    expect(teamLibRes.json().nextCursor).toBeNull();
+    expect(teamLibRes.json().items.every((i: { type: string }) => ['document', 'file', 'link', 'design_file'].includes(i.type))).toBe(true);
     expect(dbInternalDocs).toBe(117);
     expect(dbSharedDocs).toBe(234);
     expect(dbInternalAlerts).toBe(5);
@@ -237,14 +244,26 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
       expect(alertsList.items.length).toBe(dbSharedAlerts);
       expect(alertsList.items.every((a: { sharedWithClient: boolean }) => a.sharedWithClient)).toBe(true);
 
-      // Library returns ONLY shared artifacts (234 total across 2 pages of 200)
-      const lib1 = (await callAs(client, '/api/v1/projects/PR-001/library?limit=200')).res.json();
-      const lib2 = lib1.nextCursor
-        ? (await callAs(client, `/api/v1/projects/PR-001/library?limit=200&cursor=${lib1.nextCursor}`)).res.json()
-        : { items: [] };
-      const allClientLib = [...lib1.items, ...lib2.items];
-      expect(allClientLib.length).toBe(dbSharedDocs);
-      expect(allClientLib.every((i: { visibility: string }) => i.visibility === 'shared')).toBe(true);
+      // Library returns ONLY document-type shared artifacts (69 for clients; 71 for team)
+      const lib1 = (await callAs(client, '/api/v1/projects/PR-001/library?limit=200')).res;
+      expect(lib1.statusCode).toBe(200);
+      const libBody = lib1.json();
+      expect(libBody.items.length).toBe(69);
+      expect(libBody.nextCursor).toBeNull();
+      expect(libBody.items.every((i: { visibility: string }) => i.visibility === 'shared')).toBe(true);
+      expect(libBody.items.every((i: { type: string }) => ['document', 'file', 'link', 'design_file'].includes(i.type))).toBe(true);
+
+      // Library strictly rejects non-document artifact types
+      expect((await callAs(client, '/api/v1/projects/PR-001/library?type=requirement')).res.statusCode).toBe(400);
+
+      // Step 7A new read endpoints: zero leakage for clients
+      expect((await callAs(client, `/api/v1/artifacts/${internalDocId}/comments`)).res.statusCode).toBe(404);
+      expect((await callAs(client, `/api/v1/alerts/${internalAlertId}/comments`)).res.statusCode).toBe(404);
+      expect((await callAs(client, `/api/v1/mentionables?targetType=phase_instance&targetId=CONT-P2&visibility=internal`)).res.statusCode).toBe(403);
+      const clientMentionables = (await callAs(client, `/api/v1/mentionables?targetType=phase_instance&targetId=CONT-P2&visibility=shared`)).res;
+      expect(clientMentionables.statusCode).toBe(200);
+      expect(clientMentionables.json().items.every((p: { email: string | null }) => p.email === null)).toBe(true);
+      expect((await callAs(client, '/api/v1/admin/reset-demo/status')).res.statusCode).toBe(403);
 
       // Tasks (all 95 internal) -> empty list with reason
       const tasksRes = (await callAs(client, '/api/v1/phases/CONT-P2/tasks')).res.json();

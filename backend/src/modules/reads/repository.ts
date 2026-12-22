@@ -58,6 +58,7 @@ const PHASE_TABS: Record<string, string[]> = {
 };
 
 const INTERNAL_ARTIFACT_TYPES = new Set(['defect', 'pull_request', 'test_case', 'change_request', 'incident']);
+export const LIBRARY_DOCUMENT_TYPES = ['document', 'file', 'link', 'design_file'] as const;
 
 export class ReadsRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -1194,8 +1195,17 @@ export class ReadsRepository {
     const rows = await this.prisma.task.findMany({
       where: { phaseInstanceId: ph.id, archivedAt: null, ...visFilter },
       orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
-      include: { assignee: { select: { displayName: true } }, reviewer: { select: { displayName: true } } },
+      include: {
+        assignee: { select: { displayName: true } },
+        reviewer: { select: { displayName: true } },
+        dependencies: {
+          include: {
+            dependsOnTask: { select: { id: true, code: true, title: true, status: true, visibility: true } },
+          },
+        },
+      },
     });
+    const isClient = scope.isClientFor(ph.projectId);
     const shaped = rows.map((t) => ({
       id: t.id,
       code: t.code,
@@ -1208,13 +1218,27 @@ export class ReadsRepository {
       startDate: toIsoDate(t.startDate),
       dueDate: toIsoDate(t.dueDate),
       completedAt: toIsoDate(t.completedAt),
+      reviewOn: toIsoDate(t.reviewOn),
+      blockedOn: toIsoDate(t.blockedOn),
+      note: t.note,
+      blocker: t.blocker,
+      holdReason: t.holdReason,
       estHours: t.estHours ? Number(t.estHours) : null,
       actHours: t.actHours ? Number(t.actHours) : null,
+      version: t.version,
+      dependencies: t.dependencies
+        .filter((d) => !isClient || d.dependsOnTask.visibility === 'shared')
+        .map((d) => ({
+          id: d.dependsOnTask.id,
+          code: d.dependsOnTask.code,
+          title: d.dependsOnTask.title,
+          status: d.dependsOnTask.status,
+        })),
     }));
     const page = paginate(shaped, limit, cursor);
     return {
       ...page,
-      reason: shaped.length === 0 ? (scope.isClientFor(ph.projectId) ? 'no_shared_items' : 'no_data') : null,
+      reason: shaped.length === 0 ? (isClient ? 'no_shared_items' : 'no_data') : null,
     };
   }
 
@@ -1225,10 +1249,36 @@ export class ReadsRepository {
     const rows = await this.prisma.exitCriterion.findMany({
       where: { phaseInstanceId: ph.id },
       orderBy: { position: 'asc' },
-      select: { id: true, code: true, position: true, text: true, required: true, isMet: true, metSource: true, metAt: true, evidenceNote: true },
+      select: {
+        id: true,
+        code: true,
+        position: true,
+        text: true,
+        kind: true,
+        required: true,
+        isMet: true,
+        metSource: true,
+        metByPerson: { select: { displayName: true } },
+        metAt: true,
+        evidenceNote: true,
+        version: true,
+      },
     });
     return {
-      items: rows.map((c) => ({ ...c, metAt: toIsoDateTime(c.metAt) })),
+      items: rows.map((c) => ({
+        id: c.id,
+        code: c.code,
+        position: c.position,
+        text: c.text,
+        kind: c.kind as 'manual' | 'approval' | 'derived',
+        required: c.required,
+        isMet: c.isMet,
+        metSource: c.metSource as 'manual' | 'approval' | 'derived' | null,
+        metByName: c.metByPerson?.displayName ?? null,
+        metAt: toIsoDateTime(c.metAt),
+        evidenceNote: c.evidenceNote,
+        version: c.version,
+      })),
       reason: rows.length === 0 ? 'no_data' : null,
     };
   }
@@ -1373,29 +1423,70 @@ export class ReadsRepository {
     };
   }
 
-  // 17. GET /api/v1/phases/:id/comments (threaded)
+  // 17. GET /api/v1/phases/:id/comments (threaded; soft-deleted placeholders redact body)
   async getPhaseComments(identity: EffectiveIdentity, phaseIdOrCode: string) {
     const scope = await this.resolveScope(identity);
     const ph = await this.findScopedPhase(scope, phaseIdOrCode);
     const visFilter = scope.visibilityFilter(ph.projectId);
     const targetIds = ph.moduleId ? [ph.id, ph.moduleId] : [ph.id];
     const rows = await this.prisma.comment.findMany({
-      where: { projectId: ph.projectId, targetId: { in: targetIds }, deletedAt: null, ...visFilter },
+      where: { projectId: ph.projectId, targetId: { in: targetIds }, ...visFilter },
       orderBy: [{ postedDate: 'asc' }, { createdAt: 'asc' }],
-      include: { author: { select: { code: true, displayName: true, defaultRoleLabel: true } } },
+      include: { author: { select: { id: true, code: true, displayName: true, defaultRoleLabel: true } } },
     });
+    const isClient = scope.isClientFor(ph.projectId);
+    const role = scope.roleFor(ph.projectId);
+    const isPmOrAdmin = scope.isAdminNoPersona || role === 'project_manager';
+
+    // For comments posted by Platform Admin without persona (authorId === null), match creator via audit_log
+    const adminCommentIds = rows.filter((c) => c.authorId === null && c.deletedAt === null).map((c) => c.id);
+    const adminCreatorByComment = new Map<string, string>();
+    if (adminCommentIds.length > 0 && scope.isAdminNoPersona) {
+      const audits = await this.prisma.auditLog.findMany({
+        where: { action: 'comment.create', entityType: 'comment', entityId: { in: adminCommentIds } },
+        select: { entityId: true, actorUserId: true },
+      });
+      for (const a of audits) {
+        if (a.entityId && a.actorUserId) adminCreatorByComment.set(a.entityId, a.actorUserId);
+      }
+    }
+
+    const parentAuthorById = new Map<string, string | null>();
+    for (const c of rows) parentAuthorById.set(c.id, c.authorId);
+
     return {
-      items: rows.map((c) => ({
-        id: c.id,
-        code: c.code,
-        parentCommentId: c.parentCommentId,
-        body: c.body,
-        visibility: c.visibility,
-        postedDate: toIsoDate(c.postedDate),
-        authorName: c.author?.displayName ?? null,
-        authorRole: c.author?.defaultRoleLabel ?? null,
-      })),
-      reason: rows.length === 0 ? (scope.isClientFor(ph.projectId) ? 'no_shared_items' : 'no_data') : null,
+      items: rows.map((c) => {
+        const isDeleted = c.deletedAt !== null;
+        const isAuthor =
+          c.authorId !== null
+            ? identity.persona?.id === c.authorId
+            : scope.isAdminNoPersona && adminCreatorByComment.get(c.id) === identity.userId;
+        const isThreadAuthor = c.parentCommentId
+          ? identity.persona?.id != null && parentAuthorById.get(c.parentCommentId) === identity.persona.id
+          : isAuthor;
+        const canResolve = !isDeleted && (isThreadAuthor || isAuthor || !isClient);
+        return {
+          id: c.id,
+          code: c.code,
+          parentCommentId: c.parentCommentId,
+          body: isDeleted ? '' : c.body,
+          visibility: c.visibility,
+          postedDate: toIsoDate(c.postedDate),
+          authorName: c.author?.displayName ?? (c.authorId === null ? 'Platform Admin' : null),
+          authorCode: c.author?.code ?? null,
+          authorRole: c.author?.defaultRoleLabel ?? (c.authorId === null ? 'Platform Admin' : null),
+          authorIsAdmin: c.authorId === null,
+          resolvedAt: toIsoDateTime(c.resolvedAt),
+          editedAt: toIsoDateTime(c.editedAt),
+          deletedAt: toIsoDateTime(c.deletedAt),
+          isDeleted,
+          version: c.version,
+          canEdit: !isDeleted && isAuthor,
+          canDelete: !isDeleted && (isAuthor || isPmOrAdmin),
+          canResolve,
+        };
+      }),
+      reason: rows.length === 0 ? (isClient ? 'no_shared_items' : 'no_data') : null,
     };
   }
 
@@ -1772,7 +1863,7 @@ export class ReadsRepository {
       projectId: project.id,
       archivedAt: null,
       ...(isClient ? { visibility: 'shared' } : filters.visibility ? { visibility: filters.visibility } : {}),
-      ...(filters.type ? { type: filters.type } : {}),
+      type: filters.type ? filters.type : { in: [...LIBRARY_DOCUMENT_TYPES] },
       ...(filters.status ? { status: filters.status } : {}),
       ...(filters.origin ? { origin: filters.origin } : {}),
       ...(filters.phase ? { phaseInstance: { phase: filters.phase } } : {}),

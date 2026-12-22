@@ -128,3 +128,31 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | S27 Audit log | *(Step 7)* | `no data` | Table live; read API in Step 7 |
 | S28 Settings | *(Step 7)* | `no data` | `app_settings.demo_date` live; UI in Step 7 |
 | S29 Error pages (403/404/500/offline) | Frontend | `full` | 403 implemented in Step 5A; 404/500/offline in Step 6 |
+
+
+---
+
+## Step 7A — Write & Collaboration Endpoints (`45` OpenAPI paths total)
+
+- **Write rate limit:** `60` requests/minute/authenticated user (`hook: 'preHandler'`, keyed on `realIdentity.userId`).
+- **Optimistic concurrency:** Mutating endpoints require row `version` (mismatch returns HTTP `409` `{ error: { code: "version_conflict", details: { currentVersion, current } } }`).
+- **Workflow violations:** HTTP `422` `{ error: { code: "workflow_rule_violation", details: { rule, ... } } }`.
+- **Business date:** `public.app_demo_date()` (`2026-12-11`); timestamps use real UTC `now()`.
+- **Library fix:** `GET /api/v1/projects/:id/library` now filters strictly to `document`, `file`, `link`, `design_file` (**`71` team / `69` client**; non-doc `?type=` returns `400`).
+
+| Method & Path | Access | Notes |
+|---|---|---|
+| `PATCH /api/v1/tasks/:id/status` | `task.update` (own phase, PM, Admin; clients never; internal task returns `404` for clients) | Full D-46 transitions; `Completed` needs `note`; `Blocked` needs `blocker`; `On Hold` needs `holdReason`; `Completed → In Progress` needs `reason`; incomplete dependency returns `422 dependency_incomplete` unless `confirmOverlap: true` |
+| `POST /api/v1/criteria/:id/toggle` | `criterion.toggle` | `kind === 'manual'` only (`422 criterion_not_manual` otherwise); untick on `completed` phase returns `422 phase_completed` |
+| `GET /api/v1/artifacts/:id/comments` | Scoped view (`404` on internal/restricted for clients) | Threaded comments with `isDeleted`, redacted `body: ""` when deleted, and action flags |
+| `GET /api/v1/alerts/:id/comments` | Scoped view (`404` on unshared alert for clients) | Same threaded DTO |
+| `POST /api/v1/phases/:id/comments` | `comment.create` | Clients forced `shared`; team default `internal`; reply inherits parent visibility (`422 visibility_mismatch` if shared under internal); `@[Name](personCode)` validated against thread visibility + creates `comment_mentions` & `notifications` (`type: 'mention'`) |
+| `POST /api/v1/artifacts/:id/comments` | `comment.create` (`404` if hidden) | Same rules as phase comments |
+| `POST /api/v1/alerts/:id/comments` | `comment.create` (`404` if unshared) | Same rules as phase comments |
+| `PATCH /api/v1/comments/:id` | Author only (`403` otherwise) | Requires `version`; sets `edited_at`; re-validates mentions |
+| `DELETE /api/v1/comments/:id?version=N` | Author, PM, or Platform Admin (no persona) | Soft delete; body returned redacted `""` with `isDeleted: true` |
+| `POST /api/v1/comments/:id/resolve` | Thread author or team | Sets `resolved_at` |
+| `POST /api/v1/comments/:id/unresolve` | Thread author or team | Clears `resolved_at` |
+| `GET /api/v1/mentionables?targetType=&targetId=&visibility=` | Scoped (`403` if client asks `internal`) | Only active members who can see the thread; `email: null` for clients |
+| `POST /api/v1/admin/reset-demo` | Platform Admin without persona only (`403` otherwise) | Body `{ confirmation: "RESET" }`; returns `202` background job (single-flight lock; `409` if already running) |
+| `GET /api/v1/admin/reset-demo/status` | Platform Admin without persona only (`403` otherwise) | Poll `{ jobId, status, startedAt, finishedAt, error, reconciliation, businessChecksum }` |

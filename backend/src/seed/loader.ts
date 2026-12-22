@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { seedBundleSchema, type SeedBundle } from './schema.js';
 import { dateToUtcStartIso } from '../modules/seed/normalize.js';
@@ -125,75 +126,9 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
   };
 
   try {
-    if (resetDemoData) {
-      // Controlled reset inside a single transaction; preserves users and strictly append-only audit_log
-      await prisma.$transaction(
-        async (tx) => {
-          await tx.$executeRaw`SELECT set_config('app.reset_mode', 'on', true)`;
-          await tx.$executeRawUnsafe(`
-            DELETE FROM public.copilot_messages;
-            DELETE FROM public.copilot_conversations;
-            DELETE FROM public.generation_jobs;
-            DELETE FROM public.ai_index_state;
-            DELETE FROM public.document_chunks;
-            DELETE FROM public.notifications;
-            DELETE FROM public.notification_preferences;
-            DELETE FROM public.comment_mentions;
-            DELETE FROM public.comments;
-            DELETE FROM public.alert_events;
-            DELETE FROM public.alerts;
-            DELETE FROM public.alert_rule_configs;
-            DELETE FROM public.approval_decisions;
-            DELETE FROM public.approval_approvers;
-            DELETE FROM public.approval_requests;
-            DELETE FROM public.task_artifact_links;
-            DELETE FROM public.task_checklist_items;
-            DELETE FROM public.task_events;
-            DELETE FROM public.task_dependencies;
-            DELETE FROM public.tasks;
-            DELETE FROM public.exit_criteria;
-            DELETE FROM public.phase_events;
-            DELETE FROM public.milestones;
-            DELETE FROM public.artifact_links;
-            UPDATE public.artifacts SET current_version_id = NULL;
-            DELETE FROM public.artifact_versions;
-            DELETE FROM public.artifacts;
-            DELETE FROM public.activity_events;
-            DELETE FROM public.progress_snapshots;
-            DELETE FROM public.risk_modules;
-            DELETE FROM public.risks;
-            DELETE FROM public.decisions;
-            DELETE FROM public.budget_lines;
-            DELETE FROM public.meeting_participants;
-            DELETE FROM public.meeting_records;
-            DELETE FROM public.slo_measures;
-            DELETE FROM public.maintenance_requests;
-            DELETE FROM public.environments;
-            DELETE FROM public.member_module_access;
-            DELETE FROM public.module_dependencies;
-            DELETE FROM public.phase_instances;
-            DELETE FROM public.modules;
-            DELETE FROM public.categories;
-            DELETE FROM public.invitations;
-            DELETE FROM public.project_members;
-            DELETE FROM public.document_templates;
-            DELETE FROM public.exit_criteria_templates;
-            DELETE FROM public.projects;
-            DELETE FROM public.clients;
-            DELETE FROM public.people WHERE auth_user_id IS NULL;
-          `);
-          await tx.$executeRaw`
-            INSERT INTO public.app_settings (key, value)
-            VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
-            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
-          `;
-        },
-        { maxWait: 30_000, timeout: 120_000 }
-      );
-    }
-
+    const runPopulate = async (db: PrismaClient | Prisma.TransactionClient) => {
     // 1. Ensure demo_date setting exists
-    await prisma.$executeRaw`
+    await db.$executeRaw`
       INSERT INTO public.app_settings (key, value)
       VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
       ON CONFLICT (key) DO NOTHING
@@ -203,7 +138,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'people',
       (
-        await prisma.person.createMany({
+        await db.person.createMany({
           data: bundle.people.map((p) => ({
             code: p.code,
             displayName: p.displayName,
@@ -217,7 +152,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const peopleRows = await prisma.person.findMany({ select: { id: true, code: true, displayName: true } });
+    const peopleRows = await db.person.findMany({ select: { id: true, code: true, displayName: true } });
     const personIdByCode = new Map<string, string>();
     const personIdByName = new Map<string, string>();
     for (const p of peopleRows) {
@@ -235,7 +170,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'clients',
       (
-        await prisma.client.createMany({
+        await db.client.createMany({
           data: bundle.clients.map((c) => ({
             code: c.code,
             name: c.name,
@@ -250,7 +185,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const clientRows = await prisma.client.findMany({ select: { id: true, code: true } });
+    const clientRows = await db.client.findMany({ select: { id: true, code: true } });
     const clientIdByCode = new Map<string, string>();
     for (const c of clientRows) if (c.code) clientIdByCode.set(c.code, c.id);
 
@@ -258,7 +193,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'projects',
       (
-        await prisma.project.createMany({
+        await db.project.createMany({
           data: bundle.projects.map((pr) => {
             const clientId = clientIdByCode.get(pr.clientCode);
             if (!clientId) throw new Error(`Missing client id for "${pr.clientCode}"`);
@@ -286,7 +221,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const projectRows = await prisma.project.findMany({ select: { id: true, code: true } });
+    const projectRows = await db.project.findMany({ select: { id: true, code: true } });
     const projectIdByCode = new Map(projectRows.map((r) => [r.code, r.id]));
     const prId = (code: string): string => {
       const id = projectIdByCode.get(code);
@@ -298,7 +233,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'project_members',
       (
-        await prisma.projectMember.createMany({
+        await db.projectMember.createMany({
           data: bundle.projectMembers.map((pm) => {
             const personId = personIdByCode.get(pm.personCode);
             if (!personId) throw new Error(`Missing person id for member "${pm.personCode}"`);
@@ -313,7 +248,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'categories',
       (
-        await prisma.category.createMany({
+        await db.category.createMany({
           data: bundle.categories.map((cat) => ({
             projectId: prId(cat.projectCode),
             code: cat.code,
@@ -324,7 +259,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const categoryRows = await prisma.category.findMany({ select: { id: true, code: true } });
+    const categoryRows = await db.category.findMany({ select: { id: true, code: true } });
     const categoryIdByCode = new Map<string, string>();
     for (const c of categoryRows) if (c.code) categoryIdByCode.set(c.code, c.id);
 
@@ -332,7 +267,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'modules',
       (
-        await prisma.module.createMany({
+        await db.module.createMany({
           data: bundle.modules.map((m) => ({
             projectId: prId(m.projectCode),
             categoryId: categoryIdByCode.get(m.categoryCode) ?? null,
@@ -348,7 +283,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const moduleRows = await prisma.module.findMany({ select: { id: true, code: true } });
+    const moduleRows = await db.module.findMany({ select: { id: true, code: true } });
     const moduleIdByCode = new Map<string, string>();
     for (const m of moduleRows) if (m.code) moduleIdByCode.set(m.code, m.id);
 
@@ -356,7 +291,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'module_dependencies',
       (
-        await prisma.moduleDependency.createMany({
+        await db.moduleDependency.createMany({
           data: bundle.moduleDependencies.map((md) => {
             const fromModuleId = moduleIdByCode.get(md.fromModuleCode);
             const toModuleId = moduleIdByCode.get(md.toModuleCode);
@@ -369,7 +304,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     );
 
     // 9. Exit criteria templates (system scope, idempotent lookup by phase+sort_order)
-    const existingTpls = await prisma.exitCriteriaTemplate.findMany({
+    const existingTpls = await db.exitCriteriaTemplate.findMany({
       where: { scope: 'system', projectId: null },
       select: { phase: true, sortOrder: true },
     });
@@ -386,14 +321,14 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         sortOrder: t.sortOrder,
       }));
     if (missingTpls.length > 0) {
-      record('exit_criteria_templates', (await prisma.exitCriteriaTemplate.createMany({ data: missingTpls })).count);
+      record('exit_criteria_templates', (await db.exitCriteriaTemplate.createMany({ data: missingTpls })).count);
     }
 
     // 10. Phase instances (70 module + 1 project-level Planning)
     record(
       'phase_instances',
       (
-        await prisma.phaseInstance.createMany({
+        await db.phaseInstance.createMany({
           data: bundle.phaseInstances.map((ph) => ({
             projectId: prId(ph.projectCode),
             moduleId: ph.moduleCode ? moduleIdByCode.get(ph.moduleCode) ?? null : null,
@@ -412,7 +347,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const phaseRows = await prisma.phaseInstance.findMany({ select: { id: true, code: true } });
+    const phaseRows = await db.phaseInstance.findMany({ select: { id: true, code: true } });
     const phaseIdByCode = new Map<string, string>();
     for (const ph of phaseRows) if (ph.code) phaseIdByCode.set(ph.code, ph.id);
 
@@ -436,12 +371,12 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           };
         }),
         200,
-        (chunk) => prisma.exitCriterion.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.exitCriterion.createMany({ data: chunk, skipDuplicates: true })
       )
     );
 
     // 12. Phase events
-    const existingPhaseEvents = await prisma.phaseEvent.findMany({
+    const existingPhaseEvents = await db.phaseEvent.findMany({
       select: { phaseInstanceId: true, eventDate: true, status: true, note: true },
     });
     const peKeys = new Set(
@@ -465,7 +400,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     if (missingPhaseEvents.length > 0) {
       record(
         'phase_events',
-        await createManyChunked(missingPhaseEvents, 200, (chunk) => prisma.phaseEvent.createMany({ data: chunk }))
+        await createManyChunked(missingPhaseEvents, 200, (chunk) => db.phaseEvent.createMany({ data: chunk }))
       );
     }
 
@@ -490,10 +425,10 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           data: a.data as Prisma.InputJsonValue,
         })),
         200,
-        (chunk) => prisma.artifact.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.artifact.createMany({ data: chunk, skipDuplicates: true })
       )
     );
-    const artRows = await prisma.artifact.findMany({ select: { id: true, code: true, currentVersionId: true } });
+    const artRows = await db.artifact.findMany({ select: { id: true, code: true, currentVersionId: true } });
     const artifactIdByCode = new Map<string, string>();
     const currentVerByArtifactId = new Map<string, string | null>();
     for (const a of artRows) {
@@ -521,10 +456,10 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           };
         }),
         50,
-        (chunk) => prisma.artifactVersion.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.artifactVersion.createMany({ data: chunk, skipDuplicates: true })
       )
     );
-    const verRows = await prisma.artifactVersion.findMany({ select: { id: true, artifactId: true, versionNo: true } });
+    const verRows = await db.artifactVersion.findMany({ select: { id: true, artifactId: true, versionNo: true } });
     const versionIdByArtAndNo = new Map<string, string>();
     for (const v of verRows) versionIdByArtAndNo.set(`${v.artifactId}:${v.versionNo}`, v.id);
 
@@ -540,7 +475,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     }
     if (pendingCurrentUpdates.length > 0) {
       const valueTuples = pendingCurrentUpdates.map((u) => Prisma.sql`(${u.artifactId}::uuid, ${u.versionId}::uuid)`);
-      await prisma.$executeRaw(Prisma.sql`
+      await db.$executeRaw(Prisma.sql`
         UPDATE public.artifacts AS a
         SET current_version_id = v.version_id
         FROM (VALUES ${Prisma.join(valueTuples)}) AS v(artifact_id, version_id)
@@ -566,7 +501,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           };
         }),
         150,
-        (chunk) => prisma.documentChunk.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.documentChunk.createMany({ data: chunk, skipDuplicates: true })
       )
     );
 
@@ -583,7 +518,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           return { projectId: prId(al.projectCode), fromArtifactId, toArtifactId, linkType: al.linkType };
         }),
         200,
-        (chunk) => prisma.artifactLink.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.artifactLink.createMany({ data: chunk, skipDuplicates: true })
       )
     );
 
@@ -618,10 +553,10 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           };
         }),
         200,
-        (chunk) => prisma.task.createMany({ data: chunk, skipDuplicates: true })
+        (chunk) => db.task.createMany({ data: chunk, skipDuplicates: true })
       )
     );
-    const taskRows = await prisma.task.findMany({ select: { id: true, code: true } });
+    const taskRows = await db.task.findMany({ select: { id: true, code: true } });
     const taskIdByCode = new Map<string, string>();
     for (const t of taskRows) if (t.code) taskIdByCode.set(t.code, t.id);
 
@@ -629,7 +564,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'task_dependencies',
       (
-        await prisma.taskDependency.createMany({
+        await db.taskDependency.createMany({
           data: bundle.taskDependencies.map((td) => {
             const taskId = taskIdByCode.get(td.taskCode);
             const dependsOnTaskId = taskIdByCode.get(td.dependsOnTaskCode);
@@ -643,7 +578,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'task_artifact_links',
       (
-        await prisma.taskArtifactLink.createMany({
+        await db.taskArtifactLink.createMany({
           data: bundle.taskArtifactLinks.map((tal) => {
             const taskId = taskIdByCode.get(tal.taskCode);
             const artifactId = artifactIdByCode.get(tal.artifactCode);
@@ -656,7 +591,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     );
 
     // 19. Task events
-    const existingTaskEvents = await prisma.taskEvent.findMany({
+    const existingTaskEvents = await db.taskEvent.findMany({
       select: { taskId: true, eventDate: true, eventType: true, note: true },
     });
     const teKeys = new Set(
@@ -681,7 +616,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     if (missingTaskEvents.length > 0) {
       record(
         'task_events',
-        await createManyChunked(missingTaskEvents, 200, (chunk) => prisma.taskEvent.createMany({ data: chunk }))
+        await createManyChunked(missingTaskEvents, 200, (chunk) => db.taskEvent.createMany({ data: chunk }))
       );
     }
 
@@ -689,7 +624,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'approval_requests',
       (
-        await prisma.approvalRequest.createMany({
+        await db.approvalRequest.createMany({
           data: bundle.approvals.map((ap) => ({
             projectId: prId(ap.projectCode),
             phaseInstanceId: phaseIdByCode.get(ap.phaseCode)!,
@@ -711,14 +646,14 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const apprRows = await prisma.approvalRequest.findMany({ select: { id: true, code: true } });
+    const apprRows = await db.approvalRequest.findMany({ select: { id: true, code: true } });
     const apprIdByCode = new Map<string, string>();
     for (const a of apprRows) if (a.code) apprIdByCode.set(a.code, a.id);
 
     record(
       'approval_approvers',
       (
-        await prisma.approvalApprover.createMany({
+        await db.approvalApprover.createMany({
           data: bundle.approvals.map((ap) => ({
             approvalRequestId: apprIdByCode.get(ap.code)!,
             personId: pId(ap.approverName)!,
@@ -728,7 +663,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       ).count
     );
 
-    const existingDecs = await prisma.approvalDecision.findMany({
+    const existingDecs = await db.approvalDecision.findMany({
       select: { approvalRequestId: true, approverId: true },
     });
     const decKeys = new Set(existingDecs.map((d) => `${d.approvalRequestId}:${d.approverId}`));
@@ -753,14 +688,14 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       }
     }
     if (missingDecs.length > 0) {
-      record('approval_decisions', (await prisma.approvalDecision.createMany({ data: missingDecs })).count);
+      record('approval_decisions', (await db.approvalDecision.createMany({ data: missingDecs })).count);
     }
 
     // 21. Comments (two-pass for parent_comment_id)
     record(
       'comments',
       (
-        await prisma.comment.createMany({
+        await db.comment.createMany({
           data: bundle.comments.map((cm) => {
             const { targetType, targetId } = extractModuleAndPhase(cm.ref, moduleIdByCode, phaseIdByCode);
             return {
@@ -778,7 +713,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const commentRows = await prisma.comment.findMany({ select: { id: true, code: true, parentCommentId: true } });
+    const commentRows = await db.comment.findMany({ select: { id: true, code: true, parentCommentId: true } });
     const commentIdByCode = new Map<string, string>();
     const commentParentById = new Map<string, string | null>();
     for (const c of commentRows) {
@@ -797,7 +732,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     }
     if (parentUpdates.length > 0) {
       const valueTuples = parentUpdates.map((u) => Prisma.sql`(${u.childId}::uuid, ${u.parentId}::uuid)`);
-      await prisma.$executeRaw(Prisma.sql`
+      await db.$executeRaw(Prisma.sql`
         UPDATE public.comments AS c
         SET parent_comment_id = v.parent_id
         FROM (VALUES ${Prisma.join(valueTuples)}) AS v(child_id, parent_id)
@@ -809,7 +744,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'alert_rule_configs',
       (
-        await prisma.alertRuleConfig.createMany({
+        await db.alertRuleConfig.createMany({
           data: bundle.alertRuleConfigs.map((rc) => ({
             projectId: prId(rc.projectCode),
             ruleKey: rc.ruleKey,
@@ -823,7 +758,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'alerts',
       (
-        await prisma.alert.createMany({
+        await db.alert.createMany({
           data: bundle.alerts.map((al) => ({
             projectId: prId(al.projectCode),
             moduleId: al.moduleCode ? moduleIdByCode.get(al.moduleCode) ?? null : null,
@@ -848,11 +783,11 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const alertRows = await prisma.alert.findMany({ select: { id: true, code: true } });
+    const alertRows = await db.alert.findMany({ select: { id: true, code: true } });
     const alertIdByCode = new Map<string, string>();
     for (const a of alertRows) if (a.code) alertIdByCode.set(a.code, a.id);
 
-    const existingAlertEvents = await prisma.alertEvent.findMany({
+    const existingAlertEvents = await db.alertEvent.findMany({
       select: { alertId: true, eventDate: true, eventType: true, actorLabel: true },
     });
     const aeKeys = new Set(
@@ -878,14 +813,14 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       }
     }
     if (missingAlertEvents.length > 0) {
-      record('alert_events', (await prisma.alertEvent.createMany({ data: missingAlertEvents })).count);
+      record('alert_events', (await db.alertEvent.createMany({ data: missingAlertEvents })).count);
     }
 
     // 23. Governance tables (all internal except meetings honoring KB visibility)
     record(
       'risks',
       (
-        await prisma.risk.createMany({
+        await db.risk.createMany({
           data: bundle.risks.map((r) => ({
             projectId: prId(r.projectCode),
             code: r.code,
@@ -903,7 +838,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const riskRows = await prisma.risk.findMany({ select: { id: true, code: true } });
+    const riskRows = await db.risk.findMany({ select: { id: true, code: true } });
     const riskIdByCode = new Map<string, string>();
     for (const r of riskRows) if (r.code) riskIdByCode.set(r.code, r.id);
     const riskModuleRows: Prisma.RiskModuleCreateManyInput[] = [];
@@ -914,12 +849,12 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         if (moduleId) riskModuleRows.push({ riskId, moduleId });
       }
     }
-    record('risk_modules', (await prisma.riskModule.createMany({ data: riskModuleRows, skipDuplicates: true })).count);
+    record('risk_modules', (await db.riskModule.createMany({ data: riskModuleRows, skipDuplicates: true })).count);
 
     record(
       'decisions',
       (
-        await prisma.decision.createMany({
+        await db.decision.createMany({
           data: bundle.decisions.map((d) => ({
             projectId: prId(d.projectCode),
             code: d.code,
@@ -939,7 +874,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'budget_lines',
       (
-        await prisma.budgetLine.createMany({
+        await db.budgetLine.createMany({
           data: bundle.budgetLines.map((b) => ({
             projectId: prId(b.projectCode),
             code: b.code,
@@ -959,7 +894,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'meeting_records',
       (
-        await prisma.meetingRecord.createMany({
+        await db.meetingRecord.createMany({
           data: bundle.meetings.map((mt) => ({
             projectId: prId(mt.projectCode),
             code: mt.code,
@@ -974,7 +909,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         })
       ).count
     );
-    const meetingRows = await prisma.meetingRecord.findMany({ select: { id: true, code: true } });
+    const meetingRows = await db.meetingRecord.findMany({ select: { id: true, code: true } });
     const meetingIdByCode = new Map<string, string>();
     for (const m of meetingRows) if (m.code) meetingIdByCode.set(m.code, m.id);
     const mpRows: Prisma.MeetingParticipantCreateManyInput[] = [];
@@ -984,12 +919,12 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
         mpRows.push({ meetingId, personId: pId(pn)! });
       }
     }
-    record('meeting_participants', (await prisma.meetingParticipant.createMany({ data: mpRows, skipDuplicates: true })).count);
+    record('meeting_participants', (await db.meetingParticipant.createMany({ data: mpRows, skipDuplicates: true })).count);
 
     record(
       'slo_measures',
       (
-        await prisma.sloMeasure.createMany({
+        await db.sloMeasure.createMany({
           data: bundle.sloMeasures.map((slo) => ({
             projectId: prId(slo.projectCode),
             moduleId: slo.moduleCode ? moduleIdByCode.get(slo.moduleCode) ?? null : null,
@@ -1009,7 +944,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'maintenance_requests',
       (
-        await prisma.maintenanceRequest.createMany({
+        await db.maintenanceRequest.createMany({
           data: bundle.maintenanceRequests.map((mr) => ({
             projectId: prId(mr.projectCode),
             moduleId: mr.moduleCode ? moduleIdByCode.get(mr.moduleCode) ?? null : null,
@@ -1030,7 +965,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     record(
       'milestones',
       (
-        await prisma.milestone.createMany({
+        await db.milestone.createMany({
           data: bundle.milestones.map((ms) => ({
             projectId: prId(ms.projectCode),
             phaseInstanceId: ms.phaseCode ? phaseIdByCode.get(ms.phaseCode) ?? null : null,
@@ -1046,7 +981,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     );
 
     // 24. Activity events
-    const existingAct = await prisma.activityEvent.findMany({
+    const existingAct = await db.activityEvent.findMany({
       select: { eventDate: true, verb: true, targetRef: true, summary: true },
     });
     const actKeys = new Set(
@@ -1073,8 +1008,73 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     if (toCreateAct.length > 0) {
       record(
         'activity_events',
-        await createManyChunked(toCreateAct, 200, (chunk) => prisma.activityEvent.createMany({ data: chunk }))
+        await createManyChunked(toCreateAct, 200, (chunk) => db.activityEvent.createMany({ data: chunk }))
       );
+    }
+
+    };
+
+    if (resetDemoData) {
+      // Atomic controlled reset inside ONE transaction; preserves users, account_allowlist,
+      // audit_log, people (with auth_user_id), clients, projects, project_members,
+      // member_module_access, categories, modules, and module_dependencies (D-112).
+      await prisma.$transaction(
+        async (tx) => {
+          await tx.$executeRaw`SELECT set_config('app.reset_mode', 'on', true)`;
+          // Single statements only (PgBouncer / Session pooler forbids multi-statement prepared queries).
+          await tx.$executeRaw`DELETE FROM public.copilot_messages`;
+          await tx.$executeRaw`DELETE FROM public.copilot_conversations`;
+          await tx.$executeRaw`DELETE FROM public.generation_jobs`;
+          await tx.$executeRaw`DELETE FROM public.ai_index_state`;
+          await tx.$executeRaw`DELETE FROM public.document_chunks`;
+          await tx.$executeRaw`DELETE FROM public.notifications`;
+          await tx.$executeRaw`DELETE FROM public.notification_preferences`;
+          await tx.$executeRaw`DELETE FROM public.comment_mentions`;
+          await tx.$executeRaw`DELETE FROM public.comments`;
+          await tx.$executeRaw`DELETE FROM public.alert_events`;
+          await tx.$executeRaw`DELETE FROM public.alerts`;
+          await tx.$executeRaw`DELETE FROM public.alert_rule_configs`;
+          await tx.$executeRaw`DELETE FROM public.approval_decisions`;
+          await tx.$executeRaw`DELETE FROM public.approval_approvers`;
+          await tx.$executeRaw`DELETE FROM public.approval_requests`;
+          await tx.$executeRaw`DELETE FROM public.task_artifact_links`;
+          await tx.$executeRaw`DELETE FROM public.task_checklist_items`;
+          await tx.$executeRaw`DELETE FROM public.task_events`;
+          await tx.$executeRaw`DELETE FROM public.task_dependencies`;
+          await tx.$executeRaw`DELETE FROM public.tasks`;
+          await tx.$executeRaw`DELETE FROM public.exit_criteria`;
+          await tx.$executeRaw`DELETE FROM public.phase_events`;
+          await tx.$executeRaw`DELETE FROM public.milestones`;
+          await tx.$executeRaw`DELETE FROM public.artifact_links`;
+          await tx.$executeRaw`UPDATE public.artifacts SET current_version_id = NULL`;
+          await tx.$executeRaw`DELETE FROM public.artifact_versions`;
+          await tx.$executeRaw`DELETE FROM public.artifacts`;
+          await tx.$executeRaw`DELETE FROM public.activity_events`;
+          await tx.$executeRaw`DELETE FROM public.progress_snapshots`;
+          await tx.$executeRaw`DELETE FROM public.risk_modules`;
+          await tx.$executeRaw`DELETE FROM public.risks`;
+          await tx.$executeRaw`DELETE FROM public.decisions`;
+          await tx.$executeRaw`DELETE FROM public.budget_lines`;
+          await tx.$executeRaw`DELETE FROM public.meeting_participants`;
+          await tx.$executeRaw`DELETE FROM public.meeting_records`;
+          await tx.$executeRaw`DELETE FROM public.slo_measures`;
+          await tx.$executeRaw`DELETE FROM public.maintenance_requests`;
+          await tx.$executeRaw`DELETE FROM public.environments`;
+          await tx.$executeRaw`DELETE FROM public.phase_instances`;
+          await tx.$executeRaw`DELETE FROM public.invitations`;
+          await tx.$executeRaw`DELETE FROM public.document_templates`;
+          await tx.$executeRaw`DELETE FROM public.exit_criteria_templates`;
+          await tx.$executeRaw`
+            INSERT INTO public.app_settings (key, value)
+            VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
+            ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+          `;
+          await runPopulate(tx);
+        },
+        { maxWait: 30_000, timeout: 180_000 }
+      );
+    } else {
+      await runPopulate(prisma);
     }
 
     const tableCounts = await getAllPublicTableCounts(prisma);
@@ -1104,5 +1104,8 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
 }
 
 export function defaultBundlePath(): string {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const rel = path.resolve(here, '..', '..', 'seed', 'bundle', 'seed-bundle.json');
+  if (fs.existsSync(rel)) return rel;
   return path.resolve(process.cwd(), 'seed', 'bundle', 'seed-bundle.json');
 }

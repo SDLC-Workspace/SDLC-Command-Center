@@ -34,9 +34,7 @@ const ClientsPage = lazy(() => import('./pages/ClientsPage').then((m) => ({ defa
 const ClientDashboardPage = lazy(() =>
   import('./pages/ClientDashboardPage').then((m) => ({ default: m.ClientDashboardPage }))
 );
-const ComingSoonPage = lazy(() =>
-  import('./pages/ComingSoonPage').then((m) => ({ default: m.ComingSoonPage }))
-);
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 function RouteFallback() {
   return (
@@ -181,7 +179,7 @@ export default function App() {
               path="/settings"
               element={
                 <ProtectedRoute>
-                  <ComingSoonPage title="Settings" nav="settings" />
+                  <SettingsPage />
                 </ProtectedRoute>
               }
             />

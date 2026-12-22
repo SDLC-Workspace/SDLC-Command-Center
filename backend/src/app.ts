@@ -11,6 +11,9 @@ import { AppError, buildErrorEnvelope } from './lib/errors.js';
 import { registerMeRoutes, type MeRouteDb } from './modules/identity/me.routes.js';
 import { registerReadsRoutes } from './modules/reads/reads.routes.js';
 import { ReadsRepository } from './modules/reads/repository.js';
+import { ResetDemoService } from './modules/writes/reset.service.js';
+import { WritesService } from './modules/writes/service.js';
+import { registerWritesRoutes } from './modules/writes/writes.routes.js';
 import {
   createAllowlistCache,
   createJwtVerifier,
@@ -30,6 +33,7 @@ export interface BuildAppDeps {
   frontendOrigins?: string[];
   getDemoDate?: () => Promise<string>;
   rateLimitMax?: number;
+  writeRateLimitMax?: number;
   logger?: boolean;
   /** Test-only identity injector; strictly forbidden when NODE_ENV === 'production'. */
   testIdentityResolver?: (req: FastifyRequest) => Promise<{ realIdentity: RealIdentity; effectiveIdentity: EffectiveIdentity } | null>;
@@ -46,6 +50,8 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const allowlistCache = deps.allowlistCache ?? createAllowlistCache(30_000);
   const rateLimitMax = deps.rateLimitMax ?? 30;
   const repo = new ReadsRepository(prisma);
+  const writes = new WritesService(prisma);
+  const reset = new ResetDemoService(prisma);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -230,6 +236,13 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   await registerReadsRoutes(app, {
     repo,
     authenticate,
+  });
+
+  await registerWritesRoutes(app, {
+    writes,
+    reset,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
   });
 
   app.setNotFoundHandler((req, reply) => {

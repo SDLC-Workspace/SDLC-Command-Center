@@ -82,8 +82,10 @@ export const phaseArtifactsQuerySchema = paginationQuerySchema.extend({
   type: z.string().min(1).optional(),
 });
 
+export const libraryDocumentTypeSchema = z.enum(['document', 'file', 'link', 'design_file']);
+
 export const libraryQuerySchema = paginationQuerySchema.extend({
-  type: z.string().min(1).optional(),
+  type: libraryDocumentTypeSchema.optional(),
   phase: z.string().min(1).optional(),
   module: z.string().min(1).optional(),
   status: z.string().min(1).optional(),
@@ -571,43 +573,60 @@ export const phaseDetailResponseDto = z.object({
 });
 
 // 12. PhaseTasksResponse
+export const taskDependencyRefDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  title: z.string(),
+  status: workStatusSchema,
+});
+
+export const taskItemDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  title: z.string(),
+  status: workStatusSchema,
+  priority: z.string().nullable(),
+  visibility: visibilitySchema,
+  assigneeName: z.string().nullable(),
+  reviewerName: z.string().nullable(),
+  startDate: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  completedAt: z.string().nullable(),
+  reviewOn: z.string().nullable(),
+  blockedOn: z.string().nullable(),
+  note: z.string().nullable(),
+  blocker: z.string().nullable(),
+  holdReason: z.string().nullable(),
+  estHours: z.number().nullable(),
+  actHours: z.number().nullable(),
+  version: z.number().int(),
+  dependencies: z.array(taskDependencyRefDto),
+});
+
 export const phaseTasksResponseDto = z.object({
-  items: z.array(
-    z.object({
-      id: z.string(),
-      code: z.string().nullable(),
-      title: z.string(),
-      status: workStatusSchema,
-      priority: z.string().nullable(),
-      visibility: visibilitySchema,
-      assigneeName: z.string().nullable(),
-      reviewerName: z.string().nullable(),
-      startDate: z.string().nullable(),
-      dueDate: z.string().nullable(),
-      completedAt: z.string().nullable(),
-      estHours: z.number().nullable(),
-      actHours: z.number().nullable(),
-    })
-  ),
+  items: z.array(taskItemDto),
   nextCursor: z.string().nullable(),
   reason: emptyReasonSchema,
 });
 
 // 13. PhaseCriteriaResponse
+export const criterionItemDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  position: z.number().int(),
+  text: z.string(),
+  kind: z.enum(['manual', 'approval', 'derived']),
+  required: z.boolean(),
+  isMet: z.boolean(),
+  metSource: z.enum(['manual', 'approval', 'derived']).nullable(),
+  metByName: z.string().nullable(),
+  metAt: z.string().nullable(),
+  evidenceNote: z.string().nullable(),
+  version: z.number().int(),
+});
+
 export const phaseCriteriaResponseDto = z.object({
-  items: z.array(
-    z.object({
-      id: z.string(),
-      code: z.string().nullable(),
-      position: z.number().int(),
-      text: z.string(),
-      required: z.boolean(),
-      isMet: z.boolean(),
-      metSource: z.enum(['manual', 'approval', 'derived']).nullable(),
-      metAt: z.string().nullable(),
-      evidenceNote: z.string().nullable(),
-    })
-  ),
+  items: z.array(criterionItemDto),
   reason: emptyReasonSchema,
 });
 
@@ -669,20 +688,30 @@ export const phaseApprovalsResponseDto = z.object({
   reason: emptyReasonSchema,
 });
 
-// 17. PhaseCommentsResponse
+// 17. PhaseCommentsResponse (reused for artifact and alert comments)
+export const commentItemDto = z.object({
+  id: z.string(),
+  code: z.string().nullable(),
+  parentCommentId: z.string().nullable(),
+  body: z.string(),
+  visibility: visibilitySchema,
+  postedDate: z.string().nullable(),
+  authorName: z.string().nullable(),
+  authorCode: z.string().nullable(),
+  authorRole: z.string().nullable(),
+  authorIsAdmin: z.boolean(),
+  resolvedAt: z.string().nullable(),
+  editedAt: z.string().nullable(),
+  deletedAt: z.string().nullable(),
+  isDeleted: z.boolean(),
+  version: z.number().int(),
+  canEdit: z.boolean(),
+  canDelete: z.boolean(),
+  canResolve: z.boolean(),
+});
+
 export const phaseCommentsResponseDto = z.object({
-  items: z.array(
-    z.object({
-      id: z.string(),
-      code: z.string().nullable(),
-      parentCommentId: z.string().nullable(),
-      body: z.string(),
-      visibility: visibilitySchema,
-      postedDate: z.string().nullable(),
-      authorName: z.string().nullable(),
-      authorRole: z.string().nullable(),
-    })
-  ),
+  items: z.array(commentItemDto),
   reason: emptyReasonSchema,
 });
 

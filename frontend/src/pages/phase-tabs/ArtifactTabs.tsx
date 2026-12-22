@@ -12,6 +12,7 @@ import {
   useProjectMeetingsQuery,
   useProjectMembersQuery,
 } from '../../api/queries';
+import { CommentThreadPanel } from '../../components/CommentThreadPanel';
 import {
   AvatarGroup,
   Button,
@@ -35,6 +36,7 @@ import {
   TableHeaderCell,
   TableHeadRow,
   TableShell,
+  UnderlineTabs,
   VisibilityChip,
 } from '../../components/ui';
 import { LABELS } from '../../config/labels';
@@ -66,6 +68,7 @@ export function ArtifactRegisterTab({
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawerTab, setDrawerTab] = useState<'details' | 'comments'>('details');
 
   const detailQuery = useArtifactDetailQuery(selectedId ?? undefined, Boolean(selectedId));
   const firstVerNo = detailQuery.data?.versions[0]?.versionNo;
@@ -215,7 +218,10 @@ export function ArtifactRegisterTab({
       <SlideOver
         open={Boolean(selectedId)}
         onOpenChange={(open) => {
-          if (!open) setSelectedId(null);
+          if (!open) {
+            setSelectedId(null);
+            setDrawerTab('details');
+          }
         }}
         title={detail ? detail.key : `${singularLabel} detail`}
         footer={
@@ -223,7 +229,7 @@ export function ArtifactRegisterTab({
             <Button variant="secondary" onClick={() => setSelectedId(null)}>
               Close
             </Button>
-            {canEdit && (
+            {canEdit && drawerTab === 'details' && (
               <Button variant="primary" disabled tooltip={LABELS.writeDisabledTooltip}>
                 Save
               </Button>
@@ -236,7 +242,7 @@ export function ArtifactRegisterTab({
         ) : detailQuery.isError ? (
           <ErrorState requestId={detailQuery.error.requestId} onRetry={() => void detailQuery.refetch()} />
         ) : detail ? (
-          <div className="flex flex-col gap-[var(--space-24)]">
+          <div className="flex flex-col gap-[var(--space-16)]">
             <div className="flex flex-col gap-[var(--space-8)]">
               <h3 className="font-ui-20 text-ink">{detail.title}</h3>
               <div className="flex flex-wrap items-center gap-[var(--space-8)]">
@@ -248,69 +254,97 @@ export function ArtifactRegisterTab({
               {detail.ownerName && <p className="font-ui-12 text-secondary">Owner: {detail.ownerName}</p>}
             </div>
 
-            {Object.keys(detail.data).length > 0 && (
-              <div className="flex flex-col gap-[var(--space-8)]">
-                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Details</span>
-                <dl className="flex flex-col divide-y divide-border rounded-control border border-solid border-border bg-section px-[12px]">
-                  {Object.entries(detail.data)
-                    .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
-                    .slice(0, 12)
-                    .map(([k, v]) => (
-                      <div key={k} className="flex flex-col gap-[2px] py-[8px] font-ui-14">
-                        <dt className="font-ui-12 text-secondary">{k.replace(/_/g, ' ')}</dt>
-                        <dd className="break-words text-ink">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</dd>
-                      </div>
-                    ))}
-                </dl>
-              </div>
-            )}
+            <UnderlineTabs
+              ariaLabel={`${detail.key} detail tabs`}
+              value={drawerTab}
+              onValueChange={(v) => setDrawerTab(v as 'details' | 'comments')}
+              tabs={[
+                {
+                  value: 'details',
+                  label: 'Details',
+                  content: (
+                    <div className="flex flex-col gap-[var(--space-24)]">
+                      {Object.keys(detail.data).length > 0 && (
+                        <div className="flex flex-col gap-[var(--space-8)]">
+                          <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Details</span>
+                          <dl className="flex flex-col divide-y divide-border rounded-control border border-solid border-border bg-section px-[12px]">
+                            {Object.entries(detail.data)
+                              .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+                              .slice(0, 12)
+                              .map(([k, v]) => (
+                                <div key={k} className="flex flex-col gap-[2px] py-[8px] font-ui-14">
+                                  <dt className="font-ui-12 text-secondary">{k.replace(/_/g, ' ')}</dt>
+                                  <dd className="break-words text-ink">{typeof v === 'object' ? JSON.stringify(v) : String(v)}</dd>
+                                </div>
+                              ))}
+                          </dl>
+                        </div>
+                      )}
 
-            {verQuery.data?.contentMarkdown && (
-              <div className="flex flex-col gap-[var(--space-8)]">
-                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Version content</span>
-                <div className="rounded-control border border-solid border-border bg-page p-[12px]">
-                  <MarkdownViewer markdown={verQuery.data.contentMarkdown} />
-                </div>
-              </div>
-            )}
+                      {verQuery.data?.contentMarkdown && (
+                        <div className="flex flex-col gap-[var(--space-8)]">
+                          <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Version content</span>
+                          <div className="rounded-control border border-solid border-border bg-page p-[12px]">
+                            <MarkdownViewer markdown={verQuery.data.contentMarkdown} />
+                          </div>
+                        </div>
+                      )}
 
-            {(detail.linksIn.length > 0 || detail.linksOut.length > 0) && (
-              <div className="flex flex-col gap-[var(--space-8)]">
-                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Traceability links</span>
-                <div className="flex flex-col gap-[6px]">
-                  {detail.linksOut.map((l, idx) => (
-                    <button
-                      key={`out-${idx}`}
-                      type="button"
-                      onClick={() => setSelectedId(l.artifact.id)}
-                      className="flex items-center justify-between gap-[var(--space-8)] rounded-control border border-solid border-border bg-page p-[var(--space-8)] text-left hover:bg-hover"
-                    >
-                      <span className="truncate font-ui-14 text-ink">
-                        {l.artifact.key} · {l.artifact.title}
-                      </span>
-                      <NeutralChip label={l.linkType.replace(/_/g, ' ')} />
-                    </button>
-                  ))}
-                  {detail.linksIn.map((l, idx) => (
-                    <button
-                      key={`in-${idx}`}
-                      type="button"
-                      onClick={() => setSelectedId(l.artifact.id)}
-                      className="flex items-center justify-between gap-[var(--space-8)] rounded-control border border-solid border-border bg-page p-[var(--space-8)] text-left hover:bg-hover"
-                    >
-                      <span className="truncate font-ui-14 text-ink">
-                        {l.artifact.key} · {l.artifact.title}
-                      </span>
-                      <NeutralChip label={`← ${l.linkType.replace(/_/g, ' ')}`} />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+                      {(detail.linksIn.length > 0 || detail.linksOut.length > 0) && (
+                        <div className="flex flex-col gap-[var(--space-8)]">
+                          <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Traceability links</span>
+                          <div className="flex flex-col gap-[6px]">
+                            {detail.linksOut.map((l, idx) => (
+                              <button
+                                key={`out-${idx}`}
+                                type="button"
+                                onClick={() => setSelectedId(l.artifact.id)}
+                                className="flex items-center justify-between gap-[var(--space-8)] rounded-control border border-solid border-border bg-page p-[var(--space-8)] text-left hover:bg-hover"
+                              >
+                                <span className="truncate font-ui-14 text-ink">
+                                  {l.artifact.key} · {l.artifact.title}
+                                </span>
+                                <NeutralChip label={l.linkType.replace(/_/g, ' ')} />
+                              </button>
+                            ))}
+                            {detail.linksIn.map((l, idx) => (
+                              <button
+                                key={`in-${idx}`}
+                                type="button"
+                                onClick={() => setSelectedId(l.artifact.id)}
+                                className="flex items-center justify-between gap-[var(--space-8)] rounded-control border border-solid border-border bg-page p-[var(--space-8)] text-left hover:bg-hover"
+                              >
+                                <span className="truncate font-ui-14 text-ink">
+                                  {l.artifact.key} · {l.artifact.title}
+                                </span>
+                                <NeutralChip label={`← ${l.linkType.replace(/_/g, ' ')}`} />
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
 
-            <p className="font-ui-12 text-secondary tabular-nums">
-              {detail.versions.length} version(s) · {detail.commentCount} comment(s)
-            </p>
+                      <p className="font-ui-12 text-secondary tabular-nums">
+                        {detail.versions.length} version(s) · {detail.commentCount} comment(s)
+                      </p>
+                    </div>
+                  ),
+                },
+                {
+                  value: 'comments',
+                  label: `Comments (${detail.commentCount})`,
+                  content: (
+                    <CommentThreadPanel
+                      targetType="artifact"
+                      targetId={detail.id}
+                      isClientView={!detail.permissions.canViewInternal}
+                      canComment={detail.permissions.canComment}
+                      canCommentInternal={detail.permissions.canCommentInternal}
+                    />
+                  ),
+                },
+              ]}
+            />
           </div>
         ) : null}
       </SlideOver>

@@ -1,14 +1,22 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { ApiError, apiFetch } from '../lib/api';
 import type {
+  AlertCommentsResponse,
   AlertDetailResponse,
+  ArtifactCommentsResponse,
   ArtifactDetailResponse,
   ArtifactVersionResponse,
   CategoryDashboardResponse,
   ClientDashboardResponse,
   ClientsListResponse,
+  CommentItemDto,
+  CreateCommentRequest,
+  CreateCommentResponse,
+  CriterionToggleRequest,
+  CriterionToggleResponse,
   HomeResponse,
+  MentionablesResponse,
   ModuleCoverageResponse,
   ModuleOverviewResponse,
   PhaseApprovalsResponse,
@@ -30,7 +38,15 @@ import type {
   ProjectMembersResponse,
   ProjectStructureResponse,
   ProjectWorkspaceResponse,
+  ResetDemoStartResponse,
+  ResetDemoStatusResponse,
+  TaskStatusRequest,
+  TaskStatusResponse,
+  UpdateCommentRequest,
+  UpdateCommentResponse,
 } from './types';
+
+const POLL_MS = 15_000;
 
 function useToken() {
   const { session, me } = useAuth();
@@ -46,6 +62,7 @@ export function useHomeQuery() {
     queryKey: ['home', scopeKey],
     enabled: Boolean(token),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<HomeResponse>('/home', { token }),
   });
 }
@@ -56,6 +73,7 @@ export function useProjectStructureQuery(projectId: string | undefined) {
     queryKey: ['project-structure', scopeKey, projectId],
     enabled: Boolean(token && projectId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<ProjectStructureResponse>(`/projects/${encodeURIComponent(projectId!)}/structure`, { token }),
   });
 }
@@ -66,6 +84,7 @@ export function useProjectDashboardQuery(projectId: string | undefined) {
     queryKey: ['project-dashboard', scopeKey, projectId],
     enabled: Boolean(token && projectId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<ProjectDashboardResponse>(`/projects/${encodeURIComponent(projectId!)}/dashboard`, { token }),
   });
 }
@@ -76,6 +95,7 @@ export function useCategoryDashboardQuery(categoryId: string | undefined) {
     queryKey: ['category-dashboard', scopeKey, categoryId],
     enabled: Boolean(token && categoryId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () =>
       apiFetch<CategoryDashboardResponse>(`/categories/${encodeURIComponent(categoryId!)}/dashboard`, { token }),
   });
@@ -87,6 +107,7 @@ export function useModuleOverviewQuery(moduleId: string | undefined) {
     queryKey: ['module-overview', scopeKey, moduleId],
     enabled: Boolean(token && moduleId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<ModuleOverviewResponse>(`/modules/${encodeURIComponent(moduleId!)}/overview`, { token }),
   });
 }
@@ -97,6 +118,7 @@ export function usePhaseDetailQuery(phaseId: string | undefined) {
     queryKey: ['phase-detail', scopeKey, phaseId],
     enabled: Boolean(token && phaseId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<PhaseDetailResponse>(`/phases/${encodeURIComponent(phaseId!)}`, { token }),
   });
 }
@@ -107,6 +129,7 @@ export function usePhaseTasksQuery(phaseId: string | undefined, enabled = true) 
     queryKey: ['phase-tasks', scopeKey, phaseId],
     enabled: Boolean(token && phaseId && enabled),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<PhaseTasksResponse>(`/phases/${encodeURIComponent(phaseId!)}/tasks?limit=200`, { token }),
   });
 }
@@ -117,6 +140,7 @@ export function usePhaseCriteriaQuery(phaseId: string | undefined, enabled = tru
     queryKey: ['phase-criteria', scopeKey, phaseId],
     enabled: Boolean(token && phaseId && enabled),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<PhaseCriteriaResponse>(`/phases/${encodeURIComponent(phaseId!)}/criteria`, { token }),
   });
 }
@@ -157,6 +181,7 @@ export function usePhaseCommentsQuery(phaseId: string | undefined, enabled = tru
     queryKey: ['phase-comments', scopeKey, phaseId],
     enabled: Boolean(token && phaseId && enabled),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () => apiFetch<PhaseCommentsResponse>(`/phases/${encodeURIComponent(phaseId!)}/comments`, { token }),
   });
 }
@@ -302,6 +327,7 @@ export function useProjectAlertsQuery(
     queryKey: ['project-alerts', scopeKey, projectId, qs],
     enabled: Boolean(token && projectId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () =>
       apiFetch<ProjectAlertsResponse>(`/projects/${encodeURIComponent(projectId!)}/alerts?${qs}`, { token }),
   });
@@ -344,6 +370,7 @@ export function useProjectLibraryQuery(
     queryKey: ['project-library', scopeKey, projectId, qs],
     enabled: Boolean(token && projectId),
     placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
     queryFn: () =>
       apiFetch<ProjectLibraryResponse>(`/projects/${encodeURIComponent(projectId!)}/library?${qs}`, { token }),
   });
@@ -367,5 +394,228 @@ export function useClientDashboardQuery(clientId: string | undefined, enabled = 
     placeholderData: keepPreviousData,
     queryFn: () =>
       apiFetch<ClientDashboardResponse>(`/clients/${encodeURIComponent(clientId!)}/dashboard`, { token }),
+  });
+}
+
+// Step 7A: comments for artifacts/alerts, mentionables, reset status & mutations
+
+export function useArtifactCommentsQuery(artifactId: string | undefined, enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ArtifactCommentsResponse, ApiError>({
+    queryKey: ['artifact-comments', scopeKey, artifactId],
+    enabled: Boolean(token && artifactId && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () =>
+      apiFetch<ArtifactCommentsResponse>(`/artifacts/${encodeURIComponent(artifactId!)}/comments`, { token }),
+  });
+}
+
+export function useAlertCommentsQuery(alertId: string | undefined, enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<AlertCommentsResponse, ApiError>({
+    queryKey: ['alert-comments', scopeKey, alertId],
+    enabled: Boolean(token && alertId && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () =>
+      apiFetch<AlertCommentsResponse>(`/alerts/${encodeURIComponent(alertId!)}/comments`, { token }),
+  });
+}
+
+export function useMentionablesQuery(
+  targetType: 'phase_instance' | 'artifact' | 'alert',
+  targetId: string | undefined,
+  visibility: 'internal' | 'shared',
+  enabled = true
+) {
+  const { token, scopeKey } = useToken();
+  return useQuery<MentionablesResponse, ApiError>({
+    queryKey: ['mentionables', scopeKey, targetType, targetId, visibility],
+    enabled: Boolean(token && targetId && enabled),
+    queryFn: () =>
+      apiFetch<MentionablesResponse>(
+        `/mentionables?targetType=${encodeURIComponent(targetType)}&targetId=${encodeURIComponent(targetId!)}&visibility=${encodeURIComponent(visibility)}`,
+        { token }
+      ),
+  });
+}
+
+export function useResetDemoStatusQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ResetDemoStatusResponse, ApiError>({
+    queryKey: ['reset-demo-status', scopeKey],
+    enabled: Boolean(token && enabled),
+    refetchInterval: (q) => (q.state.data?.status === 'running' ? 1500 : false),
+    queryFn: () => apiFetch<ResetDemoStatusResponse>('/admin/reset-demo/status', { token }),
+  });
+}
+
+function invalidateRollups(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: ['home'] });
+  void qc.invalidateQueries({ queryKey: ['project-structure'] });
+  void qc.invalidateQueries({ queryKey: ['project-dashboard'] });
+  void qc.invalidateQueries({ queryKey: ['category-dashboard'] });
+  void qc.invalidateQueries({ queryKey: ['module-overview'] });
+  void qc.invalidateQueries({ queryKey: ['phase-detail'] });
+}
+
+export function useUpdateTaskStatusMutation(phaseId: string) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<TaskStatusResponse, ApiError, { taskId: string; body: TaskStatusRequest }>({
+    mutationFn: ({ taskId, body }) =>
+      apiFetch<TaskStatusResponse>(`/tasks/${encodeURIComponent(taskId)}/status`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-tasks'] });
+      void qc.invalidateQueries({ queryKey: ['phase-detail'] });
+      void qc.invalidateQueries({ queryKey: ['phase-history'] });
+      invalidateRollups(qc);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-tasks', undefined, phaseId] });
+    },
+  });
+}
+
+export function useToggleCriterionMutation(phaseId: string) {
+  const { token, scopeKey } = useToken();
+  const qc = useQueryClient();
+  const key = ['phase-criteria', scopeKey, phaseId];
+  return useMutation<
+    CriterionToggleResponse,
+    ApiError,
+    { criterionId: string; body: CriterionToggleRequest },
+    { prev?: PhaseCriteriaResponse }
+  >({
+    mutationFn: ({ criterionId, body }) =>
+      apiFetch<CriterionToggleResponse>(`/criteria/${encodeURIComponent(criterionId)}/toggle`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onMutate: async ({ criterionId, body }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<PhaseCriteriaResponse>(key);
+      if (prev) {
+        qc.setQueryData<PhaseCriteriaResponse>(key, {
+          ...prev,
+          items: prev.items.map((c) => (c.id === criterionId ? { ...c, isMet: body.isMet } : c)),
+        });
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) {
+        qc.setQueryData<PhaseCriteriaResponse>(key, ctx.prev);
+      }
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-criteria'] });
+      void qc.invalidateQueries({ queryKey: ['phase-history'] });
+      invalidateRollups(qc);
+    },
+  });
+}
+
+export function useCreateCommentMutation(
+  targetType: 'phase_instance' | 'artifact' | 'alert',
+  targetId: string
+) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  const path =
+    targetType === 'phase_instance'
+      ? `/phases/${encodeURIComponent(targetId)}/comments`
+      : targetType === 'artifact'
+      ? `/artifacts/${encodeURIComponent(targetId)}/comments`
+      : `/alerts/${encodeURIComponent(targetId)}/comments`;
+  return useMutation<CreateCommentResponse, ApiError, CreateCommentRequest>({
+    mutationFn: (body) =>
+      apiFetch<CreateCommentResponse>(path, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-detail'] });
+      void qc.invalidateQueries({ queryKey: ['alert-comments'] });
+      invalidateRollups(qc);
+    },
+  });
+}
+
+export function useUpdateCommentMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<UpdateCommentResponse, ApiError, { commentId: string; body: UpdateCommentRequest }>({
+    mutationFn: ({ commentId, body }) =>
+      apiFetch<UpdateCommentResponse>(`/comments/${encodeURIComponent(commentId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-comments'] });
+      void qc.invalidateQueries({ queryKey: ['alert-comments'] });
+    },
+  });
+}
+
+export function useDeleteCommentMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CommentItemDto, ApiError, { commentId: string; version?: number }>({
+    mutationFn: ({ commentId, version }) =>
+      apiFetch<CommentItemDto>(
+        `/comments/${encodeURIComponent(commentId)}${version !== undefined ? `?version=${version}` : ''}`,
+        { method: 'DELETE', token }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-detail'] });
+      void qc.invalidateQueries({ queryKey: ['alert-comments'] });
+    },
+  });
+}
+
+export function useResolveCommentMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CommentItemDto, ApiError, { commentId: string; resolved: boolean; version?: number }>({
+    mutationFn: ({ commentId, resolved, version }) =>
+      apiFetch<CommentItemDto>(
+        `/comments/${encodeURIComponent(commentId)}/${resolved ? 'resolve' : 'unresolve'}`,
+        { method: 'POST', token, body: version !== undefined ? { version } : {} }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['phase-comments'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-comments'] });
+      void qc.invalidateQueries({ queryKey: ['alert-comments'] });
+    },
+  });
+}
+
+export function useStartResetDemoMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ResetDemoStartResponse, ApiError, { confirmation: 'RESET' }>({
+    mutationFn: (body) =>
+      apiFetch<ResetDemoStartResponse>('/admin/reset-demo', {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: (data) => {
+      qc.setQueriesData<ResetDemoStatusResponse>({ queryKey: ['reset-demo-status'] }, data);
+    },
   });
 }

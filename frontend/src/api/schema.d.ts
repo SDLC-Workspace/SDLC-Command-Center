@@ -37,6 +37,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/db": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1159,8 +1192,21 @@ export interface paths {
                                 startDate: string | null;
                                 dueDate: string | null;
                                 completedAt: string | null;
+                                reviewOn: string | null;
+                                blockedOn: string | null;
+                                note: string | null;
+                                blocker: string | null;
+                                holdReason: string | null;
                                 estHours: number | null;
                                 actHours: number | null;
+                                version: number;
+                                dependencies: {
+                                    id: string;
+                                    code: string | null;
+                                    title: string;
+                                    /** @enum {string} */
+                                    status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                }[];
                             }[];
                             nextCursor: string | null;
                             /** @enum {string|null} */
@@ -1209,12 +1255,16 @@ export interface paths {
                                 code: string | null;
                                 position: number;
                                 text: string;
+                                /** @enum {string} */
+                                kind: "manual" | "approval" | "derived";
                                 required: boolean;
                                 isMet: boolean;
                                 /** @enum {string|null} */
                                 metSource: "manual" | "approval" | "derived" | null;
+                                metByName: string | null;
                                 metAt: string | null;
                                 evidenceNote: string | null;
+                                version: number;
                             }[];
                             /** @enum {string|null} */
                             reason: "no_data" | "no_shared_items" | null;
@@ -1444,7 +1494,17 @@ export interface paths {
                                 visibility: "internal" | "shared";
                                 postedDate: string | null;
                                 authorName: string | null;
+                                authorCode: string | null;
                                 authorRole: string | null;
+                                authorIsAdmin: boolean;
+                                resolvedAt: string | null;
+                                editedAt: string | null;
+                                deletedAt: string | null;
+                                isDeleted: boolean;
+                                version: number;
+                                canEdit: boolean;
+                                canDelete: boolean;
+                                canResolve: boolean;
                             }[];
                             /** @enum {string|null} */
                             reason: "no_data" | "no_shared_items" | null;
@@ -1454,7 +1514,59 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Create a threaded comment or reply on a phase */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        /** Format: uuid */
+                        parentId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2057,7 +2169,7 @@ export interface paths {
                 query?: {
                     limit?: number;
                     cursor?: string;
-                    type?: string;
+                    type?: "document" | "file" | "link" | "design_file";
                     phase?: string;
                     module?: string;
                     status?: string;
@@ -2247,6 +2359,767 @@ export interface paths {
                                 canShare: boolean;
                                 canViewInternal: boolean;
                             };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update task status with D-46 transition rules, soft dependency gate, and optimistic concurrency */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                        version: number;
+                        note?: string;
+                        blocker?: string;
+                        holdReason?: string;
+                        reason?: string;
+                        confirmOverlap?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            title: string;
+                            /** @enum {string} */
+                            status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            priority: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            assigneeName: string | null;
+                            reviewerName: string | null;
+                            startDate: string | null;
+                            dueDate: string | null;
+                            completedAt: string | null;
+                            reviewOn: string | null;
+                            blockedOn: string | null;
+                            note: string | null;
+                            blocker: string | null;
+                            holdReason: string | null;
+                            estHours: number | null;
+                            actHours: number | null;
+                            version: number;
+                            dependencies: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/criteria/{id}/toggle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Toggle a manual exit criterion with optimistic concurrency */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        isMet: boolean;
+                        version: number;
+                        note?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            position: number;
+                            text: string;
+                            /** @enum {string} */
+                            kind: "manual" | "approval" | "derived";
+                            required: boolean;
+                            isMet: boolean;
+                            /** @enum {string|null} */
+                            metSource: "manual" | "approval" | "derived" | null;
+                            metByName: string | null;
+                            metAt: string | null;
+                            evidenceNote: string | null;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artifacts/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Threaded comments for an artifact (visibility filtered) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                parentCommentId: string | null;
+                                body: string;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                postedDate: string | null;
+                                authorName: string | null;
+                                authorCode: string | null;
+                                authorRole: string | null;
+                                authorIsAdmin: boolean;
+                                resolvedAt: string | null;
+                                editedAt: string | null;
+                                deletedAt: string | null;
+                                isDeleted: boolean;
+                                version: number;
+                                canEdit: boolean;
+                                canDelete: boolean;
+                                canResolve: boolean;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a threaded comment or reply on an artifact */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        /** Format: uuid */
+                        parentId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Threaded comments for an alert (clients see shared alerts only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                parentCommentId: string | null;
+                                body: string;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                postedDate: string | null;
+                                authorName: string | null;
+                                authorCode: string | null;
+                                authorRole: string | null;
+                                authorIsAdmin: boolean;
+                                resolvedAt: string | null;
+                                editedAt: string | null;
+                                deletedAt: string | null;
+                                isDeleted: boolean;
+                                version: number;
+                                canEdit: boolean;
+                                canDelete: boolean;
+                                canResolve: boolean;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Create a threaded comment or reply on an alert */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        /** Format: uuid */
+                        parentId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete a comment (author, PM, or Platform Admin) */
+        delete: {
+            parameters: {
+                query?: {
+                    version?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Edit a comment (author only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        body: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/comments/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve a comment thread (thread author or team) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": unknown | {
+                        version?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/comments/{id}/unresolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unresolve a comment thread (thread author or team) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": unknown | {
+                        version?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            parentCommentId: string | null;
+                            body: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            postedDate: string | null;
+                            authorName: string | null;
+                            authorCode: string | null;
+                            authorRole: string | null;
+                            authorIsAdmin: boolean;
+                            resolvedAt: string | null;
+                            editedAt: string | null;
+                            deletedAt: string | null;
+                            isDeleted: boolean;
+                            version: number;
+                            canEdit: boolean;
+                            canDelete: boolean;
+                            canResolve: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mentionables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List members allowed to view and be mentioned on a target thread */
+        get: {
+            parameters: {
+                query: {
+                    targetType: "phase_instance" | "artifact" | "alert";
+                    targetId: string;
+                    visibility?: "internal" | "shared";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                /** @enum {string} */
+                                role: "platform_admin" | "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                                roleLabel: string | null;
+                                email: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reset-demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reset demo business data to committed seed bundle (Platform Admin without persona only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        confirmation: "RESET";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            jobId: string | null;
+                            /** @enum {string} */
+                            status: "idle" | "running" | "succeeded" | "failed";
+                            startedAt: string | null;
+                            finishedAt: string | null;
+                            error: string | null;
+                            reconciliation: {
+                                totalChecks: number;
+                                passed: number;
+                                failed: number;
+                            } | null;
+                            businessChecksum: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reset-demo/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get background demo reset job status (Platform Admin without persona only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            jobId: string | null;
+                            /** @enum {string} */
+                            status: "idle" | "running" | "succeeded" | "failed";
+                            startedAt: string | null;
+                            finishedAt: string | null;
+                            error: string | null;
+                            reconciliation: {
+                                totalChecks: number;
+                                passed: number;
+                                failed: number;
+                            } | null;
+                            businessChecksum: string | null;
                         };
                     };
                 };

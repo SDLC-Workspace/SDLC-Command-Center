@@ -25,6 +25,15 @@
         }
       }
     },
+    "/api/v1/health/db": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/me": {
       "get": {
         "responses": {
@@ -3183,6 +3192,26 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "reviewOn": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "blockedOn": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "blocker": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "holdReason": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "estHours": {
                             "type": "number",
                             "nullable": true
@@ -3190,6 +3219,46 @@
                           "actHours": {
                             "type": "number",
                             "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "dependencies": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "code": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "not_started",
+                                    "to_do",
+                                    "in_progress",
+                                    "under_review",
+                                    "blocked",
+                                    "completed",
+                                    "on_hold"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "code",
+                                "title",
+                                "status"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -3204,8 +3273,15 @@
                           "startDate",
                           "dueDate",
                           "completedAt",
+                          "reviewOn",
+                          "blockedOn",
+                          "note",
+                          "blocker",
+                          "holdReason",
                           "estHours",
-                          "actHours"
+                          "actHours",
+                          "version",
+                          "dependencies"
                         ],
                         "additionalProperties": false
                       }
@@ -3279,6 +3355,14 @@
                           "text": {
                             "type": "string"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "approval",
+                              "derived"
+                            ]
+                          },
                           "required": {
                             "type": "boolean"
                           },
@@ -3294,6 +3378,10 @@
                             ],
                             "nullable": true
                           },
+                          "metByName": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "metAt": {
                             "type": "string",
                             "nullable": true
@@ -3301,6 +3389,9 @@
                           "evidenceNote": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -3308,11 +3399,14 @@
                           "code",
                           "position",
                           "text",
+                          "kind",
                           "required",
                           "isMet",
                           "metSource",
+                          "metByName",
                           "metAt",
-                          "evidenceNote"
+                          "evidenceNote",
+                          "version"
                         ],
                         "additionalProperties": false
                       }
@@ -3797,9 +3891,43 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "authorCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "authorRole": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "authorIsAdmin": {
+                            "type": "boolean"
+                          },
+                          "resolvedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "editedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "deletedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isDeleted": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "canEdit": {
+                            "type": "boolean"
+                          },
+                          "canDelete": {
+                            "type": "boolean"
+                          },
+                          "canResolve": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -3810,7 +3938,17 @@
                           "visibility",
                           "postedDate",
                           "authorName",
-                          "authorRole"
+                          "authorCode",
+                          "authorRole",
+                          "authorIsAdmin",
+                          "resolvedAt",
+                          "editedAt",
+                          "deletedAt",
+                          "isDeleted",
+                          "version",
+                          "canEdit",
+                          "canDelete",
+                          "canResolve"
                         ],
                         "additionalProperties": false
                       }
@@ -3827,6 +3965,158 @@
                   "required": [
                     "items",
                     "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a threaded comment or reply on a phase",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
                   ],
                   "additionalProperties": false
                 }
@@ -5198,7 +5488,12 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1
+              "enum": [
+                "document",
+                "file",
+                "link",
+                "design_file"
+              ]
             },
             "in": "query",
             "name": "type",
@@ -5826,6 +6121,1815 @@
                     "assigneeName",
                     "events",
                     "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}/status": {
+      "patch": {
+        "summary": "Update task status with D-46 transition rules, soft dependency gate, and optimistic concurrency",
+        "tags": [
+          "Writes - Tasks"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "not_started",
+                      "to_do",
+                      "in_progress",
+                      "under_review",
+                      "blocked",
+                      "completed",
+                      "on_hold"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "blocker": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "holdReason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "confirmOverlap": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "status",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "completedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blockedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blocker": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "holdReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "estHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "actHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "to_do",
+                              "in_progress",
+                              "under_review",
+                              "blocked",
+                              "completed",
+                              "on_hold"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "status",
+                    "priority",
+                    "visibility",
+                    "assigneeName",
+                    "reviewerName",
+                    "startDate",
+                    "dueDate",
+                    "completedAt",
+                    "reviewOn",
+                    "blockedOn",
+                    "note",
+                    "blocker",
+                    "holdReason",
+                    "estHours",
+                    "actHours",
+                    "version",
+                    "dependencies"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/criteria/{id}/toggle": {
+      "post": {
+        "summary": "Toggle a manual exit criterion with optimistic concurrency",
+        "tags": [
+          "Writes - Criteria"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isMet": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "isMet",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "isMet": {
+                      "type": "boolean"
+                    },
+                    "metSource": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ],
+                      "nullable": true
+                    },
+                    "metByName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "metAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "evidenceNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "position",
+                    "text",
+                    "kind",
+                    "required",
+                    "isMet",
+                    "metSource",
+                    "metByName",
+                    "metAt",
+                    "evidenceNote",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/{id}/comments": {
+      "get": {
+        "summary": "Threaded comments for an artifact (visibility filtered)",
+        "tags": [
+          "Artifacts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "parentCommentId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "internal",
+                              "shared"
+                            ]
+                          },
+                          "postedDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorRole": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorIsAdmin": {
+                            "type": "boolean"
+                          },
+                          "resolvedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "editedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "deletedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isDeleted": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "canEdit": {
+                            "type": "boolean"
+                          },
+                          "canDelete": {
+                            "type": "boolean"
+                          },
+                          "canResolve": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "parentCommentId",
+                          "body",
+                          "visibility",
+                          "postedDate",
+                          "authorName",
+                          "authorCode",
+                          "authorRole",
+                          "authorIsAdmin",
+                          "resolvedAt",
+                          "editedAt",
+                          "deletedAt",
+                          "isDeleted",
+                          "version",
+                          "canEdit",
+                          "canDelete",
+                          "canResolve"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "no_data",
+                        "no_shared_items"
+                      ],
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a threaded comment or reply on an artifact",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/comments": {
+      "get": {
+        "summary": "Threaded comments for an alert (clients see shared alerts only)",
+        "tags": [
+          "Alerts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "parentCommentId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "internal",
+                              "shared"
+                            ]
+                          },
+                          "postedDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorRole": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "authorIsAdmin": {
+                            "type": "boolean"
+                          },
+                          "resolvedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "editedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "deletedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "isDeleted": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "canEdit": {
+                            "type": "boolean"
+                          },
+                          "canDelete": {
+                            "type": "boolean"
+                          },
+                          "canResolve": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "parentCommentId",
+                          "body",
+                          "visibility",
+                          "postedDate",
+                          "authorName",
+                          "authorCode",
+                          "authorRole",
+                          "authorIsAdmin",
+                          "resolvedAt",
+                          "editedAt",
+                          "deletedAt",
+                          "isDeleted",
+                          "version",
+                          "canEdit",
+                          "canDelete",
+                          "canResolve"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "no_data",
+                        "no_shared_items"
+                      ],
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a threaded comment or reply on an alert",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{id}": {
+      "patch": {
+        "summary": "Edit a comment (author only)",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "body",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Soft-delete a comment (author, PM, or Platform Admin)",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "version",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{id}/resolve": {
+      "post": {
+        "summary": "Resolve a comment thread (thread author or team)",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "not": {}
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/comments/{id}/unresolve": {
+      "post": {
+        "summary": "Unresolve a comment thread (thread author or team)",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "not": {}
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "parentCommentId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "postedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorRole": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "authorIsAdmin": {
+                      "type": "boolean"
+                    },
+                    "resolvedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "editedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "deletedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isDeleted": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canDelete": {
+                      "type": "boolean"
+                    },
+                    "canResolve": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "parentCommentId",
+                    "body",
+                    "visibility",
+                    "postedDate",
+                    "authorName",
+                    "authorCode",
+                    "authorRole",
+                    "authorIsAdmin",
+                    "resolvedAt",
+                    "editedAt",
+                    "deletedAt",
+                    "isDeleted",
+                    "version",
+                    "canEdit",
+                    "canDelete",
+                    "canResolve"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/mentionables": {
+      "get": {
+        "summary": "List members allowed to view and be mentioned on a target thread",
+        "tags": [
+          "Writes - Comments"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "phase_instance",
+                "artifact",
+                "alert"
+              ]
+            },
+            "in": "query",
+            "name": "targetType",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "targetId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "internal",
+                "shared"
+              ],
+              "default": "shared"
+            },
+            "in": "query",
+            "name": "visibility",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "platform_admin",
+                              "project_manager",
+                              "developer",
+                              "tester",
+                              "designer",
+                              "client_approver",
+                              "client_viewer"
+                            ]
+                          },
+                          "roleLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "email": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "role",
+                          "roleLabel",
+                          "email"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reset-demo": {
+      "post": {
+        "summary": "Reset demo business data to committed seed bundle (Platform Admin without persona only)",
+        "tags": [
+          "Admin"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string",
+                    "enum": [
+                      "RESET"
+                    ]
+                  }
+                },
+                "required": [
+                  "confirmation"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "idle",
+                        "running",
+                        "succeeded",
+                        "failed"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "finishedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reconciliation": {
+                      "type": "object",
+                      "properties": {
+                        "totalChecks": {
+                          "type": "integer"
+                        },
+                        "passed": {
+                          "type": "integer"
+                        },
+                        "failed": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "totalChecks",
+                        "passed",
+                        "failed"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "businessChecksum": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "jobId",
+                    "status",
+                    "startedAt",
+                    "finishedAt",
+                    "error",
+                    "reconciliation",
+                    "businessChecksum"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/reset-demo/status": {
+      "get": {
+        "summary": "Get background demo reset job status (Platform Admin without persona only)",
+        "tags": [
+          "Admin"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "idle",
+                        "running",
+                        "succeeded",
+                        "failed"
+                      ]
+                    },
+                    "startedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "finishedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reconciliation": {
+                      "type": "object",
+                      "properties": {
+                        "totalChecks": {
+                          "type": "integer"
+                        },
+                        "passed": {
+                          "type": "integer"
+                        },
+                        "failed": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "totalChecks",
+                        "passed",
+                        "failed"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "businessChecksum": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "jobId",
+                    "status",
+                    "startedAt",
+                    "finishedAt",
+                    "error",
+                    "reconciliation",
+                    "businessChecksum"
                   ],
                   "additionalProperties": false
                 }

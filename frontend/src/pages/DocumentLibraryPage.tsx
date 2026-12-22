@@ -114,14 +114,7 @@ export function DocumentLibraryPage() {
     c.modules.map((m) => ({ value: m.code ?? m.id, label: m.name }))
   );
   const statuses = [...new Set(rawItems.map((i) => i.status).filter((s): s is string => Boolean(s)))];
-  const types = [
-    'document',
-    'requirement',
-    'user_story',
-    'design_element',
-    'release',
-    ...(!isClientView ? ['test_case', 'defect', 'pull_request', 'change_request', 'incident'] : []),
-  ];
+  const types = ['document', 'file', 'link', 'design_file'];
 
   return (
     <WorkspaceLayout
@@ -138,7 +131,7 @@ export function DocumentLibraryPage() {
         <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
           <div className="flex flex-col gap-[var(--space-4)]">
             <h1 className="font-h1 text-ink">{LABELS.documentLibrary}</h1>
-            <p className="font-ui-16 text-secondary">Every artifact and document in this project.</p>
+            <p className="font-ui-16 text-secondary">Documents, uploaded files, links, and design files in this project.</p>
           </div>
           {!routeProjectId && detailedProjects.length > 1 && (
             <div className="w-[240px]">

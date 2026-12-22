@@ -1,11 +1,47 @@
 /**
- * API response types derived strictly from generated OpenAPI types (frontend/src/api/schema.d.ts).
+ * API request & response types derived strictly from generated OpenAPI types (frontend/src/api/schema.d.ts).
  * Never hand-duplicate backend DTO shapes here.
  */
 import type { paths } from './schema';
 
 type Json200<P extends keyof paths> = paths[P] extends {
   get: { responses: { 200: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
+type PostJsonBody<P extends keyof paths> = paths[P] extends {
+  post: { requestBody: { content: { 'application/json': infer T } } };
+}
+  ? T
+  : never;
+
+type PatchJsonBody<P extends keyof paths> = paths[P] extends {
+  patch: { requestBody: { content: { 'application/json': infer T } } };
+}
+  ? T
+  : never;
+
+type Post200<P extends keyof paths> = paths[P] extends {
+  post: { responses: { 200: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
+type Post201<P extends keyof paths> = paths[P] extends {
+  post: { responses: { 201: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
+type Post202<P extends keyof paths> = paths[P] extends {
+  post: { responses: { 202: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
+type Patch200<P extends keyof paths> = paths[P] extends {
+  patch: { responses: { 200: { content: { 'application/json': infer T } } } };
 }
   ? T
   : never;
@@ -37,7 +73,26 @@ export type ProjectBudgetResponse = Json200<'/api/v1/projects/{id}/budget'>;
 export type ProjectMeetingsResponse = Json200<'/api/v1/projects/{id}/meetings'>;
 export type ArtifactDetailResponse = Json200<'/api/v1/artifacts/{id}'>;
 export type ArtifactVersionResponse = Json200<'/api/v1/artifacts/{id}/versions/{n}'>;
+export type ArtifactCommentsResponse = Json200<'/api/v1/artifacts/{id}/comments'>;
 export type ProjectLibraryResponse = Json200<'/api/v1/projects/{id}/library'>;
 export type ProjectAlertsResponse = Json200<'/api/v1/projects/{id}/alerts'>;
 export type AlertDetailResponse = Json200<'/api/v1/alerts/{id}'>;
+export type AlertCommentsResponse = Json200<'/api/v1/alerts/{id}/comments'>;
+export type MentionablesResponse = Json200<'/api/v1/mentionables'>;
+export type ResetDemoStatusResponse = Json200<'/api/v1/admin/reset-demo/status'>;
 
+// Derived item & mutation types
+export type TaskItem = PhaseTasksResponse['items'][number];
+export type CriterionItem = PhaseCriteriaResponse['items'][number];
+export type CommentItemDto = PhaseCommentsResponse['items'][number];
+export type MentionableItem = MentionablesResponse['items'][number];
+
+export type TaskStatusRequest = PatchJsonBody<'/api/v1/tasks/{id}/status'>;
+export type TaskStatusResponse = Patch200<'/api/v1/tasks/{id}/status'>;
+export type CriterionToggleRequest = PostJsonBody<'/api/v1/criteria/{id}/toggle'>;
+export type CriterionToggleResponse = Post200<'/api/v1/criteria/{id}/toggle'>;
+export type CreateCommentRequest = PostJsonBody<'/api/v1/phases/{id}/comments'>;
+export type CreateCommentResponse = Post201<'/api/v1/phases/{id}/comments'>;
+export type UpdateCommentRequest = PatchJsonBody<'/api/v1/comments/{id}'>;
+export type UpdateCommentResponse = Patch200<'/api/v1/comments/{id}'>;
+export type ResetDemoStartResponse = Post202<'/api/v1/admin/reset-demo'>;

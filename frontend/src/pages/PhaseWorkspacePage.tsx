@@ -165,9 +165,16 @@ export function PhaseWorkspacePage() {
         return <TasksTab phaseId={phaseDetail.id} demoDate={modData.demoDate} canEdit={canEdit} />;
       case 'criteria':
       case 'checklist':
-        return <ExitCriteriaTab phaseId={phaseDetail.id} canEdit={canEdit} />;
+        return <ExitCriteriaTab phaseId={phaseDetail.id} phaseStatus={phaseDetail.status} canEdit={canEdit} />;
       case 'discussion':
-        return <DiscussionTab phaseId={phaseDetail.id} isClientView={isClientView} />;
+        return (
+          <DiscussionTab
+            phaseId={phaseDetail.id}
+            isClientView={isClientView}
+            canComment={phaseDetail.permissions.canComment}
+            canCommentInternal={phaseDetail.permissions.canCommentInternal}
+          />
+        );
       case 'approvals':
       case 'uat':
         return <ApprovalsTab phaseId={phaseDetail.id} canApprove={canApprove} />;

@@ -1,29 +1,32 @@
 import { Fragment, useState } from 'react';
+import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Check, ChevronDown, ChevronRight, Clock, Lock, Plus, TriangleAlert } from 'lucide-react';
 import {
   useArtifactDetailQuery,
   useArtifactVersionQuery,
   usePhaseApprovalsQuery,
-  usePhaseCommentsQuery,
   usePhaseCriteriaQuery,
   usePhaseDocumentsQuery,
   usePhaseHistoryQuery,
   usePhaseTasksQuery,
+  useToggleCriterionMutation,
+  useUpdateTaskStatusMutation,
 } from '../../api/queries';
-import type { ModuleOverviewResponse, PhaseDetailResponse } from '../../api/types';
+import type { CriterionItem, ModuleOverviewResponse, PhaseDetailResponse, TaskItem } from '../../api/types';
+import { CommentThreadPanel } from '../../components/CommentThreadPanel';
 import {
   Button,
-  CommentItem,
   CompactDocumentCard,
+  ConflictDialog,
   CriteriaCounter,
   CriterionTypeChip,
   EmptyState,
   ErrorState,
   InlineBanner,
   MarkdownViewer,
+  ModalDialog,
   NeutralChip,
   SearchField,
-  SegmentedControl,
   SelectField,
   SkeletonCard,
   StatCard,
@@ -34,11 +37,24 @@ import {
   TableHeaderCell,
   TableHeadRow,
   TableShell,
+  TextareaField,
   UserAvatar,
   VisibilityChip,
+  useToast,
 } from '../../components/ui';
+import { ApiError } from '../../lib/api';
 import { LABELS } from '../../config/labels';
 import { formatPct, formatShortDate, isOverdue, type WorkStatus } from '../../lib/format';
+
+const NEXT_TASK_STATUSES: Record<WorkStatus, WorkStatus[]> = {
+  not_started: ['to_do', 'in_progress', 'on_hold'],
+  to_do: ['in_progress', 'on_hold', 'not_started'],
+  in_progress: ['under_review', 'blocked', 'on_hold', 'completed'],
+  under_review: ['completed', 'in_progress', 'blocked'],
+  blocked: ['in_progress', 'on_hold'],
+  on_hold: ['to_do', 'in_progress'],
+  completed: ['in_progress'],
+};
 
 export function PhaseOverviewTab({
   phaseDetail,
@@ -172,9 +188,129 @@ export function TasksTab({
   canEdit: boolean;
 }) {
   const query = usePhaseTasksQuery(phaseId);
+  const updateTask = useUpdateTaskStatusMutation(phaseId);
+  const { showToast } = useToast();
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [pendingDialog, setPendingDialog] = useState<{
+    task: TaskItem;
+    toStatus: WorkStatus;
+    field: 'note' | 'blocker' | 'holdReason' | 'reason';
+    title: string;
+    label: string;
+    placeholder: string;
+  } | null>(null);
+  const [dialogText, setDialogText] = useState('');
+  const [overlapDialog, setOverlapDialog] = useState<{
+    task: TaskItem;
+    toStatus: WorkStatus;
+    dependencies: Array<{ id: string; code: string | null; title: string; status: string }>;
+    extra: { note?: string; blocker?: string; holdReason?: string; reason?: string };
+  } | null>(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
+
+  const submitStatus = async (
+    task: TaskItem,
+    toStatus: WorkStatus,
+    extra: { note?: string; blocker?: string; holdReason?: string; reason?: string; confirmOverlap?: boolean } = {}
+  ) => {
+    try {
+      await updateTask.mutateAsync({
+        taskId: task.id,
+        body: {
+          status: toStatus,
+          version: task.version,
+          ...extra,
+        },
+      });
+      setPendingDialog(null);
+      setDialogText('');
+      setOverlapDialog(null);
+      showToast(`${task.code ?? task.title} moved to ${LABELS.statusLabels[toStatus]}.`, 'success');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setPendingDialog(null);
+        setOverlapDialog(null);
+        setConflictOpen(true);
+        return;
+      }
+      if (
+        err instanceof ApiError &&
+        err.status === 422 &&
+        typeof err.details === 'object' &&
+        err.details !== null &&
+        (err.details as Record<string, unknown>).rule === 'dependency_incomplete'
+      ) {
+        const deps = Array.isArray((err.details as Record<string, unknown>).dependencies)
+          ? ((err.details as Record<string, unknown>).dependencies as Array<{
+              id: string;
+              code: string | null;
+              title: string;
+              status: string;
+            }>)
+          : [];
+        setPendingDialog(null);
+        setOverlapDialog({ task, toStatus, dependencies: deps, extra });
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Could not update task status.', 'error');
+    }
+  };
+
+  const handleStatusSelect = (task: TaskItem, next: WorkStatus) => {
+    if (next === task.status) return;
+    if (next === 'completed') {
+      setDialogText('');
+      setPendingDialog({
+        task,
+        toStatus: next,
+        field: 'note',
+        title: `Complete ${task.code ?? 'task'}?`,
+        label: 'Completion note (required)',
+        placeholder: 'Summarize what was completed or verified...',
+      });
+      return;
+    }
+    if (next === 'blocked') {
+      setDialogText('');
+      setPendingDialog({
+        task,
+        toStatus: next,
+        field: 'blocker',
+        title: `Mark ${task.code ?? 'task'} as Blocked`,
+        label: 'Blocker (required)',
+        placeholder: 'Describe what is blocking this task...',
+      });
+      return;
+    }
+    if (next === 'on_hold') {
+      setDialogText('');
+      setPendingDialog({
+        task,
+        toStatus: next,
+        field: 'holdReason',
+        title: `Put ${task.code ?? 'task'} On Hold`,
+        label: 'Hold reason (required)',
+        placeholder: 'Explain why this task is paused...',
+      });
+      return;
+    }
+    if (task.status === 'completed' && next === 'in_progress') {
+      setDialogText('');
+      setPendingDialog({
+        task,
+        toStatus: next,
+        field: 'reason',
+        title: `Reopen ${task.code ?? 'task'}?`,
+        label: 'Reopen reason (required)',
+        placeholder: 'Explain why this completed task is being reopened...',
+      });
+      return;
+    }
+    void submitStatus(task, next);
+  };
 
   if (query.isLoading && !query.data) return <SkeletonCard rows={5} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
@@ -201,130 +337,278 @@ export function TasksTab({
   });
 
   return (
-    <SurfaceCard padding="md">
-      <div className="flex flex-wrap items-center gap-[12px]">
-        <div className="min-w-[220px] flex-1">
-          <SearchField
-            ariaLabel={`Search ${LABELS.tasksTab.toLowerCase()}`}
-            placeholder={`Search ${LABELS.tasksTab.toLowerCase()}...`}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    <>
+      <SurfaceCard padding="md">
+        <div className="flex flex-wrap items-center gap-[12px]">
+          <div className="min-w-[220px] flex-1">
+            <SearchField
+              ariaLabel={`Search ${LABELS.tasksTab.toLowerCase()}`}
+              placeholder={`Search ${LABELS.tasksTab.toLowerCase()}...`}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="w-[180px]">
+            <SelectField
+              ariaLabel="Filter by status"
+              value={statusFilter}
+              onValueChange={setStatusFilter}
+              options={[
+                { value: 'all', label: 'All statuses' },
+                { value: 'to_do', label: LABELS.statusLabels.to_do },
+                { value: 'in_progress', label: LABELS.statusLabels.in_progress },
+                { value: 'under_review', label: LABELS.statusLabels.under_review },
+                { value: 'blocked', label: LABELS.statusLabels.blocked },
+                { value: 'completed', label: LABELS.statusLabels.completed },
+                { value: 'on_hold', label: LABELS.statusLabels.on_hold },
+                { value: 'not_started', label: LABELS.statusLabels.not_started },
+              ]}
+            />
+          </div>
+          {canEdit && (
+            <Button
+              variant="primary"
+              leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+              tooltip={LABELS.writeDisabledTooltip}
+              aria-disabled="true"
+            >
+              Add task
+            </Button>
+          )}
         </div>
-        <div className="w-[180px]">
-          <SelectField
-            ariaLabel="Filter by status"
-            value={statusFilter}
-            onValueChange={setStatusFilter}
-            options={[
-              { value: 'all', label: 'All statuses' },
-              { value: 'to_do', label: LABELS.statusLabels.to_do },
-              { value: 'in_progress', label: LABELS.statusLabels.in_progress },
-              { value: 'under_review', label: LABELS.statusLabels.under_review },
-              { value: 'blocked', label: LABELS.statusLabels.blocked },
-              { value: 'completed', label: LABELS.statusLabels.completed },
-              { value: 'on_hold', label: LABELS.statusLabels.on_hold },
-              { value: 'not_started', label: LABELS.statusLabels.not_started },
-            ]}
-          />
-        </div>
-        {canEdit && (
-          <Button
-            variant="primary"
-            leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
-            tooltip={LABELS.writeDisabledTooltip}
-            aria-disabled="true"
-          >
-            Add task
-          </Button>
-        )}
-      </div>
 
-      <TableShell caption={LABELS.tasksTab}>
-        <thead>
-          <TableHeadRow>
-            <TableHeaderCell>Key</TableHeaderCell>
-            <TableHeaderCell>Task</TableHeaderCell>
-            <TableHeaderCell>Assignee</TableHeaderCell>
-            <TableHeaderCell>Due date</TableHeaderCell>
-            <TableHeaderCell>Status</TableHeaderCell>
-            <TableHeaderCell>Hours</TableHeaderCell>
-          </TableHeadRow>
-        </thead>
-        <tbody>
-          {filtered.map((t) => {
-            const overdue = isOverdue(t.dueDate, demoDate) && t.status !== 'completed';
-            const open = expandedId === t.id;
-            return (
-              <Fragment key={t.id}>
-                <TableBodyRow selected={open}>
-                  <TableCell className="whitespace-nowrap font-ui-12 text-secondary tabular-nums">
-                    <button
-                      type="button"
-                      onClick={() => setExpandedId(open ? null : t.id)}
-                      className="inline-flex items-center gap-[4px] hover:text-ink"
-                    >
-                      {open ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronRight size={14} strokeWidth={1.5} />}
-                      <span>{t.code ?? '–'}</span>
-                    </button>
-                  </TableCell>
-                  <TableCell className="font-medium text-ink">{t.title}</TableCell>
-                  <TableCell>
-                    {t.assigneeName ? (
-                      <span className="inline-flex items-center gap-[var(--space-8)] whitespace-nowrap">
-                        <UserAvatar name={t.assigneeName} size={24} />
-                        <span>{t.assigneeName}</span>
+        <TableShell caption={LABELS.tasksTab}>
+          <thead>
+            <TableHeadRow>
+              <TableHeaderCell>Key</TableHeaderCell>
+              <TableHeaderCell>Task</TableHeaderCell>
+              <TableHeaderCell>Assignee</TableHeaderCell>
+              <TableHeaderCell>Due date</TableHeaderCell>
+              <TableHeaderCell>Status</TableHeaderCell>
+              <TableHeaderCell>Hours</TableHeaderCell>
+            </TableHeadRow>
+          </thead>
+          <tbody>
+            {filtered.map((t) => {
+              const overdue = isOverdue(t.dueDate, demoDate) && t.status !== 'completed';
+              const open = expandedId === t.id;
+              const nextOpts = NEXT_TASK_STATUSES[t.status as WorkStatus] ?? [];
+              return (
+                <Fragment key={t.id}>
+                  <TableBodyRow selected={open}>
+                    <TableCell className="whitespace-nowrap font-ui-12 text-secondary tabular-nums">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(open ? null : t.id)}
+                        className="inline-flex items-center gap-[4px] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                      >
+                        {open ? <ChevronDown size={14} strokeWidth={1.5} /> : <ChevronRight size={14} strokeWidth={1.5} />}
+                        <span>{t.code ?? '–'}</span>
+                      </button>
+                    </TableCell>
+                    <TableCell className="font-medium text-ink">{t.title}</TableCell>
+                    <TableCell>
+                      {t.assigneeName ? (
+                        <span className="inline-flex items-center gap-[var(--space-8)] whitespace-nowrap">
+                          <UserAvatar name={t.assigneeName} size={24} />
+                          <span>{t.assigneeName}</span>
+                        </span>
+                      ) : (
+                        <span className="text-secondary">Unassigned</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap tabular-nums">
+                      <span className={`inline-flex items-center gap-[4px] ${overdue ? 'text-danger-text' : 'text-ink'}`}>
+                        {overdue && <Clock size={14} strokeWidth={1.5} aria-hidden="true" />}
+                        <span>{formatShortDate(t.dueDate)}</span>
                       </span>
-                    ) : (
-                      <span className="text-secondary">Unassigned</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap tabular-nums">
-                    <span className={`inline-flex items-center gap-[4px] ${overdue ? 'text-danger-text' : 'text-ink'}`}>
-                      {overdue && <Clock size={14} strokeWidth={1.5} aria-hidden="true" />}
-                      <span>{formatShortDate(t.dueDate)}</span>
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <StatusChip status={t.status as WorkStatus} />
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-secondary tabular-nums">
-                    {t.actHours ?? 0} / {t.estHours ?? '–'}h
-                  </TableCell>
-                </TableBodyRow>
-                {open && (
-                  <tr key={`${t.id}-detail`} className="border-b border-solid border-border bg-section">
-                    <td colSpan={6} className="px-[var(--space-24)] py-[12px]">
-                      <div className="flex flex-wrap items-center gap-[var(--space-24)] font-ui-12 text-secondary">
-                        <span>Priority: <strong className="text-ink">{t.priority ?? '–'}</strong></span>
-                        <span>Reviewer: <strong className="text-ink">{t.reviewerName ?? '–'}</strong></span>
-                        <span>Start: <strong className="text-ink">{formatShortDate(t.startDate)}</strong></span>
-                        <span>Completed: <strong className="text-ink">{formatShortDate(t.completedAt)}</strong></span>
-                        <VisibilityChip visibility={t.visibility} />
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </TableShell>
-      <p className="font-ui-14 text-secondary tabular-nums">
-        Showing {filtered.length} of {items.length} {LABELS.tasksTab.toLowerCase()}
-      </p>
-    </SurfaceCard>
+                    </TableCell>
+                    <TableCell>
+                      {canEdit && nextOpts.length > 0 ? (
+                        <div className="min-w-[152px]">
+                          <SelectField
+                            ariaLabel={`Change status for ${t.code ?? t.title}`}
+                            value={t.status}
+                            disabled={updateTask.isPending}
+                            onValueChange={(val) => handleStatusSelect(t, val as WorkStatus)}
+                            options={[
+                              { value: t.status, label: LABELS.statusLabels[t.status as WorkStatus] },
+                              ...nextOpts.map((st) => ({ value: st, label: LABELS.statusLabels[st] })),
+                            ]}
+                          />
+                        </div>
+                      ) : (
+                        <StatusChip status={t.status as WorkStatus} />
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap text-secondary tabular-nums">
+                      {t.actHours ?? 0} / {t.estHours ?? '–'}h
+                    </TableCell>
+                  </TableBodyRow>
+                  {open && (
+                    <tr key={`${t.id}-detail`} className="border-b border-solid border-border bg-section">
+                      <td colSpan={6} className="px-[var(--space-24)] py-[12px]">
+                        <div className="flex flex-col gap-[8px] font-ui-12 text-secondary">
+                          <div className="flex flex-wrap items-center gap-[var(--space-24)]">
+                            <span>Priority: <strong className="text-ink">{t.priority ?? '–'}</strong></span>
+                            <span>Reviewer: <strong className="text-ink">{t.reviewerName ?? '–'}</strong></span>
+                            <span>Start: <strong className="text-ink">{formatShortDate(t.startDate)}</strong></span>
+                            <span>Completed: <strong className="text-ink">{formatShortDate(t.completedAt)}</strong></span>
+                            {t.reviewOn && <span>Review on: <strong className="text-ink">{formatShortDate(t.reviewOn)}</strong></span>}
+                            {t.blockedOn && <span>Blocked on: <strong className="text-ink">{formatShortDate(t.blockedOn)}</strong></span>}
+                            <VisibilityChip visibility={t.visibility} />
+                          </div>
+                          {t.note && <p className="text-ink"><strong>Note:</strong> {t.note}</p>}
+                          {t.blocker && <p className="text-danger-text"><strong>Blocker:</strong> {t.blocker}</p>}
+                          {t.holdReason && <p className="text-warning-text"><strong>Hold reason:</strong> {t.holdReason}</p>}
+                          {t.dependencies.length > 0 && (
+                            <div className="flex flex-wrap items-center gap-[6px]">
+                              <span>Depends on:</span>
+                              {t.dependencies.map((d) => (
+                                <NeutralChip
+                                  key={d.id}
+                                  label={`${d.code ?? d.title} (${LABELS.statusLabels[d.status as WorkStatus]})`}
+                                  tone={d.status === 'completed' ? 'neutral' : 'warning'}
+                                />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </TableShell>
+        <p className="font-ui-14 text-secondary tabular-nums">
+          Showing {filtered.length} of {items.length} {LABELS.tasksTab.toLowerCase()}
+        </p>
+      </SurfaceCard>
+
+      {/* Required note / blocker / holdReason / reopen reason modal */}
+      <ModalDialog
+        open={Boolean(pendingDialog)}
+        onOpenChange={(open) => {
+          if (!open) setPendingDialog(null);
+        }}
+        title={pendingDialog?.title ?? 'Update task status'}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPendingDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!dialogText.trim() || updateTask.isPending}
+              onClick={() => {
+                if (!pendingDialog || !dialogText.trim()) return;
+                void submitStatus(pendingDialog.task, pendingDialog.toStatus, {
+                  [pendingDialog.field]: dialogText.trim(),
+                });
+              }}
+            >
+              {updateTask.isPending ? 'Saving...' : 'Confirm'}
+            </Button>
+          </>
+        }
+      >
+        {pendingDialog && (
+          <TextareaField
+            id="task-status-reason"
+            label={pendingDialog.label}
+            required
+            placeholder={pendingDialog.placeholder}
+            value={dialogText}
+            onChange={(e) => setDialogText(e.target.value)}
+          />
+        )}
+      </ModalDialog>
+
+      {/* Soft dependency overlap confirm modal */}
+      <ModalDialog
+        open={Boolean(overlapDialog)}
+        onOpenChange={(open) => {
+          if (!open) setOverlapDialog(null);
+        }}
+        title="Start task with incomplete dependencies?"
+        description="The following upstream tasks are not marked Completed yet. Starting now records an overlap event."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOverlapDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={updateTask.isPending}
+              onClick={() => {
+                if (!overlapDialog) return;
+                void submitStatus(overlapDialog.task, overlapDialog.toStatus, {
+                  ...overlapDialog.extra,
+                  confirmOverlap: true,
+                });
+              }}
+            >
+              {updateTask.isPending ? 'Starting...' : 'Start anyway'}
+            </Button>
+          </>
+        }
+      >
+        <ul className="flex flex-col gap-[8px]">
+          {overlapDialog?.dependencies.map((d) => (
+            <li
+              key={d.id}
+              className="flex items-center justify-between gap-[8px] rounded-control border border-solid border-border bg-section px-[12px] py-[8px] font-ui-14 text-ink"
+            >
+              <span>{d.code ? `${d.code} · ${d.title}` : d.title}</span>
+              <StatusChip status={d.status as WorkStatus} />
+            </li>
+          ))}
+        </ul>
+      </ModalDialog>
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void query.refetch();
+        }}
+      />
+    </>
   );
 }
 
 export function ExitCriteriaTab({
   phaseId,
+  phaseStatus,
   canEdit,
 }: {
   phaseId: string;
+  phaseStatus: WorkStatus;
   canEdit: boolean;
 }) {
   const query = usePhaseCriteriaQuery(phaseId);
+  const toggleMut = useToggleCriterionMutation(phaseId);
+  const { showToast } = useToast();
+  const [conflictOpen, setConflictOpen] = useState(false);
+
+  const handleToggle = async (c: CriterionItem, nextMet: boolean) => {
+    try {
+      await toggleMut.mutateAsync({
+        criterionId: c.id,
+        body: { isMet: nextMet, version: c.version },
+      });
+      showToast(nextMet ? 'Exit criterion marked met.' : 'Exit criterion unmarked.', 'success');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setConflictOpen(true);
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Could not update exit criterion.', 'error');
+    }
+  };
 
   if (query.isLoading && !query.data) return <SkeletonCard rows={4} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
@@ -342,165 +626,124 @@ export function ExitCriteriaTab({
   const met = items.filter((c) => c.isMet).length;
 
   return (
-    <SurfaceCard padding="md">
-      <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)] border-b border-solid border-border pb-[var(--space-16)] md:flex-nowrap">
-        <div className="min-w-0 flex-1">
-          <CriteriaCounter met={met} total={items.length} />
-        </div>
-        <div className="flex shrink-0 items-center gap-[12px]">
-          {!canEdit && <span className="font-ui-12 text-secondary">Only project managers and phase owners can edit.</span>}
-          {canEdit && (
-            <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-              Add criterion
-            </Button>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col divide-y divide-border">
-        {items.map((c) => (
-          <div key={c.id} className="flex flex-wrap items-center gap-[12px] py-[12px]">
-            <span
-              aria-hidden="true"
-              className={`inline-flex size-[20px] shrink-0 items-center justify-center rounded-[4px] border border-solid ${
-                c.isMet ? 'border-ink bg-ink text-page' : 'border-border-input bg-page text-transparent'
-              }`}
-            >
-              {c.metSource === 'approval' && !c.isMet ? (
-                <Lock size={12} strokeWidth={1.5} className="text-secondary" />
-              ) : (
-                <Check size={14} strokeWidth={2} />
-              )}
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-              <span className="font-ui-14 font-medium text-ink">{c.text}</span>
-              {c.evidenceNote && <span className="font-ui-12 text-secondary">{c.evidenceNote}</span>}
-            </div>
-            {c.metSource && <CriterionTypeChip type={c.metSource} />}
-            {c.required && <NeutralChip label="Required" />}
-            <span className="w-[104px] text-right font-ui-12 text-secondary tabular-nums">
-              {c.isMet ? `Met ${formatShortDate(c.metAt)}` : 'Not met'}
-            </span>
+    <>
+      <SurfaceCard padding="md">
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)] border-b border-solid border-border pb-[var(--space-16)] md:flex-nowrap">
+          <div className="min-w-0 flex-1">
+            <CriteriaCounter met={met} total={items.length} />
+          </div>
+          <div className="flex shrink-0 items-center gap-[12px]">
+            {!canEdit && <span className="font-ui-12 text-secondary">Only project managers and phase owners can edit.</span>}
             {canEdit && (
-              <Button variant="ghost" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                {c.isMet ? 'Update' : 'Override'}
+              <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
+                Add criterion
               </Button>
             )}
           </div>
-        ))}
-      </div>
-    </SurfaceCard>
+        </div>
+
+        <div className="flex flex-col divide-y divide-border">
+          {items.map((c) => {
+            const isManual = c.kind === 'manual';
+            const lockedByPhase = phaseStatus === 'completed' && c.isMet;
+            const disabled = !canEdit || !isManual || lockedByPhase || toggleMut.isPending;
+
+            return (
+              <div key={c.id} className="flex flex-wrap items-center gap-[12px] py-[12px]">
+                {!isManual ? (
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-[20px] shrink-0 items-center justify-center rounded-[4px] text-secondary"
+                    title={c.kind === 'approval' ? 'Met automatically when approved' : 'Derived automatically'}
+                  >
+                    <Lock size={16} strokeWidth={1.5} />
+                  </span>
+                ) : (
+                  <CheckboxPrimitive.Root
+                    id={`criterion-${c.id}`}
+                    checked={c.isMet}
+                    disabled={disabled}
+                    aria-label={c.text}
+                    onCheckedChange={(checked) => {
+                      void handleToggle(c, checked === true);
+                    }}
+                    className="flex size-[20px] shrink-0 items-center justify-center rounded-[4px] border border-solid border-border-input bg-page text-page focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink data-[state=checked]:border-ink data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <CheckboxPrimitive.Indicator>
+                      <Check size={14} strokeWidth={2} />
+                    </CheckboxPrimitive.Indicator>
+                  </CheckboxPrimitive.Root>
+                )}
+
+                <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                  <label
+                    htmlFor={isManual ? `criterion-${c.id}` : undefined}
+                    className={`font-ui-14 font-medium text-ink ${!disabled && isManual ? 'cursor-pointer' : ''}`}
+                  >
+                    {c.text}
+                  </label>
+                  {!isManual && (
+                    <span className="font-ui-12 text-secondary">
+                      {c.kind === 'approval' ? 'Met automatically when approved' : 'Derived automatically from linked records'}
+                    </span>
+                  )}
+                  {lockedByPhase && isManual && (
+                    <span className="font-ui-12 text-secondary">Reopen this phase (Step 7B) before unticking.</span>
+                  )}
+                  {c.evidenceNote && <span className="font-ui-12 text-secondary">{c.evidenceNote}</span>}
+                </div>
+
+                <CriterionTypeChip type={c.kind} />
+                {c.required && <NeutralChip label="Required" />}
+                <span className="min-w-[120px] text-right font-ui-12 text-secondary tabular-nums">
+                  {c.isMet
+                    ? c.metByName
+                      ? `${c.metByName} · ${formatShortDate(c.metAt)}`
+                      : `Met ${formatShortDate(c.metAt)}`
+                    : 'Not met'}
+                </span>
+                {canEdit && (
+                  <Button variant="ghost" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
+                    {isManual ? (c.isMet ? 'Update' : 'Override') : 'Override'}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </SurfaceCard>
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void query.refetch();
+        }}
+      />
+    </>
   );
 }
 
 export function DiscussionTab({
   phaseId,
   isClientView,
+  canComment = true,
+  canCommentInternal = true,
 }: {
   phaseId: string;
   isClientView: boolean;
+  canComment?: boolean;
+  canCommentInternal?: boolean;
 }) {
-  const query = usePhaseCommentsQuery(phaseId);
-  const [filter, setFilter] = useState<'all' | 'internal' | 'shared'>(isClientView ? 'shared' : 'all');
-
-  if (query.isLoading && !query.data) return <SkeletonCard rows={4} />;
-  if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
-
-  const items = query.data?.items ?? [];
-  const filtered = items.filter((c) => {
-    if (isClientView) return c.visibility === 'shared';
-    if (filter === 'all') return true;
-    return c.visibility === filter;
-  });
-
-  const roots = filtered.filter((c) => !c.parentCommentId);
-  const repliesByParent = new Map<string, typeof filtered>();
-  for (const c of filtered) {
-    if (c.parentCommentId) {
-      const arr = repliesByParent.get(c.parentCommentId) ?? [];
-      arr.push(c);
-      repliesByParent.set(c.parentCommentId, arr);
-    }
-  }
-  const orphanReplies = filtered.filter(
-    (c) => c.parentCommentId && !roots.some((r) => r.id === c.parentCommentId)
-  );
-  const topLevel = [...roots, ...orphanReplies];
-
   return (
-    <div className="flex flex-col gap-[var(--space-24)]">
-      {!isClientView && (
-        <div className="flex items-center justify-between">
-          <SegmentedControl
-            ariaLabel="Filter discussion visibility"
-            value={filter}
-            onChange={setFilter}
-            options={[
-              { value: 'all', label: 'All' },
-              { value: 'internal', label: 'Internal' },
-              { value: 'shared', label: 'Shared' },
-            ]}
-          />
-          <span className="font-ui-14 text-secondary tabular-nums">{filtered.length} comments</span>
-        </div>
-      )}
-
-      {topLevel.length === 0 ? (
-        <EmptyState
-          title="No comments yet."
-          description={
-            query.data?.reason === 'no_shared_items'
-              ? LABELS.noSharedItemsReason
-              : 'No discussion threads have been posted on this phase yet.'
-          }
-        />
-      ) : (
-        <div className="flex flex-col gap-[var(--space-16)]">
-          {topLevel.map((comment) => {
-            const replies = repliesByParent.get(comment.id) ?? [];
-            return (
-              <SurfaceCard key={comment.id} padding="md">
-                <CommentItem
-                  authorName={comment.authorName}
-                  authorRole={comment.authorRole}
-                  postedDate={comment.postedDate}
-                  body={comment.body}
-                  visibility={comment.visibility}
-                />
-                {replies.map((reply) => (
-                  <CommentItem
-                    key={reply.id}
-                    authorName={reply.authorName}
-                    authorRole={reply.authorRole}
-                    postedDate={reply.postedDate}
-                    body={reply.body}
-                    visibility={reply.visibility}
-                    isReply
-                  />
-                ))}
-              </SurfaceCard>
-            );
-          })}
-        </div>
-      )}
-
-      <SurfaceCard tone="section" padding="sm">
-        <div className="flex flex-col gap-[12px]">
-          <textarea
-            aria-label="Write a comment"
-            placeholder="Write a comment..."
-            disabled
-            className="min-h-[80px] w-full resize-none rounded-control border border-solid border-border bg-page p-[12px] font-ui-14 text-disabled"
-          />
-          <div className="flex flex-wrap items-center justify-between gap-[var(--space-8)]">
-            <span className="font-ui-12 text-secondary">Commenting is enabled in Step 7.</span>
-            <Button variant="primary" size="s" disabled tooltip={LABELS.writeDisabledTooltip}>
-              Post
-            </Button>
-          </div>
-        </div>
-      </SurfaceCard>
-    </div>
+    <CommentThreadPanel
+      targetType="phase_instance"
+      targetId={phaseId}
+      isClientView={isClientView}
+      canComment={canComment}
+      canCommentInternal={canCommentInternal}
+    />
   );
 }
 
