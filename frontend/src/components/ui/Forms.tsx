@@ -204,12 +204,14 @@ export function CheckboxField({
 export function SwitchField({
   id,
   label,
+  ariaLabel,
   checked,
   onCheckedChange,
   disabled = false,
 }: {
   id: string;
   label: string;
+  ariaLabel?: string;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -218,6 +220,7 @@ export function SwitchField({
     <div className="flex items-center gap-[var(--space-8)]">
       <SwitchPrimitive.Root
         id={id}
+        aria-label={ariaLabel}
         checked={checked}
         disabled={disabled}
         onCheckedChange={onCheckedChange}
@@ -225,9 +228,11 @@ export function SwitchField({
       >
         <SwitchPrimitive.Thumb className="block size-[18px] translate-x-[2px] rounded-full bg-page transition-transform data-[state=checked]:translate-x-[18px]" />
       </SwitchPrimitive.Root>
-      <label htmlFor={id} className="font-ui-14 text-ink">
-        {label}
-      </label>
+      {label && (
+        <label htmlFor={id} className="font-ui-14 text-ink">
+          {label}
+        </label>
+      )}
     </div>
   );
 }

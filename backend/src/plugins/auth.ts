@@ -40,6 +40,7 @@ export interface RealIdentity {
   userId: string;
   email: string;
   displayName: string;
+  timeZone?: string;
   isPlatformAdmin: boolean;
   canSwitchPersona: boolean;
   allowlistPerson: PersonaSummary | null;
@@ -63,10 +64,10 @@ export interface IdentityDbClient {
   user: {
     upsert: (args: {
       where: { id: string };
-      update: { email: string; displayName: string; isPlatformAdmin: boolean; lastSeenAt: Date };
+      update: { email: string; isPlatformAdmin: boolean; lastSeenAt: Date };
       create: { id: string; email: string; displayName: string; isPlatformAdmin: boolean; status: string; lastSeenAt: Date };
-      select: { id: true; email: true; displayName: true; isPlatformAdmin: true; activePersonaId: true };
-    }) => Promise<{ id: string; email: string; displayName: string; isPlatformAdmin: boolean; activePersonaId: string | null }>;
+      select: { id: true; email: true; displayName: true; timeZone: true; isPlatformAdmin: true; activePersonaId: true };
+    }) => Promise<{ id: string; email: string; displayName: string; timeZone?: string; isPlatformAdmin: boolean; activePersonaId: string | null }>;
   };
   person: {
     findUnique: (args: {
@@ -293,7 +294,6 @@ export async function resolveIdentity(args: {
     where: { id: payload.sub },
     update: {
       email: rawEmail,
-      displayName,
       isPlatformAdmin: allowlist.isPlatformAdmin,
       lastSeenAt: new Date(),
     },
@@ -309,6 +309,7 @@ export async function resolveIdentity(args: {
       id: true,
       email: true,
       displayName: true,
+      timeZone: true,
       isPlatformAdmin: true,
       activePersonaId: true,
     },
@@ -334,6 +335,7 @@ export async function resolveIdentity(args: {
     userId: user.id,
     email: user.email,
     displayName: user.displayName,
+    timeZone: user.timeZone ?? 'UTC',
     isPlatformAdmin: allowlist.isPlatformAdmin,
     canSwitchPersona: allowlist.canSwitchPersona,
     allowlistPerson: allowlist.person,

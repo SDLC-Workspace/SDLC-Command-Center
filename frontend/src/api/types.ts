@@ -16,6 +16,18 @@ type PostJsonBody<P extends keyof paths> = paths[P] extends {
   ? T
   : never;
 
+type PutJsonBody<P extends keyof paths> = paths[P] extends {
+  put: { requestBody?: { content: { 'application/json': infer T } } };
+}
+  ? T
+  : never;
+
+type Put200<P extends keyof paths> = paths[P] extends {
+  put: { responses: { 200: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
 type PatchJsonBody<P extends keyof paths> = paths[P] extends {
   patch: { requestBody: { content: { 'application/json': infer T } } };
 }
@@ -110,3 +122,19 @@ export type AlertShareRequest = PostJsonBody<'/api/v1/alerts/{id}/share'>;
 export type AlertSimpleActionRequest = PostJsonBody<'/api/v1/alerts/{id}/acknowledge'>;
 export type EvaluateAlertsResponse = Post200<'/api/v1/projects/{id}/alerts/evaluate'>;
 export type ApprovalItemDto = PhaseApprovalsResponse['items'][number];
+
+// Step 7C types
+export type NotificationsListResponse = Json200<'/api/v1/notifications'>;
+export type NotificationItemDto = NotificationsListResponse['items'][number];
+export type UnreadCountResponse = Json200<'/api/v1/notifications/unread-count'>;
+export type MarkReadResponse = Post200<'/api/v1/notifications/{id}/read'>;
+export type MarkAllReadResponse = Post200<'/api/v1/notifications/read-all'>;
+export type NotificationPreferencesResponse = Json200<'/api/v1/me/notification-preferences'>;
+export type UpdateNotificationPreferencesRequest = PutJsonBody<'/api/v1/me/notification-preferences'>;
+export type UpdateNotificationPreferencesResponse = Put200<'/api/v1/me/notification-preferences'>;
+export type SearchResponse = Json200<'/api/v1/search'>;
+export type SearchResultItemDto = SearchResponse['groups']['requirements'][number];
+export type AuditListResponse = Json200<'/api/v1/audit'>;
+export type AuditEntryDto = AuditListResponse['items'][number];
+export type UpdateProfileRequest = PatchJsonBody<'/api/v1/me/profile'>;
+export type UpdateProfileResponse = Patch200<'/api/v1/me/profile'>;

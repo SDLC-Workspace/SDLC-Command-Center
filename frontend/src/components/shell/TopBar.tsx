@@ -1,11 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Bell, Inbox, Search, Sparkles } from 'lucide-react';
+import { Bell, Search, Sparkles } from 'lucide-react';
 import { LABELS } from '../../config/labels';
-import { WithTooltip } from '../ui/Button';
 import { AiLabel } from './AiLabel';
 import { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
 import { CountBadge } from './CountBadge';
+import { NotificationsPopover } from './NotificationsPopover';
+import { SearchDialog } from './SearchDialog';
 
 interface TopBarProps {
   mode: 'home' | 'project';
@@ -16,13 +18,11 @@ interface TopBarProps {
   isClientView?: boolean;
   projectCode?: string;
   alertCount?: number;
-  hasUnreadNotifications?: boolean;
 }
 
 /**
  * Exact Figma component: TopBar (66:1739).
- * Client view hides Alerts bell and unread notifications dot (matching S00/S06/S09 client view).
- * Copilot renders as Preview popover with zero API calls (Step 6 §0.6).
+ * Wires live S23 Search dialog (`/` shortcut) and S22 Notifications popover (unread dot polled 15s).
  */
 export function TopBar({
   mode,
@@ -33,15 +33,29 @@ export function TopBar({
   isClientView = false,
   projectCode,
   alertCount = 0,
-  hasUnreadNotifications = false,
 }: TopBarProps) {
   const alertsTo = projectCode ? `/projects/${encodeURIComponent(projectCode)}/alerts` : '/alerts';
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      e.preventDefault();
+      setSearchOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
-    <header className="flex h-[72px] w-full shrink-0 items-center justify-between gap-[var(--space-16)] border-b border-solid border-border bg-page px-[var(--space-24)] xl:px-[var(--space-48)]">
-      <div className="min-w-0 flex-1 overflow-hidden">
+    <header className="flex h-[72px] w-full shrink-0 items-center justify-between gap-[var(--space-24)] border-b border-solid border-border bg-page px-[var(--space-24)] xl:px-[var(--space-48)]">
+      <div className="min-w-0 flex-1 overflow-hidden pr-[var(--space-8)]">
         {mode === 'home' ? (
-          <span className="truncate font-ui-16 text-ink">{title}</span>
+          <span className="block truncate font-ui-16 text-ink">{title}</span>
         ) : (
           <Breadcrumb items={breadcrumbs} />
         )}
@@ -52,17 +66,15 @@ export function TopBar({
           {uiModeLabel} · {demoDateLabel}
         </span>
 
-        <WithTooltip content={LABELS.writeDisabledTooltip}>
-          <button
-            type="button"
-            aria-label="Search"
-            aria-disabled="true"
-            onClick={(e) => e.preventDefault()}
-            className="relative flex size-[40px] shrink-0 items-center justify-center rounded-control text-ink transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-          >
-            <Search size={20} strokeWidth={1.5} aria-hidden="true" />
-          </button>
-        </WithTooltip>
+        <button
+          ref={searchBtnRef}
+          type="button"
+          aria-label="Search workspace"
+          onClick={() => setSearchOpen(true)}
+          className="relative flex size-[40px] shrink-0 items-center justify-center rounded-control text-ink transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+        >
+          <Search size={20} strokeWidth={1.5} aria-hidden="true" />
+        </button>
 
         {!isClientView && (
           <Link
@@ -106,21 +118,10 @@ export function TopBar({
           </PopoverPrimitive.Portal>
         </PopoverPrimitive.Root>
 
-        <WithTooltip content={LABELS.writeDisabledTooltip}>
-          <button
-            type="button"
-            aria-label={!isClientView && hasUnreadNotifications ? 'Notifications (unread)' : 'Notifications'}
-            aria-disabled="true"
-            onClick={(e) => e.preventDefault()}
-            className="relative flex size-[40px] shrink-0 items-center justify-center rounded-control text-ink transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-          >
-            <Inbox size={20} strokeWidth={1.5} aria-hidden="true" />
-            {!isClientView && hasUnreadNotifications && (
-              <span className="pointer-events-none absolute right-[8px] top-[8px] size-[8px] rounded-full bg-success" />
-            )}
-          </button>
-        </WithTooltip>
+        <NotificationsPopover />
       </div>
+
+      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} triggerRef={searchBtnRef} />
     </header>
   );
 }

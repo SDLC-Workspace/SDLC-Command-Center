@@ -9,6 +9,13 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fast
 import { env } from './config/env.js';
 import { AppError, buildErrorEnvelope } from './lib/errors.js';
 import { registerMeRoutes, type MeRouteDb } from './modules/identity/me.routes.js';
+import { register7cRoutes } from './modules/notifications-activity/routes7c.js';
+import {
+  AuditService,
+  NotificationsService,
+  ProfileService,
+  SearchService,
+} from './modules/notifications-activity/service7c.js';
 import { registerReadsRoutes } from './modules/reads/reads.routes.js';
 import { ReadsRepository } from './modules/reads/repository.js';
 import { ResetDemoService } from './modules/writes/reset.service.js';
@@ -54,6 +61,10 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const writes = new WritesService(prisma);
   const writes7b = new Writes7bService(prisma);
   const reset = new ResetDemoService(prisma);
+  const notifications = new NotificationsService(prisma);
+  const search = new SearchService(prisma);
+  const audit = new AuditService(prisma);
+  const profile = new ProfileService(prisma);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -246,6 +257,14 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     reset,
     authenticate,
     writeRateLimitMax: deps.writeRateLimitMax,
+  });
+
+  await register7cRoutes(app, {
+    notifications,
+    search,
+    audit,
+    profile,
+    authenticate,
   });
 
   app.setNotFoundHandler((req, reply) => {

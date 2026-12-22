@@ -3,6 +3,7 @@ import { AppError } from '../../lib/errors.js';
 import type { EffectiveIdentity } from '../../plugins/auth.js';
 import { can, isClientRole, type PhaseName, type ProjectRole, type RoleName } from '../identity-access/policy.js';
 import { assertFoundOrNotFound, resolveAccessScope, type AccessScope } from '../identity-access/scoped.js';
+import { notify } from '../notifications-activity/notify.js';
 import type { WorkStatus } from '../seed/normalize.js';
 import { extractMentions, validateTaskTransition } from './rules.js';
 import type { CreateCommentBody, CriterionToggleBody, TaskStatusBody, UpdateCommentBody } from './schemas.js';
@@ -853,31 +854,54 @@ export class WritesService {
         include: { author: { select: { id: true, code: true, displayName: true, defaultRoleLabel: true } } },
       });
 
+      const actorName = identity.persona?.displayName ?? 'Platform Admin';
+      const mentionedIds: string[] = [];
       if (mentionedPeople.length > 0) {
         await tx.commentMention.createMany({
           data: mentionedPeople.map((p) => ({ commentId: created.id, personId: p.id })),
           skipDuplicates: true,
         });
-        const actorName = identity.persona?.displayName ?? 'Platform Admin';
-        const notifRows = mentionedPeople
-          .filter((p) => p.id !== identity.persona?.id)
-          .map((p) => ({
-            projectId: target.projectId,
-            personId: p.id,
-            type: 'mention',
-            title: `${actorName} mentioned you${target.targetRef ? ` on ${target.targetRef}` : ''}`,
-            payload: {
-              commentId: created.id,
-              targetType: target.targetType,
-              targetId: target.targetId,
-              targetRef: target.targetRef,
-              visibility: effectiveVis,
-            },
-            deepLink: target.deepLink,
-          }));
-        if (notifRows.length > 0) {
-          await tx.notification.createMany({ data: notifRows });
-        }
+        for (const p of mentionedPeople) mentionedIds.push(p.id);
+        await notify(tx, {
+          projectId: target.projectId,
+          type: 'mention',
+          visibility: effectiveVis,
+          moduleId: target.moduleId,
+          targetKey: `comment:${created.id}`,
+          demoDate,
+          actorPersonId: identity.persona?.id ?? null,
+          candidatePersonIds: mentionedIds,
+          title: `${actorName} mentioned you${target.targetRef ? ` on ${target.targetRef}` : ''}`,
+          payload: {
+            commentId: created.id,
+            targetType: target.targetType,
+            targetId: target.targetId,
+            targetRef: target.targetRef,
+          },
+          deepLink: target.deepLink,
+        });
+      }
+
+      if (parent?.authorId) {
+        await notify(tx, {
+          projectId: target.projectId,
+          type: 'reply',
+          visibility: effectiveVis,
+          moduleId: target.moduleId,
+          targetKey: `comment_reply:${created.id}`,
+          demoDate,
+          actorPersonId: identity.persona?.id ?? null,
+          candidatePersonIds: [parent.authorId],
+          title: `${actorName} replied to your comment${target.targetRef ? ` on ${target.targetRef}` : ''}`,
+          payload: {
+            commentId: created.id,
+            parentCommentId: parent.id,
+            targetType: target.targetType,
+            targetId: target.targetId,
+            targetRef: target.targetRef,
+          },
+          deepLink: target.deepLink,
+        });
       }
 
       await writeActivityEvent(tx, {
@@ -1027,23 +1051,26 @@ export class WritesService {
           data: mentionedPeople.map((p) => ({ commentId: comment.id, personId: p.id })),
           skipDuplicates: true,
         });
-        const newMentions = mentionedPeople.filter((p) => !existingMentionIds.has(p.id) && p.id !== identity.persona?.id);
+        const newMentions = mentionedPeople.filter((p) => !existingMentionIds.has(p.id));
         if (newMentions.length > 0) {
+          const demoDate = await getDemoDateInTx(tx);
           const actorName = identity.persona?.displayName ?? 'Platform Admin';
-          await tx.notification.createMany({
-            data: newMentions.map((p) => ({
-              projectId: comment.projectId,
-              personId: p.id,
-              type: 'mention',
-              title: `${actorName} mentioned you${resolvedTarget?.targetRef ? ` on ${resolvedTarget.targetRef}` : ''}`,
-              payload: {
-                commentId: comment.id,
-                targetType: comment.targetType,
-                targetId: comment.targetId,
-                visibility: comment.visibility,
-              },
-              deepLink: resolvedTarget?.deepLink ?? null,
-            })),
+          await notify(tx, {
+            projectId: comment.projectId,
+            type: 'mention',
+            visibility: comment.visibility as 'internal' | 'shared',
+            moduleId: resolvedTarget?.moduleId ?? null,
+            targetKey: `comment:${comment.id}`,
+            demoDate,
+            actorPersonId: identity.persona?.id ?? null,
+            candidatePersonIds: newMentions.map((p) => p.id),
+            title: `${actorName} mentioned you${resolvedTarget?.targetRef ? ` on ${resolvedTarget.targetRef}` : ''}`,
+            payload: {
+              commentId: comment.id,
+              targetType: comment.targetType,
+              targetId: comment.targetId,
+            },
+            deepLink: resolvedTarget?.deepLink ?? null,
           });
         }
       }

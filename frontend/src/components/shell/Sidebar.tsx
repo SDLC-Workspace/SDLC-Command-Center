@@ -8,6 +8,7 @@ import {
   Folder,
   Home,
   LayoutDashboard,
+  ScrollText,
   Settings,
 } from 'lucide-react';
 import { LABELS } from '../../config/labels';
@@ -57,9 +58,10 @@ interface SidebarProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'clients' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
   showAlerts?: boolean;
   showClientsLink?: boolean;
+  showAuditLink?: boolean;
   user: SidebarUser;
 }
 
@@ -76,6 +78,7 @@ export function Sidebar({
   activeNav = 'home',
   showAlerts = true,
   showClientsLink = false,
+  showAuditLink = false,
   user,
 }: SidebarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -326,6 +329,21 @@ export function Sidebar({
               <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.documentLibrary}</span>
             </Link>
           </WithTooltip>
+          {showAuditLink && (
+            <WithTooltip content="Audit log">
+              <Link
+                to="/audit"
+                aria-current={activeNav === 'audit' ? 'page' : undefined}
+                className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                  activeNav === 'audit' ? 'bg-hover font-medium' : 'hover:bg-hover'
+                }`}
+              >
+                <ScrollText size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                <span className="sr-only xl:hidden">Audit log</span>
+                <span className="hidden truncate font-ui-14 text-ink xl:inline">Audit log</span>
+              </Link>
+            </WithTooltip>
+          )}
           <WithTooltip content={LABELS.settings}>
             <Link
               to="/settings"

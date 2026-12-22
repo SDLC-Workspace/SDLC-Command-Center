@@ -11,11 +11,11 @@ interface BreadcrumbProps {
 }
 
 /**
- * Exact Figma component: Breadcrumb (node 18:459)
+ * Exact Figma component: Breadcrumb (node 18:459) with safe ellipsis truncation (Step 10 Part A #3).
  */
 export function Breadcrumb({ items }: BreadcrumbProps) {
   return (
-    <nav aria-label="Breadcrumb" className="flex h-[24px] shrink-0 items-center gap-[var(--space-8)]">
+    <nav aria-label="Breadcrumb" className="flex h-[24px] min-w-0 max-w-full items-center gap-[var(--space-8)] overflow-hidden">
       {items.map((item, idx) => {
         const isLast = idx === items.length - 1;
         return (
@@ -33,13 +33,17 @@ export function Breadcrumb({ items }: BreadcrumbProps) {
             {item.to && !isLast ? (
               <Link
                 to={item.to}
-                className="font-ui-16 whitespace-nowrap text-secondary hover:text-ink transition-colors"
+                title={item.label}
+                className={`font-ui-16 min-w-0 truncate whitespace-nowrap text-secondary hover:text-ink transition-colors ${
+                  idx === 0 ? 'max-w-[200px] shrink' : 'max-w-[160px] shrink'
+                }`}
               >
                 {item.label}
               </Link>
             ) : (
               <span
-                className={`font-ui-16 whitespace-nowrap ${
+                title={item.label}
+                className={`font-ui-16 min-w-0 truncate whitespace-nowrap ${
                   isLast ? 'text-ink' : 'text-secondary'
                 }`}
                 aria-current={isLast ? 'page' : undefined}

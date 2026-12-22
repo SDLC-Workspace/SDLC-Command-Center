@@ -846,15 +846,24 @@ export function ApprovalsTab({
     return 'under_review';
   };
 
-  const currentItems = items.filter((a) => a.status === 'pending' || a.status === 'invalidated');
-  const current = currentItems[0] ?? items[0] ?? null;
-  const historyItems = current ? items.filter((a) => a.id !== current.id) : [];
+  // Step 10 Part A #1: show ALL pending approvals under "Current approval"
+  const pendingItems = items.filter((a) => a.status === 'pending');
+  const currentList =
+    pendingItems.length > 0
+      ? pendingItems
+      : items.filter((a) => a.status === 'invalidated').length > 0
+      ? items.filter((a) => a.status === 'invalidated')
+      : items.slice(0, 1);
+  const currentIds = new Set(currentList.map((a) => a.id));
+  const historyItems = items.filter((a) => !currentIds.has(a.id));
 
   return (
     <>
       <div className="flex flex-col gap-[var(--space-24)]">
         <div className="flex flex-wrap items-center justify-between gap-[12px]">
-          <h3 className="font-ui-20 text-ink">Current approval</h3>
+          <h3 className="font-ui-20 text-ink">
+            {currentList.length > 1 ? `Current approvals (${currentList.length})` : 'Current approval'}
+          </h3>
           {canRequestApproval && isApprovalPhase && !hasPending && (
             <Button
               variant="primary"
@@ -871,7 +880,7 @@ export function ApprovalsTab({
           )}
         </div>
 
-        {!current ? (
+        {currentList.length === 0 ? (
           <EmptyState
             title="No approval requests yet."
             description={
@@ -881,110 +890,114 @@ export function ApprovalsTab({
             }
           />
         ) : (
-          <SurfaceCard padding="md">
-            {current.status === 'invalidated' && (
-              <InlineBanner
-                tone="warning"
-                message={
-                  current.invalidatedReason
-                    ? `Approval invalidated: ${current.invalidatedReason}`
-                    : 'Approval invalidated: the document was edited'
-                }
-              />
-            )}
-            <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
-              <div className="flex flex-col gap-[4px]">
-                <h4 className="font-title-24 text-ink">
-                  {current.approvalTypeLabel ?? current.kind.replace(/_/g, ' ')} {current.code ? `· ${current.code}` : ''}
-                </h4>
-                <span className="font-ui-12 text-secondary tabular-nums">
-                  {current.requestedByName ? `Requested by ${current.requestedByName} · ` : 'Requested '}
-                  {formatShortDate(current.requestedDate)}
-                  {current.decidedDate ? ` · Decided ${formatShortDate(current.decidedDate)}` : ''}
-                  {current.requiredRule !== 'any_one' ? ` · Rule: ${current.requiredRule} (${current.requiredCount})` : ''}
-                </span>
-              </div>
-              <div className="flex items-center gap-[var(--space-8)]">
-                <VisibilityChip visibility={current.visibility} />
-                <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
-              </div>
-            </div>
-
-            {current.note && <p className="font-ui-14 text-ink">{current.note}</p>}
-
-            {current.approvers.length > 0 && (
-              <div className="flex flex-col gap-[var(--space-8)]">
-                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Approvers</span>
-                <div className="flex flex-col gap-[6px]">
-                  {current.approvers.map((person, idx) => (
-                    <div
-                      key={`${current.id}-ap-${idx}`}
-                      className="flex items-center justify-between rounded-control border border-solid border-border bg-section px-[12px] py-[8px]"
-                    >
-                      <span className="inline-flex items-center gap-[var(--space-8)] font-ui-14 text-ink">
-                        <UserAvatar name={person.name} size={24} />
-                        <span>
-                          {person.name}
-                          {person.isCurrentUser ? ' (You)' : ''}
-                        </span>
-                      </span>
-                      <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {current.decisions.length > 0 && (
-              <div className="flex flex-col gap-[var(--space-8)]">
-                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Decision history</span>
-                <div className="flex flex-col divide-y divide-border">
-                  {current.decisions.map((d, idx) => (
-                    <div key={`${current.id}-dec-${idx}`} className="flex flex-wrap items-start justify-between gap-[var(--space-8)] py-[8px]">
-                      <div className="flex flex-col gap-[2px]">
-                        <span className="font-ui-14 font-medium text-ink">
-                          {d.approverName} · {d.decision}
-                        </span>
-                        {d.comment && <span className="font-ui-14 text-secondary">{d.comment}</span>}
-                      </div>
-                      <span className="font-ui-12 text-secondary tabular-nums">{formatShortDate(d.decidedDate)}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {(current.canDecide || current.canWithdraw) && (
-              <div className="flex flex-wrap items-center justify-end gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
-                {current.canWithdraw && (
-                  <Button variant="ghost" disabled={withdrawMut.isPending} onClick={() => void handleWithdraw(current)}>
-                    Withdraw request
-                  </Button>
+          <div className="flex flex-col gap-[var(--space-16)]">
+            {currentList.map((current) => (
+              <SurfaceCard key={current.id} padding="md">
+                {current.status === 'invalidated' && (
+                  <InlineBanner
+                    tone="warning"
+                    message={
+                      current.invalidatedReason
+                        ? `Approval invalidated: ${current.invalidatedReason}`
+                        : 'Approval invalidated: the document was edited'
+                    }
+                  />
                 )}
-                {current.canDecide && (
-                  <>
-                    <Button
-                      variant="secondary"
-                      disabled={decideMut.isPending}
-                      onClick={() => {
-                        setRejectComment('');
-                        setRejectTarget(current);
-                      }}
-                    >
-                      Reject
-                    </Button>
-                    <Button
-                      variant="primary"
-                      disabled={decideMut.isPending}
-                      onClick={() => void handleApprove(current)}
-                    >
-                      {current.kind === 'acknowledgment' ? 'Acknowledge' : 'Approve'}
-                    </Button>
-                  </>
+                <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
+                  <div className="flex flex-col gap-[4px]">
+                    <h4 className="font-title-24 text-ink">
+                      {current.approvalTypeLabel ?? current.kind.replace(/_/g, ' ')} {current.code ? `· ${current.code}` : ''}
+                    </h4>
+                    <span className="font-ui-12 text-secondary tabular-nums">
+                      {current.requestedByName ? `Requested by ${current.requestedByName} · ` : 'Requested '}
+                      {formatShortDate(current.requestedDate)}
+                      {current.decidedDate ? ` · Decided ${formatShortDate(current.decidedDate)}` : ''}
+                      {current.requiredRule !== 'any_one' ? ` · Rule: ${current.requiredRule} (${current.requiredCount})` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-[var(--space-8)]">
+                    <VisibilityChip visibility={current.visibility} />
+                    <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
+                  </div>
+                </div>
+
+                {current.note && <p className="font-ui-14 text-ink">{current.note}</p>}
+
+                {current.approvers.length > 0 && (
+                  <div className="flex flex-col gap-[var(--space-8)]">
+                    <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Approvers</span>
+                    <div className="flex flex-col gap-[6px]">
+                      {current.approvers.map((person, idx) => (
+                        <div
+                          key={`${current.id}-ap-${idx}`}
+                          className="flex items-center justify-between rounded-control border border-solid border-border bg-section px-[12px] py-[8px]"
+                        >
+                          <span className="inline-flex items-center gap-[var(--space-8)] font-ui-14 text-ink">
+                            <UserAvatar name={person.name} size={24} />
+                            <span>
+                              {person.name}
+                              {person.isCurrentUser ? ' (You)' : ''}
+                            </span>
+                          </span>
+                          <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 )}
-              </div>
-            )}
-          </SurfaceCard>
+
+                {current.decisions.length > 0 && (
+                  <div className="flex flex-col gap-[var(--space-8)]">
+                    <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Decision history</span>
+                    <div className="flex flex-col divide-y divide-border">
+                      {current.decisions.map((d, idx) => (
+                        <div key={`${current.id}-dec-${idx}`} className="flex flex-wrap items-start justify-between gap-[var(--space-8)] py-[8px]">
+                          <div className="flex flex-col gap-[2px]">
+                            <span className="font-ui-14 font-medium text-ink">
+                              {d.approverName} · {d.decision}
+                            </span>
+                            {d.comment && <span className="font-ui-14 text-secondary">{d.comment}</span>}
+                          </div>
+                          <span className="font-ui-12 text-secondary tabular-nums">{formatShortDate(d.decidedDate)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {(current.canDecide || current.canWithdraw) && (
+                  <div className="flex flex-wrap items-center justify-end gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
+                    {current.canWithdraw && (
+                      <Button variant="ghost" disabled={withdrawMut.isPending} onClick={() => void handleWithdraw(current)}>
+                        Withdraw request
+                      </Button>
+                    )}
+                    {current.canDecide && (
+                      <>
+                        <Button
+                          variant="secondary"
+                          disabled={decideMut.isPending}
+                          onClick={() => {
+                            setRejectComment('');
+                            setRejectTarget(current);
+                          }}
+                        >
+                          Reject
+                        </Button>
+                        <Button
+                          variant="primary"
+                          disabled={decideMut.isPending}
+                          onClick={() => void handleApprove(current)}
+                        >
+                          {current.kind === 'acknowledgment' ? 'Acknowledge' : 'Approve'}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </SurfaceCard>
+            ))}
+          </div>
         )}
 
         {historyItems.length > 0 && (

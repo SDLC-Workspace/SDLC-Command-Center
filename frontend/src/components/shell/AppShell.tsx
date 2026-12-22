@@ -13,14 +13,14 @@ interface AppShellProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'clients' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
   user: SidebarUser;
   uiModeLabel: string;
   isClientView?: boolean;
   showClientsLink?: boolean;
+  showAuditLink?: boolean;
   demoDateLabel?: string;
   alertCount?: number;
-  hasUnreadNotifications?: boolean;
   actingBanner?: { message: string; onReturn: () => void } | null;
   children: ReactNode;
 }
@@ -41,9 +41,9 @@ export function AppShell({
   uiModeLabel,
   isClientView = false,
   showClientsLink = false,
+  showAuditLink = false,
   demoDateLabel,
   alertCount,
-  hasUnreadNotifications,
   actingBanner,
   children,
 }: AppShellProps) {
@@ -70,6 +70,7 @@ export function AppShell({
         activeNav={activeNav}
         showAlerts={!isClientView}
         showClientsLink={showClientsLink}
+        showAuditLink={showAuditLink}
         user={user}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col items-start">
@@ -82,7 +83,6 @@ export function AppShell({
           isClientView={isClientView}
           projectCode={activeProject?.code}
           alertCount={alertCount}
-          hasUnreadNotifications={hasUnreadNotifications}
         />
         {isOffline && (
           <div className="w-full px-[var(--space-24)] pt-[var(--space-16)] xl:px-[var(--space-48)]">

@@ -177,3 +177,17 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | `POST /api/v1/alerts/:id/share` | PM or Admin (`alert.share`) | Requires safe `clientText`; sets `shared_with_client = true` |
 | `POST /api/v1/alerts/:id/unshare` | PM or Admin (`alert.share`) | Clears `shared_with_client` and `client_text` |
 | `POST /api/v1/projects/:id/alerts/evaluate` | PM or Admin only | Runs deterministic rules engine (`D-110`: `R06`/`R07`/`R09` default disabled); returns `{ created, reopened, autoResolved, evaluatedRuleKeys, candidatesFound }` |
+
+## Step 7C Endpoints — Notifications, Search, Audit Log, Settings (`65` OpenAPI paths total)
+
+| Method & Path | Access | Notes |
+|---|---|---|
+| `GET /api/v1/notifications?filter=all\|unread\|mentions&limit=&cursor=` | Authenticated (effective `persona.id` only) | Empty `{ hasPersona: false, items: [], unreadCount: 0 }` when Platform Admin has no active persona |
+| `GET /api/v1/notifications/unread-count` | Authenticated (effective `persona.id`) | `{ hasPersona, unreadCount, hasUnread }` (polled every `15s` while tab visible) |
+| `POST /api/v1/notifications/:id/read` | Owner persona only (`404` otherwise) | Sets `read_at` and returns updated `unreadCount` |
+| `POST /api/v1/notifications/read-all` | Authenticated (effective `persona.id`) | Marks all unread notifications read for current persona |
+| `GET /api/v1/me/notification-preferences` | Authenticated | Returns 5 toggles (`approvals`, `mentions`, `assigned_tasks`, `alerts`, `replies`), default `true` |
+| `PUT /api/v1/me/notification-preferences` | Authenticated with active persona (`422` otherwise) | Upserts `channel='in_app'` preferences across all active project memberships (`demo` audit logged) |
+| `GET /api/v1/search?q=&limit=` | Authenticated (`30`/min/user rate limit) | Min length `2`; parameterized `websearch_to_tsquery('english', $q)`; max `5` per group (`requirements`, `tasks`, `documents`, `comments`); plain-text `[[HL]]...[[/HL]]` highlights (HTML stripped); clients never see `tasks` or `internal` rows |
+| `GET /api/v1/audit?from=&to=&actor=&projectId=&action=&limit=&cursor=` | Admin (no persona) = all projects + IP/user-agent; PM = own projects (no IP/UA); all others **`403`** | Emails masked (`a***@domain`); recursive secret/email redaction on `before`/`after`; central action label map |
+| `PATCH /api/v1/me/profile` | Authenticated | Updates `users.display_name` (`2–80` chars) and `users.time_zone` (vetted IANA list) only — does not alter KB `people.display_name`; audited (`profile.update`) |

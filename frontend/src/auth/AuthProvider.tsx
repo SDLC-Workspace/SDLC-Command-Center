@@ -18,6 +18,7 @@ export interface MeResponse {
     id: string;
     email: string;
     displayName: string;
+    timeZone?: string;
   };
   persona: {
     code: string | null;

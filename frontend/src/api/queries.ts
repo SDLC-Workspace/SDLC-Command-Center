@@ -12,6 +12,7 @@ import type {
   ArtifactCommentsResponse,
   ArtifactDetailResponse,
   ArtifactVersionResponse,
+  AuditListResponse,
   CategoryDashboardResponse,
   ClientDashboardResponse,
   ClientsListResponse,
@@ -25,9 +26,13 @@ import type {
   DecideApprovalRequest,
   EvaluateAlertsResponse,
   HomeResponse,
+  MarkAllReadResponse,
+  MarkReadResponse,
   MentionablesResponse,
   ModuleCoverageResponse,
   ModuleOverviewResponse,
+  NotificationPreferencesResponse,
+  NotificationsListResponse,
   PhaseApprovalsResponse,
   PhaseArtifactsResponse,
   PhaseCommentsResponse,
@@ -51,10 +56,16 @@ import type {
   RequestApprovalRequest,
   ResetDemoStartResponse,
   ResetDemoStatusResponse,
+  SearchResponse,
   TaskStatusRequest,
   TaskStatusResponse,
+  UnreadCountResponse,
   UpdateCommentRequest,
   UpdateCommentResponse,
+  UpdateNotificationPreferencesRequest,
+  UpdateNotificationPreferencesResponse,
+  UpdateProfileRequest,
+  UpdateProfileResponse,
 } from './types';
 
 const POLL_MS = 15_000;
@@ -756,6 +767,142 @@ export function useEvaluateAlertsMutation(projectId: string | undefined) {
       void qc.invalidateQueries({ queryKey: ['project-alerts'] });
       void qc.invalidateQueries({ queryKey: ['alert-detail'] });
       invalidateRollups(qc);
+    },
+  });
+}
+
+// Step 7C: Notifications, Preferences, Search, Audit, Profile
+
+export function useUnreadCountQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<UnreadCountResponse, ApiError>({
+    queryKey: ['notifications-unread', scopeKey],
+    enabled: Boolean(token && enabled),
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+    queryFn: () => apiFetch<UnreadCountResponse>('/notifications/unread-count', { token }),
+  });
+}
+
+export function useNotificationsQuery(
+  filter: 'all' | 'unread' | 'mentions' = 'all',
+  limit = 30,
+  cursor?: string,
+  enabled = true
+) {
+  const { token, scopeKey } = useToken();
+  const params = new URLSearchParams();
+  params.set('filter', filter);
+  params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  const qs = params.toString();
+  return useQuery<NotificationsListResponse, ApiError>({
+    queryKey: ['notifications', scopeKey, qs],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+    queryFn: () => apiFetch<NotificationsListResponse>(`/notifications?${qs}`, { token }),
+  });
+}
+
+export function useMarkNotificationReadMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<MarkReadResponse, ApiError, string>({
+    mutationFn: (id) =>
+      apiFetch<MarkReadResponse>(`/notifications/${encodeURIComponent(id)}/read`, { method: 'POST', token }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['notifications'] });
+      void qc.invalidateQueries({ queryKey: ['notifications-unread'] });
+    },
+  });
+}
+
+export function useMarkAllReadMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<MarkAllReadResponse, ApiError, void>({
+    mutationFn: () => apiFetch<MarkAllReadResponse>('/notifications/read-all', { method: 'POST', token }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['notifications'] });
+      void qc.invalidateQueries({ queryKey: ['notifications-unread'] });
+    },
+  });
+}
+
+export function useNotificationPreferencesQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<NotificationPreferencesResponse, ApiError>({
+    queryKey: ['notification-preferences', scopeKey],
+    enabled: Boolean(token && enabled),
+    queryFn: () => apiFetch<NotificationPreferencesResponse>('/me/notification-preferences', { token }),
+  });
+}
+
+export function useUpdateNotificationPreferencesMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<UpdateNotificationPreferencesResponse, ApiError, UpdateNotificationPreferencesRequest>({
+    mutationFn: (body) =>
+      apiFetch<UpdateNotificationPreferencesResponse>('/me/notification-preferences', {
+        method: 'PUT',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['notification-preferences'] });
+    },
+  });
+}
+
+export function useSearchQuery(q: string, enabled = true) {
+  const { token, scopeKey } = useToken();
+  const trimmed = q.trim();
+  return useQuery<SearchResponse, ApiError>({
+    queryKey: ['search', scopeKey, trimmed],
+    enabled: Boolean(token && enabled && trimmed.length >= 2),
+    placeholderData: keepPreviousData,
+    staleTime: 10_000,
+    queryFn: () =>
+      apiFetch<SearchResponse>(`/search?q=${encodeURIComponent(trimmed)}&limit=5`, { token }),
+  });
+}
+
+export function useAuditLogQuery(
+  filters: { from?: string; to?: string; actor?: string; projectId?: string; action?: string; cursor?: string; limit?: number } = {},
+  enabled = true
+) {
+  const { token, scopeKey } = useToken();
+  const params = new URLSearchParams();
+  params.set('limit', String(filters.limit ?? 40));
+  if (filters.from) params.set('from', filters.from);
+  if (filters.to) params.set('to', filters.to);
+  if (filters.actor) params.set('actor', filters.actor);
+  if (filters.projectId) params.set('projectId', filters.projectId);
+  if (filters.action) params.set('action', filters.action);
+  if (filters.cursor) params.set('cursor', filters.cursor);
+  const qs = params.toString();
+  return useQuery<AuditListResponse, ApiError>({
+    queryKey: ['audit-log', scopeKey, qs],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    queryFn: () => apiFetch<AuditListResponse>(`/audit?${qs}`, { token }),
+  });
+}
+
+export function useUpdateProfileMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<UpdateProfileResponse, ApiError, UpdateProfileRequest>({
+    mutationFn: (body) =>
+      apiFetch<UpdateProfileResponse>('/me/profile', {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['me'] });
     },
   });
 }

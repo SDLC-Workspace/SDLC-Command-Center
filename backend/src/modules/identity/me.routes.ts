@@ -74,6 +74,8 @@ export interface MeRouteDb {
         before: Record<string, unknown>;
         after: Record<string, unknown>;
         requestId: string;
+        ip?: string | null;
+        userAgent?: string | null;
       };
     }) => Promise<unknown>;
   };
@@ -104,6 +106,7 @@ async function buildMePayload(
       id: real.userId,
       email: real.email,
       displayName: real.displayName,
+      timeZone: real.timeZone ?? 'UTC',
     },
     persona: effective.persona
       ? {
@@ -248,6 +251,8 @@ export async function registerMeRoutes(
           activePersonaName: nextPersona?.displayName ?? null,
         },
         requestId: String(req.id),
+        ip: req.ip ?? null,
+        userAgent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
       },
     });
 

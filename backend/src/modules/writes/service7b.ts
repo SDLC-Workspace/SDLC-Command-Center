@@ -4,6 +4,7 @@ import type { EffectiveIdentity } from '../../plugins/auth.js';
 import { evaluateProjectAlerts, safeEvaluateProjectInBackground } from '../alerts/engine.js';
 import { can, getResourcePermissions, isClientRole, type PhaseName, type ProjectRole } from '../identity-access/policy.js';
 import { assertFoundOrNotFound, resolveAccessScope } from '../identity-access/scoped.js';
+import { getActiveProjectPmIds, notify } from '../notifications-activity/notify.js';
 import { ReadsRepository } from '../reads/repository.js';
 import { chunkMarkdownByHeading } from '../seed/chunk.js';
 import type { WorkStatus } from '../seed/normalize.js';
@@ -225,6 +226,24 @@ export class Writes7bService {
         visibility: 'shared',
       });
 
+      const pmIds = await getActiveProjectPmIds(tx, ph.projectId);
+      const statusRecipients = [...new Set([...(ph.ownerId ? [ph.ownerId] : []), ...pmIds])];
+      const safeStatusTitle = `Phase ${ph.code ?? ph.phase} moved from ${ph.status.replace(/_/g, ' ')} to ${body.to.replace(/_/g, ' ')}`;
+      await notify(tx, {
+        projectId: ph.projectId,
+        type: 'phase_status_changed',
+        visibility: 'shared',
+        moduleId: ph.moduleId,
+        targetKey: `phase:${ph.code ?? ph.id}:${body.to}`,
+        demoDate,
+        actorPersonId: identity.persona?.id ?? null,
+        candidatePersonIds: statusRecipients,
+        title: safeStatusTitle,
+        clientTitle: safeStatusTitle,
+        payload: { phaseId: ph.id, phaseCode: ph.code, from: ph.status, to: body.to },
+        deepLink: phaseDeepLink(ph.project.code, ph.module?.code ?? null, ph.phase),
+      });
+
       await writeAuditLog(tx, {
         projectId: ph.projectId,
         actorUserId: identity.userId,
@@ -382,15 +401,18 @@ export class Writes7bService {
         },
       });
 
-      await tx.notification.createMany({
-        data: approvers.map((m) => ({
-          projectId: ph.projectId,
-          personId: m.person.id,
-          type: 'approval_requested',
-          title: `Approval requested: ${ph.code ?? ph.phase} (${code})`,
-          payload: { approvalId: created.id, code, phaseId: ph.id, kind },
-          deepLink: phaseDeepLink(ph.project.code, ph.module?.code ?? null, ph.phase, 'approvals'),
-        })),
+      await notify(tx, {
+        projectId: ph.projectId,
+        type: 'approval_requested',
+        visibility: 'shared',
+        moduleId: ph.moduleId,
+        targetKey: `approval_req:${code}`,
+        demoDate,
+        actorPersonId: identity.persona?.id ?? null,
+        candidatePersonIds: approvers.map((m) => m.person.id),
+        title: `Approval requested: ${ph.code ?? ph.phase} (${code})`,
+        payload: { approvalId: created.id, code, phaseId: ph.id, kind },
+        deepLink: phaseDeepLink(ph.project.code, ph.module?.code ?? null, ph.phase, 'approvals'),
       });
 
       await writeActivityEvent(tx, {
@@ -643,6 +665,41 @@ export class Writes7bService {
             actorId: identity.persona.id,
           },
         });
+
+        const pmIds = await getActiveProjectPmIds(tx, req.projectId);
+        const decisionRecipients = [
+          ...new Set([
+            ...(req.requestedBy ? [req.requestedBy] : []),
+            ...pmIds,
+            ...req.approvers.map((a) => a.personId),
+          ]),
+        ];
+        const notifType =
+          nextStatus === 'acknowledged'
+            ? 'approval_acknowledged'
+            : nextStatus === 'rejected'
+            ? 'approval_rejected'
+            : 'approval_approved';
+        const projForLink = await tx.project.findUnique({ where: { id: req.projectId }, select: { code: true } });
+        const modForLink = req.phaseInstance.moduleId
+          ? await tx.module.findUnique({ where: { id: req.phaseInstance.moduleId }, select: { code: true } })
+          : null;
+        await notify(tx, {
+          projectId: req.projectId,
+          type: notifType,
+          visibility: 'shared',
+          moduleId: req.phaseInstance.moduleId,
+          targetKey: `approval_dec:${req.code ?? req.id}:${nextStatus}`,
+          demoDate,
+          actorPersonId: identity.persona.id,
+          candidatePersonIds: decisionRecipients,
+          title: `${req.code ?? 'Approval'} ${nextStatus} by ${identity.persona.displayName} (${req.phaseInstance.code ?? req.phaseInstance.phase})`,
+          clientTitle: `${req.code ?? 'Approval'} was ${nextStatus} (${req.phaseInstance.code ?? req.phaseInstance.phase})`,
+          payload: { approvalId: req.id, code: req.code, status: nextStatus },
+          deepLink: projForLink
+            ? phaseDeepLink(projForLink.code, modForLink?.code ?? null, req.phaseInstance.phase, 'approvals')
+            : null,
+        });
       }
 
       await writeActivityEvent(tx, {
@@ -863,7 +920,6 @@ export class Writes7bService {
 
       const prevVer = art.versions[0];
       const nextVersionNo = (prevVer?.versionNo ?? 0) + 1;
-      const prevLabel = prevVer?.versionLabel ?? (prevVer ? `v${prevVer.versionNo}` : 'v0');
       const nextLabel = `v${nextVersionNo}`;
       const demoDate = await getDemoDateInTx(tx);
       const demoUtc = isoDateToUtcMidnight(demoDate);
@@ -912,7 +968,9 @@ export class Writes7bService {
 
       // 4. D-11 Invalidation: any approved/acknowledged approval pinned to an older version,
       //    OR (for seeded rows with artifact_version_id = NULL) on the same phase_instance_id.
-      const reason = `Artifact edited: ${prevLabel} to ${nextLabel}`;
+      // Step 10 Part A #2: always format invalidation reason from version numbers (never seeded "1.0")
+      const prevNo = prevVer?.versionNo ?? Math.max(1, nextVersionNo - 1);
+      const reason = `Artifact edited: v${prevNo} to v${nextVersionNo}`;
       const candidates = await tx.approvalRequest.findMany({
         where: {
           projectId: art.projectId,
@@ -981,20 +1039,23 @@ export class Writes7bService {
           });
         }
 
-        // Notify designated approvers
+        // Notify designated approvers via central notify() helper
         const notifyPersonIds = [...new Set(candidates.flatMap((c) => c.approvers.map((a) => a.personId)))];
         if (notifyPersonIds.length > 0) {
-          await tx.notification.createMany({
-            data: notifyPersonIds.map((personId) => ({
-              projectId: art.projectId,
-              personId,
-              type: 'approval_invalidated',
-              title: `Approval invalidated on ${art.code ?? art.title} (${prevLabel} → ${nextLabel})`,
-              payload: { artifactId: art.id, versionNo: nextVersionNo, reason },
-              deepLink: art.phaseInstance
-                ? phaseDeepLink(art.project.code, art.module?.code ?? null, art.phaseInstance.phase, 'approvals')
-                : `/projects/${encodeURIComponent(art.project.code)}/library`,
-            })),
+          await notify(tx, {
+            projectId: art.projectId,
+            type: 'approval_invalidated',
+            visibility: art.visibility as 'internal' | 'shared',
+            moduleId: art.moduleId,
+            targetKey: `artifact_inv:${art.code ?? art.id}:v${nextVersionNo}`,
+            demoDate,
+            actorPersonId: identity.persona?.id ?? null,
+            candidatePersonIds: notifyPersonIds,
+            title: `Approval invalidated on ${art.code ?? art.title} (v${prevNo} → v${nextVersionNo})`,
+            payload: { artifactId: art.id, versionNo: nextVersionNo, reason },
+            deepLink: art.phaseInstance
+              ? phaseDeepLink(art.project.code, art.module?.code ?? null, art.phaseInstance.phase, 'approvals')
+              : `/projects/${encodeURIComponent(art.project.code)}/library`,
           });
         }
       }
