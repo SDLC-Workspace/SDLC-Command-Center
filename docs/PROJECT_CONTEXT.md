@@ -5,10 +5,10 @@
 
 | Field | Value |
 |---|---|
-| File version | v1.9 |
+| File version | v2.4 |
 | Created | 2026-12-02 |
 | Last updated | 2026-12-20 (later) |
-| Current stage | Helium steps 1, 2, 2B, 3 and 4 DONE and reviewed (KB loaded into Supabase, 89 of 89 reconciliation checks pass). Next: Step 5A (real authentication end to end). Step 5 is split into 5A and 5B (D-93). Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo. |
+| Current stage | All build steps through 7C, step 10 (local parts) and step 11 (final audit: GO, 0 blockers) complete. Remaining: step 10B (two small fixes), user push and deploy, step 10C hosted smoke test, rehearsals. Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo. |
 | Hard deadline | **Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo** (supersedes 2026-12-31, see D-65 and D-83) |
 
 **Status labels used everywhere:** `CONFIRMED` (user said yes) · `RECOMMENDED-PENDING` (my proposal, not yet approved) · `FUTURE` (deliberately later) · `UNRESOLVED` (needs an answer).
@@ -219,6 +219,28 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | D-95 | Chip styles for the two statuses Figma lacks: **To do** = Lucide `circle-dot`, neutral tint, ink text, hollow ink-bordered sidebar dot; **On hold** = Lucide `circle-pause`, neutral tint, secondary text, hollow dashed sidebar dot. All UI wording that differs from Figma lives in `labels.ts` (so D-90 stays a one-line change). | RECOMMENDED-PENDING (lead decision) |
 | D-96 | **API contract artefacts:** backend generates committed `openapi.json` from Zod schemas, the frontend uses only the generated types, `docs/API_CONTRACT.md` maps every Figma screen and tab to endpoints and KB sources (with a screens-versus-data table). Items a role may not see are returned as 404; route-level denials as 403. Tabs with no KB data render empty states, never invented rows. | CONFIRMED (lead decision) |
 | D-97 | Step 6 is split into 6A (components, sidebar, Home, Project, Category, Module overview), 6B (phase workspace, all tabs) and 6C (remaining screens, then deploy checkpoint). The prompts for 5B and 6 were written before the 5A report; step 6 may be patched after 5A and 5B are verified. | CONFIRMED |
+| D-98 | Auth verification uses Supabase's asymmetric ES256 JWKS through `jose`; strict `FRONTEND_ORIGINS` CORS allow-list (no wildcard); allow-list lookup cached 30 seconds while `active_persona_id` is read fresh; a token is refused only if its email is explicitly unverified (accounts are provisioned confirmed, sign-up closed); "Viewing as {name}, {role}." banner uses the neutral Info banner style. The top bar shows view mode and the demo date together ("Team view · Demo date: Dec 11, 2026"). | CONFIRMED |
+| D-99 | RBAC follows ARCHITECTURE 19.2 exactly: Platform Admin without a persona manages but cannot approve (switch to a PM or Client Approver persona to approve or acknowledge); items a role may not see return 404, route-level denials 403; shared alerts with no `client_text` return the generic text "Shared delivery notice. Contact your project manager for details."; read endpoints use flat parameterised SQL (11 queries measured, limit 12); test identity injection throws in production; recommended `connection_limit=5` on the hosted Session pooler. | CONFIRMED |
+| D-100 | Step 5C before step 6: (1) all read responses get exact Zod DTOs, serialised through the schemas (leak guard, usable generated types); (2) milestones parsed from PCW-TML-001; (3) stakeholder inputs mapped from meeting records only where the KB makes the mapping deterministic; (4) ESLint added. All 95 seeded tasks stay `internal` (clients see an empty Tasks tab; that demonstrates isolation). No endpoints for decisions and meetings beyond the Stakeholder-inputs mapping (no Figma consumer). | CONFIRMED (lead decision) |
+| D-101 | Step 5C approved: strict Zod DTOs on all 30 read endpoints (serialiser strips unknown fields), 14 milestones parsed from PCW-TML-001 (reconciliation 92 of 92), project-level meetings endpoint (11 team, 9 client), ESLint in both packages, `connection_limit=5` guidance. Meetings are never attributed to modules. | CONFIRMED |
+| D-102 | Step 6A approved: 12 component groups, live sidebar, S00, S06, S08, S09 with team and client views; verification used Playwright, axe (0 critical or serious) and a read-only database snapshot interceptor kept in test tooling only (no bypass in app code). Three API gaps (module recent activity, members, archived flag) are closed at the start of 6B. Real-login browser testing is done by the user. | CONFIRMED |
+| D-103 | **Remaining roadmap** (see `NEXT_STEPS.md`): 6B, 6C, 6D deploy, 7A writes, 7B notifications, search, audit, settings and Reset, 10 hardening, **11 final whole-project audit** (never cut), then extras 8, 9A, 9B, 9C. Steps 8 and 9 only after 7B is verified. Design gallery, Implementation items, Test runs and Environments show honest empty states. All tasks stay internal. | CONFIRMED |
+| D-104 | Process: every instruction block Claude gives in chat (files produced, what to do next, questions) is also written to `NEXT_STEPS.md`, so work is never lost if a chat ends. | CONFIRMED |
+| D-105 | Render runtime: Node 22 pinned, Prisma `debian-openssl-3.0.x` target, `--max-old-space-size=384`, Fastify `trustProxy`, `DATABASE_URL` on the Session pooler with `connection_limit=5&pool_timeout=30`, no service-role key on Render, public `GET /api/v1/health/db` (SELECT 1 only) for probes and a 5-minute uptime ping. | CONFIRMED |
+| D-106 | Frontend on Vercel Hobby with `vercel.json` SPA rewrite and `VITE_API_BASE_URL` ending in `/api/v1`. Deploy path: **personal private GitHub repo**, GitHub auto-deploy for both Render and Vercel; the Vercel plugin upload is a fallback only. The Tuesday demo runs from the hosted link, with `scripts/run-local.ps1` as the backup. Resolves D-92, U-43, U-47. | CONFIRMED (2026-12-22) |
+| D-107 | Step 6B approved: all seven phases and every tab built read-only; stakeholder inputs show project-level meetings; empty tabs show honest empty states. Step 5A manual checks: email/password, wrong password, sign-out and persona switch PASS; Google not enabled (optional). | CONFIRMED |
+| D-108 | Step 6C approved: S07, S19, S20, S25, S03, S04, S29, code splitting (entry chunk 780 kB to 38 kB), axe clean on 27 views. S25 Members stays 403 for client roles. | CONFIRMED |
+| D-109 | Step 7 is split: **7A** write infrastructure, task status, exit criteria, comments, Reset demo data; **7B** phase transitions, approvals with invalidation, new document version, alerts lifecycle and rules engine; **7C** notifications, search, audit log screen, settings. The old 6D-2 hosted smoke test moves into step 10. | CONFIRMED |
+| D-110 | The rules engine must leave the 7 seeded alerts unchanged (6 open) and create no new alerts on seed data; any rule that would is shipped disabled and reported. | CONFIRMED |
+| D-111 | Minimal invalidation path: a Markdown "New version" dialog (TipTap editor and compare come in step 9B). | CONFIRMED |
+| D-112 | Reset demo data (admin without persona, background job) restores business data from the seed bundle and preserves `users`, `account_allowlist`, `audit_log` and the identity structure (people, clients, projects, members, categories, modules, dependencies). Audit rows from tests stay by design. | CONFIRMED |
+| D-113 | Step 7A approved: library lists documents only (71 team, 69 client); exit-criteria toggles guard on `kind = manual`; task reopen takes an optional `reason`; comment GET routes for artifacts and alerts; soft delete via `DELETE /comments/:id?version=N`. | CONFIRMED |
+| D-114 | Atomic demo reset in one `app.reset_mode` transaction with single-statement queries (PgBouncer-safe); preserves identity, structure and `audit_log`; ends with the 92-check reconciliation. | CONFIRMED |
+| D-115 | Step 7B approved: `GET /projects/:id/members` exposes `personId`; phase transitions, approvals (Admin without persona refused), new-version invalidation, alert lifecycle and engine verified end to end (92 of 92 after Reset). | CONFIRMED |
+| D-116 | Engine defaults: R02 enabled; R06, R07, R09 disabled by default and outside the 5 seeded rule configs; PR-idle and build-failing skip auto-resolve without telemetry. Approvals tab shows all pending approvals; invalidation text uses `v{old} to v{new}` (step 10). | CONFIRMED |
+| D-117 | Step 7C approved: all notifications go through one `notify()` helper (keyed by person, de-duplicated, preferences honoured); full-text search with `websearch_to_tsquery` and safe highlights; audit log screen (admin all, PM own projects); Settings with profile and notification toggles. | CONFIRMED |
+| D-118 | Step 10 local parts approved: same-major security upgrades (fastify 5.12.10, react-router-dom 6.30.6, vite 6.4.6, others), CSP and headers in `vercel.json` with a Render URL placeholder, README and DEMO_SCRIPT. Major-only audit items accepted until after the demo. | CONFIRMED |
+| D-119 | Step 11 final audit: GO for the teacher demo, 0 blockers, 0 majors; hosted checks pending deploy (step 10C). | CONFIRMED |
 
 ---
 
@@ -233,8 +255,20 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | `HELIUM_STEP_02B_FIGMA_EXPORT.md` | **Done (D-86)** |
 | `HELIUM_STEP_03_SCHEMA.md` | **Done (D-87)** |
 | `HELIUM_STEP_04_SEED_PIPELINE.md` | **Done (D-91)** |
-| `HELIUM_STEP_05A_AUTH.md` | **Written, awaiting use** |
-| `HELIUM_STEP_05B_RBAC_PROGRESS_READ_APIS.md` | **Written, awaiting use (after 5A)** |
+| `HELIUM_STEP_05A_AUTH.md` | **Done (D-98), manual login checklist pending** |
+| `HELIUM_STEP_05B_RBAC_PROGRESS_READ_APIS.md` | **Done (D-99)** |
+| `HELIUM_STEP_05C_CONTRACT_AND_DATA_GAPS.md` | **Done (D-101)** |
+| `HELIUM_STEP_06B_RUN.md` | **Done (D-107)** |
+| `HELIUM_STEP_06C_RUN.md` | **Done (D-108)** |
+| `HELIUM_STEP_06D_DEPLOY.md` | **6D-1 done (D-105, D-106); smoke test moves to step 10** |
+| `HELIUM_STEP_07A_CORE_WRITES.md` | **Done (D-113, D-114)** |
+| `HELIUM_STEP_07B_APPROVALS_ALERTS.md` | **Done (D-115, D-116)** |
+| `HELIUM_STEP_10_HARDENING.md` | **Written, awaiting use (after 7C)** |
+| `HELIUM_STEP_11_FINAL_AUDIT.md` | **Done (D-119)** |
+| `HELIUM_STEP_10B_FINISH.md` | **Written, awaiting use** |
+| `HELIUM_STEP_10C_HOSTED_SMOKE.md` | **Written, run after deploy** |
+| `HELIUM_STEP_07C_NOTIFY_SEARCH_AUDIT.md` | **Written, awaiting use (after 7B)** |
+| `NEXT_STEPS.md` (what to do next, remaining steps, questions; replaced after every update) | **Written** |
 | `HELIUM_STEP_06_SCREENS.md` (parts 6A, 6B, 6C and deploy checkpoint) | **Written, awaiting use (after 5B)** |
 | `ARCHITECTURE.md` (all 35 required sections plus Appendices A–D) | **Approved (D-54)** |
 | `PEPSICO_IBM_KNOWLEDGE_BASE/` (demo data: 197 Markdown files, 12 JSON files, 10 modules, 70 phases, 95 tasks; 26 of 26 automated checks pass) | **Generated, awaiting review** |
@@ -266,7 +300,7 @@ For each major feature the architecture covers: purpose, users, UI location, int
 | Area | Status |
 |---|---|
 | Requirements clarification | **Completed** |
-| PROJECT_CONTEXT.md | **Completed** v1.9 |
+| PROJECT_CONTEXT.md | **Completed** v2.4 |
 | Architecture package (ARCHITECTURE, DATA_MODEL, UI_SPEC, DECISIONS, OPEN_QUESTIONS, MOCK_DATA_SPEC, diagrams) | **Approved (D-54)** |
 | Tech stack | Supabase + Node confirmed; rest RECOMMENDED-PENDING (D-38, U-04) |
 | Role and permission matrix | **Confirmed** (D-34) |
@@ -293,34 +327,27 @@ Priority tags (Must / Should / Stretch) are assigned in ARCHITECTURE section 35.
 - 2026-12-20 (evening): Reviewed Helium reports for step 2B and step 3 (both complete and verified). Recorded D-86 to D-90, wrote `HELIUM_STEP_04_SEED_PIPELINE.md`, updated this file to v1.7.
 - 2026-12-20 (night): Reviewed Helium's step 4 report (complete, 89 of 89 checks). Found that Vercel Hobby cannot deploy private organization repos (D-92). Split step 5 (D-93), recorded D-91 to D-94, wrote `HELIUM_STEP_05A_AUTH.md`, updated this file to v1.8.
 - 2026-12-20 (late): At the user's request wrote the step 5B and step 6 prompts in advance (D-95 to D-97); step 6 remains gated on 5B being verified. Updated this file to v1.9.
+- 2026-12-21: Reviewed Helium's 5A and 5B reports (automated checks pass: 33 of 33 tests, API numbers equal step 4, leakage suite clean). Recorded D-98 to D-100, wrote `HELIUM_STEP_05C_CONTRACT_AND_DATA_GAPS.md`, updated this file to v2.0.
+- 2026-12-21 (later): Reviewed Helium's 5C and 6A reports (both pass). Recorded D-101 to D-104, wrote `HELIUM_STEP_06B_RUN.md` and `NEXT_STEPS.md`, updated this file to v2.1.
+- 2026-12-22: Reviewed Helium's 6B, 6C and 6D-1 reports (all approved). Recorded D-105 to D-112, wrote `HELIUM_STEP_07A_CORE_WRITES.md` and `HELIUM_STEP_07B_APPROVALS_ALERTS.md`, rewrote `NEXT_STEPS.md`, updated this file to v2.2.
 ## 12. Current status and immediate next steps
 
-**Status:** architecture approved (D-54). Helium steps 1 and 2 are done and verified. Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo (D-83). Claude is lead and writes each step prompt (D-55, D-85).
-
-**Step list (Helium numbering, with commitment level):**
+**Status:** steps 1 to 6C and 6D-1 done and reviewed. Tue 2026-12-22 team demo (hosted, read-only), Wed 2026-12-23 teacher demo (D-83). Claude is lead and writes each step prompt (D-55, D-85). The detailed to-do list lives in `NEXT_STEPS.md` (D-104).
 
 | Step | Scope | Status | Level |
 |---|---|---|---|
-| 1 | Discovery, document audit, KB inspection | DONE | Committed |
-| 2 | Monorepo, KB extracted, exact Figma tokens, 16 SVGs, app shell, `/api/v1/health` | DONE | Committed |
-| 2B | Figma export cache (D-82) | DONE (D-86) | Committed |
-| 3 | Database schema as repo migrations plus `schema.prisma` | DONE (D-87) | Committed |
-| 4 | Seed pipeline: parser, bundle, idempotent loader, unparsed-row report, section 6.4 reconciliation | DONE (D-91) | Committed |
-| 5A | Real auth end to end: allow-list, provisioning, JWT verification, `/me`, persona switcher and banner, login and set-password screens | NEXT (prompt written) | Committed |
-| 5B | RBAC, visibility filter, progress and flags engine, read APIs, API contract | Prompt written | Committed |
-| 6 | 6A components and dashboards, 6B phase workspace, 6C remaining screens, then **deploy checkpoint** (D-84) | Prompt written | Committed (Tuesday); 6A is the Tuesday minimum |
-| 7 | Interactive writes, notifications, search, audit, settings and Reset | Pending | Committed (Wednesday) |
-| 8 | Groq Copilot | Pending | Extra, only after step 7 is verified |
-| 9 | Extended CRUD, uploads and previews, TipTap and diff, document generation and export, Realtime, Templates | Pending | Extra |
-| 10 | Hardening, deploy hardening, Reset check, QA, rehearsals | Pending | Protected |
+| 1 to 5C | Discovery, shell, Figma cache, schema, seed, auth, RBAC, typed contracts | DONE | Committed |
+| 6A, 6B, 6C | Component library and all screens, read-only | DONE (D-102, D-107, D-108) | Committed |
+| 6D-1 | Deploy preparation, runbook, history scan | DONE (D-105, D-106); user deploys | Committed |
+| 7A | Write infrastructure, tasks, criteria, comments, Reset | DONE (D-113) | Committed |
+| 7B | Transitions, approvals, invalidation, alerts, rules engine | DONE (D-115) | Committed |
+| 7C | Notifications, search, audit log screen, settings | DONE (D-117) | Committed |
+| 10 | Hardening, hosted smoke test, demo script, README | Prompt written | Protected |
+| 11 | **Final whole-project audit** and `FINAL_AUDIT_REPORT.md` | Prompt written | Protected |
+| 8 | Groq Copilot | Prompt to write | Extra (after 7C verified) |
+| 9A, 9B, 9C | CRUD and invitations; uploads, editor, diff; document generation and Realtime | Prompts to write | Extra |
 
-**Next actions for the user:**
-1. Replace `PROJECT_CONTEXT.md` with v1.8; add `HELIUM_STEP_05A_AUTH.md` to `docs\`.
-2. Decide the repository location (D-92) and tell Claude; do not push to the organization repo yet.
-3. Supabase dashboard (Authentication): turn **off** "Allow new users to sign up"; set minimum password length to 10; keep Email provider on; add Site URL `http://localhost:5173` and redirect URL `http://localhost:5173/**`; Google provider on once the Google client exists.
-4. Google Cloud: OAuth client (Web), redirect `https://dkcoztionwqhvmqprwlk.supabase.co/auth/v1/callback`, consent screen in Testing mode with every demo account as a test user.
-5. Prepare `backend\seed\accounts.local.json` (Helium creates the template): your real accounts (never in chat).
-6. Paste `HELIUM_STEP_05A_AUTH.md` into Helium; paste its report here.
+**Next actions for the user:** see `NEXT_STEPS.md`.
 
 ## 13. Open and unresolved items
 
@@ -370,9 +397,11 @@ Full register with defaults is in `OPEN_QUESTIONS.md` (U-01 to U-21). Summary:
 | U-40 | `DATA_MODEL.md` says enums are text with check constraints; kept that way (Prisma `String` plus Zod validation) | RESOLVED (step 3 prompt) |
 | U-41 | `backend\.env` must exist with the Session pooler `DATABASE_URL` before step 4 can load data | PENDING (user) |
 | U-42 | Confirm D-90 ("Activities" shown as "Tasks") and D-84 (deploy checkpoint after step 6) | PENDING (user) |
-| U-43 | Where the code repository lives (D-92): personal private repo (recommended), organization repo with Vercel CLI, or public | PENDING (user) |
+| U-43 | Where the code repository lives (D-92): user said "private repo is ok"; owner (personal account, recommended, or organization with Vercel CLI) still to be confirmed | PENDING (user) |
 | U-44 | Google OAuth client and secret created, and entered in Supabase | PENDING (user) |
 | U-45 | `seed_runs` row left in `running` state by the cancelled first load is set to `failed` with a note | RESOLVED (approved, done in step 5A part 0) |
+| U-46 | Results of the step 5A manual login checklist | PARTLY RESOLVED (D-107); Google and refused-account checks pending |
+| U-47 | Will the Tuesday team demo run from the hosted link or from the laptop (localhost)? | RESOLVED (D-106: hosted) |
 ## 14. Starting a new chat (continuity instructions)
 
 **Paste this into the Project instructions:**
@@ -405,3 +434,8 @@ decisions; add new entries that supersede them).
 | 2026-12-20 | v1.7 | Added D-86 to D-90 (Figma cache done, schema done, BR/NFR parsing, seed pipeline design, Tasks label); added U-41, U-42; refreshed deliverables, status and next steps. |
 | 2026-12-20 | v1.8 | Added D-91 to D-94 (step 4 approved, Vercel Hobby org-repo restriction, step 5 split, auth mechanics); added U-43 to U-45; refreshed status and next steps. |
 | 2026-12-20 | v1.9 | Added D-95 to D-97; added step 5B and step 6 prompts to deliverables; refreshed step table. |
+| 2026-12-21 | v2.0 | Added D-98 to D-100 (auth and RBAC decisions recorded, step 5C scope); refreshed step table and next steps. |
+| 2026-12-21 | v2.1 | Added D-101 to D-104 (5C and 6A approved, remaining roadmap with final audit step 11, instructions-in-file rule); rewrote section 12; added U-46, U-47. |
+| 2026-12-22 | v2.2 | Added D-105 to D-112 (deploy decisions, 6B and 6C approved, step 7 split, engine and Reset rules); rewrote section 12; added 7A and 7B prompts. |
+| 2026-12-22 | v2.3 | Added D-113 to D-116 (7A and 7B approved); added step 10 and 11 prompts; refreshed step table. |
+| 2026-12-22 | v2.4 | Added D-117 to D-119 (7C, step 10 local, step 11 audit approved); added 10B and 10C prompts; next steps now deploy and hosted smoke test. |

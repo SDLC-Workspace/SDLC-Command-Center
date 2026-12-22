@@ -42,7 +42,9 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
       { emit: 'event', level: 'error' },
     ],
   });
-  prisma.$on('query', () => {
+  prisma.$on('query', (e) => {
+    // Ignore Prisma pool liveness pings ("SELECT 1") emitted under parallel pool contention
+    if (e.query.trim() === 'SELECT 1') return;
     queryCount += 1;
   });
   prisma.$on('error', (e) => {
@@ -365,6 +367,9 @@ describe.skipIf(!hasLiveDb)('Live DB: RBAC leakage, Step 4 parity, query counts,
       expect(s.queries).toBeLessThanOrEqual(12);
       expect(s.bytes).toBeLessThan(300 * 1024);
     }
+    expect(homeStats.every((s) => s.queries === 11)).toBe(true);
+    expect(dashStats.every((s) => s.queries === 11)).toBe(true);
+    expect(modStats.every((s) => s.queries === 10)).toBe(true);
 
     const p50 = (arr: number[]) => [...arr].sort((a, b) => a - b)[Math.floor(arr.length / 2)];
     const p95 = (arr: number[]) => [...arr].sort((a, b) => a - b)[arr.length - 1];

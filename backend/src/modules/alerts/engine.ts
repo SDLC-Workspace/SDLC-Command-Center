@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
+import { getActiveProjectPmIds, getActiveProjectTeamIds, notify } from '../notifications-activity/notify.js';
 import { computeAlertFingerprint } from './fingerprint.js';
 
 export interface RuleConfigState {
@@ -385,10 +386,16 @@ export interface EvaluateProjectResult {
   autoResolved: number;
   evaluatedRuleKeys: string[];
   candidatesFound: number;
+  skipped: boolean;
+  message?: string;
 }
+
+const ADVISORY_LOCK_KEY = 720_702;
 
 /**
  * Evaluates enabled alert rules for a project against live DB state.
+ * Guarded by a Postgres session advisory lock pinned inside a single transaction
+ * (safe with Supabase PgBouncer Session pooler) so background and manual calls never race.
  * Preserves existing acknowledged/snoozed states, never duplicates fingerprints,
  * reopens expired snoozes, and auto-resolves only after 2 consecutive clear evaluations.
  */
@@ -396,242 +403,349 @@ export async function evaluateProjectAlerts(
   prisma: PrismaClient,
   projectId: string
 ): Promise<EvaluateProjectResult> {
-  const [{ demo_date: demoDate }] = await prisma.$queryRaw<Array<{ demo_date: string }>>`
-    SELECT public.app_demo_date()::text AS demo_date
-  `;
-  const demoUtc = new Date(`${demoDate}T00:00:00.000Z`);
+  return prisma.$transaction(
+    async (tx) => {
+      const lockRows = await tx.$queryRaw<Array<{ locked: boolean }>>`
+        SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY}) AS locked
+      `;
+      if (!lockRows[0]?.locked) {
+        return {
+          projectId,
+          demoDate: '',
+          created: 0,
+          reopened: 0,
+          autoResolved: 0,
+          evaluatedRuleKeys: [],
+          candidatesFound: 0,
+          skipped: true,
+          message: 'Evaluation already running.',
+        };
+      }
 
-  const [ruleRows, phases, requirements, reqLinks, approvals, docs, prs, existingAlerts] = await Promise.all([
-    prisma.alertRuleConfig.findMany({ where: { projectId } }),
-    prisma.phaseInstance.findMany({
-      where: { projectId },
-      include: {
-        module: { select: { code: true, name: true } },
-        exitCriteria: { select: { isMet: true } },
-      },
-    }),
-    prisma.artifact.findMany({
-      where: { projectId, type: 'requirement', archivedAt: null },
-      select: { id: true, key: true, code: true, title: true, moduleId: true },
-    }),
-    prisma.artifactLink.findMany({
-      where: { projectId, fromArtifact: { type: 'test_case' } },
-      select: { toArtifactId: true },
-    }),
-    prisma.approvalRequest.findMany({
-      where: { projectId },
-      include: { phaseInstance: { select: { code: true, moduleId: true, phaseNo: true } } },
-    }),
-    prisma.artifact.findMany({
-      where: { projectId, type: 'document', archivedAt: null },
-      include: {
-        phaseInstance: { select: { phaseNo: true } },
-        versions: { orderBy: { versionNo: 'desc' }, select: { effectiveDate: true } },
-      },
-    }),
-    prisma.artifact.findMany({
-      where: { projectId, type: 'pull_request', archivedAt: null },
-      include: { phaseInstance: { select: { code: true } } },
-    }),
-    prisma.alert.findMany({ where: { projectId } }),
-  ]);
+      await tx.$executeRaw`SAVEPOINT alert_eval_sp`;
+      try {
+        const [{ demo_date: demoDate }] = await tx.$queryRaw<Array<{ demo_date: string }>>`
+          SELECT public.app_demo_date()::text AS demo_date
+        `;
+        const demoUtc = new Date(`${demoDate}T00:00:00.000Z`);
 
-  const testedReqIds = new Set(reqLinks.map((l) => l.toArtifactId));
-  const configs = new Map<string, RuleConfigState>(
-    ruleRows.map((r) => [r.ruleKey, { enabled: r.enabled, params: (r.params ?? {}) as Record<string, unknown> }])
+        const [ruleRows, phases, requirements, reqLinks, approvals, docs, prs, existingAlerts] = await Promise.all([
+          tx.alertRuleConfig.findMany({ where: { projectId } }),
+          tx.phaseInstance.findMany({
+            where: { projectId },
+            include: {
+              module: { select: { code: true, name: true } },
+              exitCriteria: { select: { isMet: true } },
+            },
+          }),
+          tx.artifact.findMany({
+            where: { projectId, type: 'requirement', archivedAt: null },
+            select: { id: true, key: true, code: true, title: true, moduleId: true },
+          }),
+          tx.artifactLink.findMany({
+            where: { projectId, fromArtifact: { type: 'test_case' } },
+            select: { toArtifactId: true },
+          }),
+          tx.approvalRequest.findMany({
+            where: { projectId },
+            include: { phaseInstance: { select: { code: true, moduleId: true, phaseNo: true } } },
+          }),
+          tx.artifact.findMany({
+            where: { projectId, type: 'document', archivedAt: null },
+            include: {
+              phaseInstance: { select: { phaseNo: true } },
+              versions: { orderBy: { versionNo: 'desc' }, select: { effectiveDate: true } },
+            },
+          }),
+          tx.artifact.findMany({
+            where: { projectId, type: 'pull_request', archivedAt: null },
+            include: { phaseInstance: { select: { code: true } } },
+          }),
+          tx.alert.findMany({ where: { projectId } }),
+        ]);
+
+        const testedReqIds = new Set(reqLinks.map((l) => l.toArtifactId));
+        const configs = new Map<string, RuleConfigState>(
+          ruleRows.map((r) => [r.ruleKey, { enabled: r.enabled, params: (r.params ?? {}) as Record<string, unknown> }])
+        );
+
+        const snapshot: EngineSnapshot = {
+          projectId,
+          demoDate,
+          phases: phases.map((p) => ({
+            id: p.id,
+            code: p.code,
+            moduleId: p.moduleId,
+            moduleCode: p.module?.code ?? null,
+            moduleName: p.module?.name ?? null,
+            phase: p.phase,
+            phaseNo: p.phaseNo,
+            status: p.status,
+            plannedEnd: toIsoDate(p.plannedEnd),
+            blockedOn: toIsoDate(p.blockedOn),
+            criteriaMet: p.exitCriteria.filter((c) => c.isMet).length,
+            criteriaTotal: p.exitCriteria.length,
+          })),
+          requirements: requirements.map((r) => ({
+            id: r.id,
+            key: r.key,
+            code: r.code,
+            title: r.title,
+            moduleId: r.moduleId,
+            hasLinkedTestCase: testedReqIds.has(r.id),
+          })),
+          approvals: approvals.map((a) => ({
+            id: a.id,
+            code: a.code,
+            phaseInstanceId: a.phaseInstanceId,
+            phaseCode: a.phaseInstance.code,
+            moduleId: a.phaseInstance.moduleId,
+            phaseNo: a.phaseInstance.phaseNo,
+            status: a.status,
+            requestedDate: toIsoDate(a.requestedDate),
+            decidedDate: toIsoDate(a.decidedDate),
+            invalidatedReason: a.invalidatedReason,
+          })),
+          documents: docs.map((d) => ({
+            id: d.id,
+            code: d.code,
+            title: d.title,
+            moduleId: d.moduleId,
+            moduleCode: null,
+            phaseInstanceId: d.phaseInstanceId,
+            phaseNo: d.phaseInstance?.phaseNo ?? null,
+            versionCount: d.versions.length,
+            latestEffectiveDate: toIsoDate(d.versions[0]?.effectiveDate),
+          })),
+          pullRequests: prs.map((pr) => {
+            const data = (pr.data ?? {}) as Record<string, unknown>;
+            return {
+              code: pr.code ?? pr.key,
+              phaseCode: pr.phaseInstance?.code ?? null,
+              moduleId: pr.moduleId,
+              phaseInstanceId: pr.phaseInstanceId,
+              idleDays: typeof data.idle_days === 'number' ? data.idle_days : null,
+            };
+          }),
+          buildFailures: [],
+        };
+
+        const { candidates, evaluatedRuleKeys, externalSignalRules } = evaluateRulesPure(snapshot, configs);
+        const candidateByFp = new Map(candidates.map((c) => [c.fingerprint, c]));
+        const existingByFp = new Map(existingAlerts.map((a) => [a.fingerprint, a]));
+
+        const now = new Date();
+        let created = 0;
+        let reopened = 0;
+        let autoResolved = 0;
+
+        const [teamMemberIds, projectPmIds, projectMeta] = await Promise.all([
+          getActiveProjectTeamIds(tx, projectId),
+          getActiveProjectPmIds(tx, projectId),
+          tx.project.findUnique({ where: { id: projectId }, select: { code: true } }),
+        ]);
+        const alertsDeepLink = projectMeta ? `/projects/${encodeURIComponent(projectMeta.code)}/alerts` : '/alerts';
+
+        // Next AL-NNN code
+        let maxCodeNum = existingAlerts.reduce((mx, a) => {
+          const m = /^AL-(\d+)$/.exec(a.code ?? '');
+          return m ? Math.max(mx, Number(m[1])) : mx;
+        }, 0);
+
+        for (const cand of candidates) {
+          const existing = existingByFp.get(cand.fingerprint);
+          if (!existing) {
+            maxCodeNum += 1;
+            const code = `AL-${String(maxCodeNum).padStart(3, '0')}`;
+            const newAlert = await tx.alert.create({
+              data: {
+                projectId,
+                moduleId: cand.moduleId,
+                phaseInstanceId: cand.phaseInstanceId,
+                code,
+                ruleKey: cand.ruleKey,
+                fingerprint: cand.fingerprint,
+                subjectRef: cand.subjectRef,
+                severity: cand.severity,
+                status: 'open',
+                title: cand.title,
+                detail: cand.detail as Prisma.InputJsonValue,
+                recommendedAction: cand.recommendedAction,
+                sharedWithClient: false,
+                raisedDate: demoUtc,
+                firstDetectedAt: now,
+                lastEvaluatedAt: now,
+                clearStreak: 0,
+              },
+            });
+            await tx.alertEvent.create({
+              data: {
+                projectId,
+                alertId: newAlert.id,
+                eventDate: demoUtc,
+                eventType: 'detected',
+                actorLabel: 'Rules engine',
+                note: `Rule ${cand.ruleKey} triggered for ${cand.subjectRef}.`,
+              },
+            });
+            await notify(tx, {
+              projectId,
+              type: 'alert_created',
+              visibility: 'internal',
+              moduleId: cand.moduleId,
+              targetKey: `alert:${code}`,
+              demoDate,
+              candidatePersonIds: teamMemberIds,
+              title: `Alert (${cand.severity}): ${cand.title}`,
+              payload: { alertId: newAlert.id, code, ruleKey: cand.ruleKey, severity: cand.severity },
+              deepLink: alertsDeepLink,
+            });
+            created += 1;
+            continue;
+          }
+
+          // Condition still active: preserve open/acknowledged/resolved; reopen snoozed ONLY if snoozedUntil <= demoDate
+          const snoozeExpired =
+            existing.status === 'snoozed' && existing.snoozedUntil !== null && existing.snoozedUntil <= demoUtc;
+          if (snoozeExpired) {
+            await tx.alert.update({
+              where: { id: existing.id },
+              data: { status: 'open', snoozedUntil: null, clearStreak: 0, lastEvaluatedAt: now },
+            });
+            await tx.alertEvent.create({
+              data: {
+                projectId,
+                alertId: existing.id,
+                eventDate: demoUtc,
+                eventType: 'reopened',
+                actorLabel: 'Rules engine',
+                note: 'Snooze expired while condition still holds.',
+              },
+            });
+            await notify(tx, {
+              projectId,
+              type: 'alert_escalated',
+              visibility: 'internal',
+              moduleId: cand.moduleId,
+              targetKey: `alert_esc:${existing.code ?? existing.id}`,
+              demoDate,
+              candidatePersonIds: teamMemberIds,
+              title: `Alert reopened (${cand.severity}): ${cand.title}`,
+              payload: { alertId: existing.id, code: existing.code, ruleKey: cand.ruleKey },
+              deepLink: alertsDeepLink,
+            });
+            reopened += 1;
+          } else {
+            await tx.alert.update({
+              where: { id: existing.id },
+              data: { clearStreak: 0, lastEvaluatedAt: now },
+            });
+          }
+        }
+
+        // Step 7C Part 1.2: "Due soon" task notifications (within 24h of demo date; writes notifications only, never alerts)
+        const nextDayUtc = new Date(demoUtc.getTime() + 86_400_000);
+        const dueSoonTasks = await tx.task.findMany({
+          where: {
+            projectId,
+            archivedAt: null,
+            status: { notIn: ['completed', 'on_hold'] },
+            dueDate: { gte: demoUtc, lte: nextDayUtc },
+          },
+          select: {
+            id: true,
+            code: true,
+            title: true,
+            moduleId: true,
+            assigneeId: true,
+            dueDate: true,
+            module: { select: { code: true } },
+            phaseInstance: { select: { phase: true } },
+          },
+        });
+        for (const t of dueSoonTasks) {
+          const dueIso = t.dueDate ? t.dueDate.toISOString().slice(0, 10) : demoDate;
+          const recipients = t.assigneeId ? [t.assigneeId] : projectPmIds;
+          const deepLink =
+            projectMeta && t.module?.code && t.phaseInstance?.phase
+              ? `/projects/${encodeURIComponent(projectMeta.code)}/modules/${encodeURIComponent(t.module.code)}/phases/${encodeURIComponent(t.phaseInstance.phase)}?tab=tasks`
+              : alertsDeepLink;
+          await notify(tx, {
+            projectId,
+            type: 'task_due_soon',
+            visibility: 'internal',
+            moduleId: t.moduleId,
+            targetKey: `task_due:${t.code ?? t.id}`,
+            demoDate,
+            candidatePersonIds: recipients,
+            title: `Task due soon (${dueIso}): ${t.code ? `${t.code} ` : ''}${t.title}`,
+            payload: { taskId: t.id, code: t.code, dueDate: dueIso },
+            deepLink,
+          });
+        }
+
+        // Update absent alerts for actively evaluated rules only (skip external mock-signal rules)
+        for (const existing of existingAlerts) {
+          if (candidateByFp.has(existing.fingerprint)) continue;
+          if (externalSignalRules.has(existing.ruleKey) || !evaluatedRuleKeys.has(existing.ruleKey)) continue;
+          if (existing.status === 'resolved') {
+            await tx.alert.update({ where: { id: existing.id }, data: { lastEvaluatedAt: now } });
+            continue;
+          }
+          const nextStreak = existing.clearStreak + 1;
+          if (nextStreak >= 2) {
+            await tx.alert.update({
+              where: { id: existing.id },
+              data: {
+                status: 'resolved',
+                clearStreak: nextStreak,
+                resolvedAt: now,
+                resolvedReason: 'auto',
+                lastEvaluatedAt: now,
+              },
+            });
+            await tx.alertEvent.create({
+              data: {
+                projectId,
+                alertId: existing.id,
+                eventDate: demoUtc,
+                eventType: 'auto_resolved',
+                actorLabel: 'Rules engine',
+                note: 'Cleared on 2 consecutive evaluations.',
+              },
+            });
+            autoResolved += 1;
+          } else {
+            await tx.alert.update({
+              where: { id: existing.id },
+              data: { clearStreak: nextStreak, lastEvaluatedAt: now },
+            });
+          }
+        }
+
+        await tx.$executeRaw`RELEASE SAVEPOINT alert_eval_sp`;
+        return {
+          projectId,
+          demoDate,
+          created,
+          reopened,
+          autoResolved,
+          evaluatedRuleKeys: [...evaluatedRuleKeys].sort(),
+          candidatesFound: candidates.length,
+          skipped: false,
+        };
+      } catch (err) {
+        // Restore transaction from aborted state so pg_advisory_unlock succeeds before outer rollback
+        await tx.$executeRaw`ROLLBACK TO SAVEPOINT alert_eval_sp`.catch(() => {});
+        throw err;
+      } finally {
+        await tx.$queryRaw`SELECT pg_advisory_unlock(${ADVISORY_LOCK_KEY})`.catch(() => {
+          // ignore unlock error on closed connection
+        });
+      }
+    },
+    { maxWait: 10_000, timeout: 60_000 }
   );
-
-  const snapshot: EngineSnapshot = {
-    projectId,
-    demoDate,
-    phases: phases.map((p) => ({
-      id: p.id,
-      code: p.code,
-      moduleId: p.moduleId,
-      moduleCode: p.module?.code ?? null,
-      moduleName: p.module?.name ?? null,
-      phase: p.phase,
-      phaseNo: p.phaseNo,
-      status: p.status,
-      plannedEnd: toIsoDate(p.plannedEnd),
-      blockedOn: toIsoDate(p.blockedOn),
-      criteriaMet: p.exitCriteria.filter((c) => c.isMet).length,
-      criteriaTotal: p.exitCriteria.length,
-    })),
-    requirements: requirements.map((r) => ({
-      id: r.id,
-      key: r.key,
-      code: r.code,
-      title: r.title,
-      moduleId: r.moduleId,
-      hasLinkedTestCase: testedReqIds.has(r.id),
-    })),
-    approvals: approvals.map((a) => ({
-      id: a.id,
-      code: a.code,
-      phaseInstanceId: a.phaseInstanceId,
-      phaseCode: a.phaseInstance.code,
-      moduleId: a.phaseInstance.moduleId,
-      phaseNo: a.phaseInstance.phaseNo,
-      status: a.status,
-      requestedDate: toIsoDate(a.requestedDate),
-      decidedDate: toIsoDate(a.decidedDate),
-      invalidatedReason: a.invalidatedReason,
-    })),
-    documents: docs.map((d) => ({
-      id: d.id,
-      code: d.code,
-      title: d.title,
-      moduleId: d.moduleId,
-      moduleCode: null,
-      phaseInstanceId: d.phaseInstanceId,
-      phaseNo: d.phaseInstance?.phaseNo ?? null,
-      versionCount: d.versions.length,
-      latestEffectiveDate: toIsoDate(d.versions[0]?.effectiveDate),
-    })),
-    pullRequests: prs.map((pr) => {
-      const data = (pr.data ?? {}) as Record<string, unknown>;
-      return {
-        code: pr.code ?? pr.key,
-        phaseCode: pr.phaseInstance?.code ?? null,
-        moduleId: pr.moduleId,
-        phaseInstanceId: pr.phaseInstanceId,
-        idleDays: typeof data.idle_days === 'number' ? data.idle_days : null,
-      };
-    }),
-    buildFailures: [],
-  };
-
-  const { candidates, evaluatedRuleKeys, externalSignalRules } = evaluateRulesPure(snapshot, configs);
-  const candidateByFp = new Map(candidates.map((c) => [c.fingerprint, c]));
-  const existingByFp = new Map(existingAlerts.map((a) => [a.fingerprint, a]));
-
-  const now = new Date();
-  let created = 0;
-  let reopened = 0;
-  let autoResolved = 0;
-
-  // Next AL-NNN code
-  let maxCodeNum = existingAlerts.reduce((mx, a) => {
-    const m = /^AL-(\d+)$/.exec(a.code ?? '');
-    return m ? Math.max(mx, Number(m[1])) : mx;
-  }, 0);
-
-  for (const cand of candidates) {
-    const existing = existingByFp.get(cand.fingerprint);
-    if (!existing) {
-      maxCodeNum += 1;
-      const code = `AL-${String(maxCodeNum).padStart(3, '0')}`;
-      const newAlert = await prisma.alert.create({
-        data: {
-          projectId,
-          moduleId: cand.moduleId,
-          phaseInstanceId: cand.phaseInstanceId,
-          code,
-          ruleKey: cand.ruleKey,
-          fingerprint: cand.fingerprint,
-          subjectRef: cand.subjectRef,
-          severity: cand.severity,
-          status: 'open',
-          title: cand.title,
-          detail: cand.detail as Prisma.InputJsonValue,
-          recommendedAction: cand.recommendedAction,
-          sharedWithClient: false,
-          raisedDate: demoUtc,
-          firstDetectedAt: now,
-          lastEvaluatedAt: now,
-          clearStreak: 0,
-        },
-      });
-      await prisma.alertEvent.create({
-        data: {
-          projectId,
-          alertId: newAlert.id,
-          eventDate: demoUtc,
-          eventType: 'detected',
-          actorLabel: 'Rules engine',
-          note: `Rule ${cand.ruleKey} triggered for ${cand.subjectRef}.`,
-        },
-      });
-      created += 1;
-      continue;
-    }
-
-    // Condition still active: preserve open/acknowledged/resolved; reopen snoozed ONLY if snoozedUntil <= demoDate
-    const snoozeExpired =
-      existing.status === 'snoozed' && existing.snoozedUntil !== null && existing.snoozedUntil <= demoUtc;
-    if (snoozeExpired) {
-      await prisma.alert.update({
-        where: { id: existing.id },
-        data: { status: 'open', snoozedUntil: null, clearStreak: 0, lastEvaluatedAt: now },
-      });
-      await prisma.alertEvent.create({
-        data: {
-          projectId,
-          alertId: existing.id,
-          eventDate: demoUtc,
-          eventType: 'reopened',
-          actorLabel: 'Rules engine',
-          note: 'Snooze expired while condition still holds.',
-        },
-      });
-      reopened += 1;
-    } else {
-      await prisma.alert.update({
-        where: { id: existing.id },
-        data: { clearStreak: 0, lastEvaluatedAt: now },
-      });
-    }
-  }
-
-  // Update absent alerts for actively evaluated rules only (skip external mock-signal rules)
-  for (const existing of existingAlerts) {
-    if (candidateByFp.has(existing.fingerprint)) continue;
-    if (externalSignalRules.has(existing.ruleKey) || !evaluatedRuleKeys.has(existing.ruleKey)) continue;
-    if (existing.status === 'resolved') {
-      await prisma.alert.update({ where: { id: existing.id }, data: { lastEvaluatedAt: now } });
-      continue;
-    }
-    const nextStreak = existing.clearStreak + 1;
-    if (nextStreak >= 2) {
-      await prisma.alert.update({
-        where: { id: existing.id },
-        data: {
-          status: 'resolved',
-          clearStreak: nextStreak,
-          resolvedAt: now,
-          resolvedReason: 'auto',
-          lastEvaluatedAt: now,
-        },
-      });
-      await prisma.alertEvent.create({
-        data: {
-          projectId,
-          alertId: existing.id,
-          eventDate: demoUtc,
-          eventType: 'auto_resolved',
-          actorLabel: 'Rules engine',
-          note: 'Cleared on 2 consecutive evaluations.',
-        },
-      });
-      autoResolved += 1;
-    } else {
-      await prisma.alert.update({
-        where: { id: existing.id },
-        data: { clearStreak: nextStreak, lastEvaluatedAt: now },
-      });
-    }
-  }
-
-  return {
-    projectId,
-    demoDate,
-    created,
-    reopened,
-    autoResolved,
-    evaluatedRuleKeys: [...evaluatedRuleKeys].sort(),
-    candidatesFound: candidates.length,
-  };
 }
 
 /**
@@ -648,34 +762,26 @@ export function safeEvaluateProjectInBackground(
   });
 }
 
-const ADVISORY_LOCK_KEY = 720_702;
-
 /**
- * Scheduled 15-minute runner guarded by a Postgres advisory lock so multiple replicas never race.
+ * Scheduled 15-minute runner. Each project evaluation acquires the advisory lock itself.
  */
 export async function runScheduledAlertEvaluation(
   prisma: PrismaClient,
   logError?: (msg: string, err: unknown) => void
 ): Promise<boolean> {
-  const lockRows = await prisma.$queryRaw<Array<{ locked: boolean }>>`
-    SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY}) AS locked
-  `;
-  if (!lockRows[0]?.locked) return false;
   try {
     const projects = await prisma.project.findMany({
       where: { isStub: false, archivedAt: null },
       select: { id: true },
     });
+    let ranAny = false;
     for (const p of projects) {
-      await evaluateProjectAlerts(prisma, p.id);
+      const res = await evaluateProjectAlerts(prisma, p.id);
+      if (!res.skipped) ranAny = true;
     }
-    return true;
+    return ranAny;
   } catch (err) {
     if (logError) logError('Scheduled alert evaluation failed', err);
     return false;
-  } finally {
-    await prisma.$queryRaw`SELECT pg_advisory_unlock(${ADVISORY_LOCK_KEY})`.catch(() => {
-      // ignore unlock error on closed connection
-    });
   }
 }

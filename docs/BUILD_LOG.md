@@ -291,3 +291,74 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Step 7B `verify_7b_e2e.mjs` tested `DOC-ABOUT-P1-01` to trigger `R02` (`DOC-ABOUT-P2-01` maps to `SRS_CHANGED_AFTER_DESIGN_APPROVAL` and skips `R02` to avoid duplicating seeded `AL-002`).
   - Render + Vercel deploy (`6D-2` / Step 10 per `D-109`) remains parked and is not forgotten.
   - Working tree left uncommitted (no push).
+
+
+---
+
+## Step 7C — Notifications, Search, Audit Log, Settings & Step 10 Part A Fixes
+- **Date:** 2026-12-22
+- **Summary:**
+  - Committed Step 7B locally on `main` (`9f5c388`, NO push) before starting Step 7C. Step 7C + Step 10 Part A left uncommitted (NO push).
+  - **Notifications (`backend/src/modules/notifications-activity/notify.ts`):** Already keyed by `person_id` (zero migration). Replaced all ad hoc `notification.createMany` inserts with one transactional `notify()` helper (excludes actor, blocks clients on `internal`, filters module-restricted members, honors `notification_preferences`, de-duplicates by `(personId, type, targetKey, demoDate)`). Completed missing producers: `reply`, `phase_status_changed`, `approval_approved`, `approval_acknowledged`, `approval_rejected`, `alert_created`, `alert_escalated`, and engine-driven `task_due_soon` (within 24h of demo date; writes `notifications` only, keeping `D-110` alerts at `7` total / `6` non-resolved).
+  - **Endpoints (`65` OpenAPI paths total):** Added `/notifications`, `/notifications/unread-count`, `/notifications/:id/read`, `/notifications/read-all`, `GET/PUT /me/notification-preferences` (5 toggles across all active project memberships, zero migration), `GET /search` (`websearch_to_tsquery('english', $q)`, `30`/min/user rate limit, HTML-stripped `[[HL]]...[[/HL]]` excerpts, max 5 per group, zero client/restricted leakage), `GET /audit` (Admin all + IP/UA, PM own projects no IP/UA, others `403`, masked emails, recursive redaction, central `AUDIT_ACTION_LABELS` incl. `demo.reset`), and `PATCH /me/profile` (updates `users.display_name` & `users.time_zone` only; stopped `auth.ts` `upsert.update` from overwriting `displayName`).
+  - **Frontend (`S22`, `S23`, `S27`, `S28`):** Built `NotificationsPopover` (`400px`, unread dot polled `15s`, Radix-safe navigation), `NotificationsPage` (`All | Unread | Mentions`, grouped `Today | Yesterday | Earlier` relative to demo date), `SearchDialog` (`720px`, `/` shortcut, recent 5 per account, arrow/Enter/Escape + focus return, safe `<mark>` split rendering w/ zero `dangerouslySetInnerHTML`), `AuditLogPage` (4 filters, 5-col table, detail `SlideOver` w/ status chips or JSON diff, Admin-only IP/UA), and full `SettingsPage` (editable Profile + 5 toggles w/ `aria-label` fixing `button-name` axe violation + Account + preserved Admin `Reset demo data` card). Added `Audit log` link in Sidebar (Admin/PM).
+  - **Step 10 Part A fixes included per user request:**
+    1. `ApprovalsTab` shows **all** pending approvals under `Current approvals (N)` (`CommonTabs.tsx`).
+    2. Invalidation reason formatted strictly as `v{old} to v{new}` from version numbers (`service7b.ts`, verified `"Artifact edited: v3 to v4"`).
+    3. `Breadcrumb` & `TopBar` safe ellipsis truncation prevents collision with `"Client view · Demo date: Dec 11, 2026"`.
+    4. Added dual acknowledgment live DB rolled-back test (`ABOUT-P6` Deployment, `required_rule = 'all'`, PM + Client Approver) to `writes7b.test.ts` (`7/7` pass).
+- **Migrations applied:** None. (`docs/PROJECT_CONTEXT.md` untouched; `PROJECT_CONTEXT (1).md` copy deferred to Step 10 Part D.)
+- **Verification:**
+  - `backend`: `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (`65` paths), `vitest run` (`9/9` files, **`53/53` pass**: `writes7b` `7/7` incl. dual ack, `notify7c` `5/5`, `leakage` `5/5`, `queries: 11/11/10`).
+  - `frontend`: `api:types` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, zero warnings, entry `45.40 kB`).
+  - Live E2E (`verify_7c_e2e.mjs`) + Reset: `D-110` alerts `7/0` created; mention `C01` unread `1 → 0`; `U02` received `reply`; invalidation `"Artifact edited: v3 to v4"`; search `"sustainability"` Admin `11` (`req 5, tasks 1, docs 5`), Client `10` (`tasks 0`), special chars `200`; audit Admin `15`, PM `15` (no IP), Client `403`, masked emails; profile updated & restored; Reset `36.4s` `succeeded`, **`92/92`**, checksum `f4bd4136cc08bda313a09970c1b5b289353c073ac9cb2c26cc8fe332b902aa69`, `/me` `200`.
+  - Scans: `0` raw hex, `0` forbidden strings, `0` TODO/FIXME/secrets across `frontend/src` and `frontend/dist/assets`.
+  - Playwright & axe (`1440×900`): **`0` total / `0` critical / `0` serious violations**, `0` overflow across `S22` popover & page, `S23` empty/results/no-results (`SearchKeyboard`: `secondSelected: true, closedOnEscape: true, focusReturned: true`), `S27` page & SlideOver, `S28` Settings (after `SwitchField` `ariaLabel` fix), and `S10` dual-pending approvals + breadcrumb.
+- **Open items:** Ready for **Step 10 Parts B, C, and D** (needs Render + Vercel live URLs for Part C hosted smoke test; Render/Vercel deploy parked and not forgotten). Working tree left uncommitted (no push).
+
+
+---
+
+## Step 10 — Hardening (Local Parts A, B, D; Part C Hosted Smoke Pending Deploy)
+- **Date:** 2026-12-22
+- **Summary:**
+  - **Part A:** All 4 small 7A/7B fixes already completed & verified inside Step 7C (`Current approvals (N)`, `Artifact edited: v{old} to v{new}`, breadcrumb ellipsis truncation, dual acknowledgment test on `ABOUT-P6` Deployment).
+  - **Part B.1 (`npm audit`, no `--force`):** Upgraded same-major direct packages: backend `fastify@5.12.10` (prod), `tsx@4.23.16`, `vitest@2.1.9` (`10 → 8` advisories); frontend `react-router-dom@6.30.6` (prod), `postcss@8.5.35`, `vite@6.4.6` (`6 → 2` advisories, **`0` critical**). Remaining advisories are all major-version-only (`zod@4` / `fastify-type-provider-zod@7`, `react-router-dom@7`, dev `vitest@5`).
+  - **Part B.2 (`frontend/vercel.json`):** Added strict CSP (`default-src 'self'`, Google Fonts `style-src`/`font-src`, Supabase + `https://*.onrender.com` placeholder in `connect-src`, `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`. Verified locally under Playwright (`0` app CSP violations across 29 views; 1 axe-core `connect-src` stylesheet-fetch log).
+  - **Part B.3 (backend hardening):** Verified `NODE_ENV=production` throws `SECURITY VIOLATION` if `testIdentityResolver` is supplied; strict CORS (`evil` → `403`, explicit origin → `200`); `1 MB` body limit; rate limits (`30`/min auth & search, `60`/min writes); `nosniff`, `x-request-id`, zero stack traces.
+  - **Part B.4 (live Supabase DB):** `55/55` public tables RLS enabled, `0` policies, `0` `anon`/`authenticated` grants, `/rest/v1/tasks` anon call → `401` (`42501`), `audit_log` triggers (`trg_audit_log_no_truncate`, `trg_audit_log_no_update_delete`) blocked `UPDATE` & `DELETE`.
+  - **Part B.5 (secrets scan):** `770` working files, `10` commits / `898` paths / `862` blobs, `51` `frontend/dist` files → **`0` exact secret hits, `0` pattern hits, `0` forbidden files** (`1` bare library `sb_secret_` prefix literal in `dist`).
+  - **Part D:** Wrote `docs/DEMO_SCRIPT.md` (fixed `74.58%` → **`74.17%`** after single `APR-CONT-07` approval!), root `README.md`, copied `PROJECT_CONTEXT (1).md` (`v2.2`) verbatim to `docs/PROJECT_CONTEXT.md`, validated `scripts/run-local.ps1` PowerShell syntax (`0` errors).
+- **Skipped / pending deploy:** Step 10 **Part C** (hosted Render/Vercel smoke test, exact Render URL lock in `vercel.json`, uptime monitor, hosted click-through/Reset) and Supabase Dashboard Advisors / Auth UI checks.
+- **Working tree:** Left uncommitted (no push).
+
+
+---
+
+## Step 11 — Final Whole-Project Audit (Local + Live Supabase; Hosted Pending Deploy)
+- **Date:** 2026-12-22
+- **Summary:**
+  - Wrote [FINAL_AUDIT_REPORT.md](FINAL_AUDIT_REPORT.md) (read-only audit covering all 11 sections; only doc fix: `74.58% → 74.17%` in `docs/DEMO_SCRIPT.md`).
+  - **Frames:** `124` active Figma frames (`109` PASS, `15` CUT post-demo per `D-109`, `0` FAIL) + `18` SKIP reference pages.
+  - **Data & RBAC:** `92/92` reconciliation checks read-only, `10×7` phases, `demoDate = 2026-12-11`, `0` invalid statuses, full 8-role matrix PASS (`ADMIN:C01`, `C01`, `C04` → `403` on admin/audit/members/budget/risks, `404` on internal alert ID, `0` search tasks, `2` alerts, `69` docs).
+  - **Accessibility:** Playwright + axe-core WCAG 2.1 AA across `Login` + `14` routes × admin & client (**`29/29` views, `0` total violations, `0` small text, `0` overflow, `0` forbidden strings**).
+  - **E2E (`final audit`) + Reset:** `73.8% → 74.17%` (`3 → 2`), `Artifact edited: v3 to v4`, redacted client alert & comments, Reset `36.2s` **`92/92`**, checksum `f4bd4136cc08bda313a09970c1b5b289353c073ac9cb2c26cc8fe332b902aa69`, `/me 200`.
+  - **Minor findings logged (not patched in read-only audit):** (1) `leakage.test.ts` saw `13` queries vs `<= 12` in Vitest (`debug_queries.mjs` isolated measured `11 / 11 / 10`); (2) concurrent `evaluateProjectAlerts` background + manual call hit `P2002` on `(project_id, code)` (caught/logged cleanly; fix: acquire advisory lock inside `evaluateProjectAlerts`).
+- **Go / No-Go:** **GO (Local Backup Mode)** · `0` blockers for local demo; hosted smoke pending Render + Vercel deploy.
+- **Working tree:** Left uncommitted (no push).
+
+
+---
+
+## Step 10B — Concurrency Fix, Query-Count Proof, Docs Sync & Local Commits
+- **Date:** 2026-12-22
+- **Summary:**
+  - **Concurrency fix (`backend/src/modules/alerts/engine.ts`):** Guarded `evaluateProjectAlerts` itself with `pg_try_advisory_lock(720_702)` pinned inside a single `prisma.$transaction` (Supabase PgBouncer Session pooler safe), wrapping the body in `SAVEPOINT alert_eval_sp` / `ROLLBACK TO SAVEPOINT` on error so `pg_advisory_unlock(720_702)` always executes cleanly in `finally` even if a DB error aborts the inner statement. When the lock is held, returns HTTP `200` with `skipped: true` and `message: 'Evaluation already running.'` (`evaluateAlertsResponseDto` updated in `schemas7b.ts`). Removed the outer duplicate lock in `runScheduledAlertEvaluation` so it never self-skips across pooled connections. Updated `AlertsPage.tsx` `runRulesNow` to show an `info` toast on `res.skipped`. Regenerated `backend/openapi/openapi.json` (`65` paths) and `frontend/src/api/schema.d.ts`. Added live lock-contention test in `backend/src/__tests__/writes7b.test.ts` (asserts `skipped: true`, `0` mutations, unlocked stub execution `skipped: false`, and clean lock release).
+  - **Query-count diagnosis (`backend/src/__tests__/leakage.test.ts`):** Logged exact SQL queries inside the test across 3 runs of `/home`, `/dashboard`, and `/modules/HOME/overview`. Found **zero extra app queries**; the occasional `12`–`13` count was Prisma's internal connection-pool liveness ping (`SELECT 1`) emitted mid-`Promise.all` (`home[0]` run count `12` with `SELECT 1` at slot 10; `home[1]` count `12` with `SELECT 1` at slot 8; `home[2]`, `dash[0..2]`, `mod[0..2]` had zero pings at `11`, `11`, `10`). Filtered `e.query.trim() === 'SELECT 1'` inside `leakage.test.ts` with an explanatory comment and asserted exact `11` / `11` / `10` counts.
+  - **Docs sync:** Copied `PROJECT_CONTEXT (1).md` (`v2.4`) verbatim to `docs/PROJECT_CONTEXT.md` (SHA-256 `569C7AB01D68E0DFEDC1D277EC0A3642486696B6306B6A054E3B1F4930FDA641`). Re-ran `npm audit` for both packages: counts unchanged (`backend`: `8` total / `2` prod high; `frontend`: `2` total / `2` prod), so `README.md` needed no change.
+  - **Local commits on `main` (NO push):** Split all work into 3 commits — (1) Step 7C + Step 10 Part A, (2) Step 10 local hardening + Step 11 final audit, (3) Step 10B fixes + `PROJECT_CONTEXT.md` `v2.4` + `BUILD_LOG.md`. Left `HELIUM_STEP_*.md` prompt files untracked out of git.
+- **Verification:**
+  - `backend`: `openapi:generate` (`65` paths), `typecheck` (`0`), `lint` (`0`), `build` (`0`), `vitest run` (`9/9` files, **`54/54` pass**; `home: 11`, `dashboard: 11`, `moduleOverview: 10`).
+  - `frontend`: `api:types` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `45.53 kB` / gzip `13.14 kB`).
+  - `secrets_scan_all.mjs` executed immediately after Commit 3 (results recorded in Step 10B report).
+- **Pending:** User push and Render Free (Singapore) + Vercel Hobby deploy, followed by **Step 10C** (`HELIUM_STEP_10C_HOSTED_SMOKE.md`).

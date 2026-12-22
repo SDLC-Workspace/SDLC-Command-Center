@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { PrismaClient, type Prisma } from '@prisma/client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { evaluateRulesPure, type EngineSnapshot, type RuleConfigState } from '../modules/alerts/engine.js';
+import { evaluateProjectAlerts, evaluateRulesPure, type EngineSnapshot, type RuleConfigState } from '../modules/alerts/engine.js';
 import type { EffectiveIdentity } from '../plugins/auth.js';
 import {
   ALLOWED_ALERT_TRANSITIONS,
@@ -12,6 +12,7 @@ import {
   type AlertStatus,
 } from '../modules/writes/rules7b.js';
 import { Writes7bService } from '../modules/writes/service7b.js';
+import { evaluateAlertsResponseDto } from '../modules/writes/schemas7b.js';
 
 describe('Step 7B pure workflow rules: phase transitions, alert state machine & engine fixtures', () => {
   it('enforces phase soft gating, approval-phase completion guard, override, and reopen rules', () => {
@@ -326,5 +327,113 @@ describe.skipIf(!hasLiveDb)('Step 7B live DB transactions (rolled back): approva
       const un = await writes7b.performAlertAction(pm, al.id, 'unshare', { version: sh.version }, meta, tx);
       expect(un.sharedWithClient).toBe(false);
     });
+  }, 30_000);
+
+  it('Step 10 Part A #4: dual acknowledgment (Deployment, required_rule = all: PM + Client Approver)', async () => {
+    await inRollbackTx(async (tx) => {
+      const ph = await tx.phaseInstance.findFirstOrThrow({
+        where: { code: 'ABOUT-P6' },
+        include: { exitCriteria: { orderBy: { position: 'asc' } } },
+      });
+      // Mark all non-approval criteria met so we can request Deployment acknowledgment
+      for (const c of ph.exitCriteria) {
+        if (c.position !== 4 && !c.isMet) {
+          await tx.exitCriterion.update({ where: { id: c.id }, data: { isMet: true, metSource: 'manual' } });
+        }
+      }
+      const req = await writes7b.requestApproval(idFor('U02'), ph.id, { note: 'Ready for go-live ack' }, meta, tx);
+      expect(req.kind).toBe('acknowledgment');
+      expect(req.requiredRule).toBe('all');
+      expect(req.requiredCount).toBe(2);
+      expect(req.status).toBe('pending');
+      expect(req.phaseStatus).toBe('under_review');
+
+      // Find the designated PM and Client Approver from the returned approvers
+      const pmCode = req.approvers.find((a) => a.code?.startsWith('U'))!.code!;
+      const clientCode = req.approvers.find((a) => a.code?.startsWith('C'))!.code!;
+
+      // First vote (PM): stays pending (1 of 2)
+      const first = await writes7b.decideApproval(
+        idFor(pmCode),
+        req.id,
+        { decision: 'approve', comment: 'PM ack', version: req.version },
+        meta,
+        tx
+      );
+      expect(first.status).toBe('pending');
+      expect(first.phaseStatus).toBe('under_review');
+
+      // Second vote (Client Approver): becomes acknowledged & phase completed (2 of 2)
+      const second = await writes7b.decideApproval(
+        idFor(clientCode),
+        req.id,
+        { decision: 'approve', comment: 'Client ack', version: first.version },
+        meta,
+        tx
+      );
+      expect(second.status).toBe('acknowledged');
+      expect(second.phaseStatus).toBe('completed');
+    });
+  }, 30_000);
+
+  it('Step 10B: evaluateProjectAlerts skips cleanly under advisory lock contention and releases lock afterwards', async () => {
+    const pr001 = await prisma.project.findFirstOrThrow({ where: { code: 'PR-001' }, select: { id: true } });
+    const stubProj = await prisma.project.findFirst({ where: { isStub: true }, select: { id: true } });
+    const holder = new PrismaClient({ datasources: { db: { url: dbUrlWithLimit } } });
+
+    try {
+      await holder.$transaction(
+        async (tx) => {
+          const [{ locked }] = await tx.$queryRaw<Array<{ locked: boolean }>>`
+            SELECT pg_try_advisory_lock(720702) AS locked
+          `;
+          expect(locked).toBe(true);
+          try {
+            const skippedRes = await evaluateProjectAlerts(prisma, pr001.id);
+            const parsedSkipped = evaluateAlertsResponseDto.parse(skippedRes);
+            expect(parsedSkipped).toMatchObject({
+              projectId: pr001.id,
+              created: 0,
+              reopened: 0,
+              autoResolved: 0,
+              evaluatedRuleKeys: [],
+              candidatesFound: 0,
+              skipped: true,
+              message: 'Evaluation already running.',
+            });
+          } finally {
+            await tx.$queryRaw`SELECT pg_advisory_unlock(720702)`;
+          }
+        },
+        { maxWait: 10_000, timeout: 30_000 }
+      );
+    } finally {
+      await holder.$disconnect();
+    }
+
+    // After holder releases lock, evaluation proceeds cleanly (use stub project to avoid mutating PR-001)
+    if (stubProj) {
+      const ranRes = await evaluateProjectAlerts(prisma, stubProj.id);
+      const parsedRan = evaluateAlertsResponseDto.parse(ranRes);
+      expect(parsedRan).toMatchObject({
+        projectId: stubProj.id,
+        created: 0,
+        reopened: 0,
+        autoResolved: 0,
+        skipped: false,
+      });
+    }
+
+    // Confirm advisory lock was released after evaluateProjectAlerts returned
+    const reacquired = await prisma.$transaction(async (tx) => {
+      const [{ locked }] = await tx.$queryRaw<Array<{ locked: boolean }>>`
+        SELECT pg_try_advisory_lock(720702) AS locked
+      `;
+      if (locked) {
+        await tx.$queryRaw`SELECT pg_advisory_unlock(720702)`;
+      }
+      return locked;
+    });
+    expect(reacquired).toBe(true);
   }, 30_000);
 });

@@ -4149,6 +4149,9 @@ export interface paths {
                             autoResolved: number;
                             evaluatedRuleKeys: string[];
                             candidatesFound: number;
+                            /** @default false */
+                            skipped: boolean;
+                            message?: string;
                         };
                     };
                 };
@@ -4158,6 +4161,487 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List notifications for current effective persona */
+        get: {
+            parameters: {
+                query?: {
+                    filter?: "all" | "unread" | "mentions";
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            demoDate: string;
+                            hasPersona: boolean;
+                            items: {
+                                id: string;
+                                projectId: string;
+                                type: string;
+                                title: string;
+                                deepLink: string | null;
+                                readAt: string | null;
+                                createdAt: string;
+                                eventDate: string;
+                                isUnread: boolean;
+                            }[];
+                            unreadCount: number;
+                            nextCursor: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get unread notification count for current effective persona */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hasPersona: boolean;
+                            unreadCount: number;
+                            hasUnread: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one notification read (own persona only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            readAt: string;
+                            unreadCount: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark all notifications read for current effective persona */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            updatedCount: number;
+                            unreadCount: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notification-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the five notification preference toggles */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hasPersona: boolean;
+                            items: {
+                                /** @enum {string} */
+                                category: "approvals" | "mentions" | "assigned_tasks" | "alerts" | "replies";
+                                label: string;
+                                description: string;
+                                enabled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Update the five notification preference toggles across active projects */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        preferences: {
+                            approvals: boolean;
+                            mentions: boolean;
+                            assigned_tasks: boolean;
+                            alerts: boolean;
+                            replies: boolean;
+                        };
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            hasPersona: boolean;
+                            items: {
+                                /** @enum {string} */
+                                category: "approvals" | "mentions" | "assigned_tasks" | "alerts" | "replies";
+                                label: string;
+                                description: string;
+                                enabled: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Scoped Postgres full-text search using websearch_to_tsquery */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            query: string;
+                            totalCount: number;
+                            groups: {
+                                requirements: {
+                                    id: string;
+                                    title: string;
+                                    code: string | null;
+                                    moduleName: string | null;
+                                    projectCode: string;
+                                    deepLink: string;
+                                    excerpt: string | null;
+                                    rank: number;
+                                }[];
+                                tasks: {
+                                    id: string;
+                                    title: string;
+                                    code: string | null;
+                                    moduleName: string | null;
+                                    projectCode: string;
+                                    deepLink: string;
+                                    excerpt: string | null;
+                                    rank: number;
+                                }[];
+                                documents: {
+                                    id: string;
+                                    title: string;
+                                    code: string | null;
+                                    moduleName: string | null;
+                                    projectCode: string;
+                                    deepLink: string;
+                                    excerpt: string | null;
+                                    rank: number;
+                                }[];
+                                comments: {
+                                    id: string;
+                                    title: string;
+                                    code: string | null;
+                                    moduleName: string | null;
+                                    projectCode: string;
+                                    deepLink: string;
+                                    excerpt: string | null;
+                                    rank: number;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Append-only audit log (Platform Admin all projects; PM own projects; others 403) */
+        get: {
+            parameters: {
+                query?: {
+                    from?: string;
+                    to?: string;
+                    actor?: string;
+                    projectId?: string;
+                    action?: string;
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            isAdminView: boolean;
+                            items: {
+                                id: string;
+                                createdAt: string;
+                                projectId: string | null;
+                                projectCode: string | null;
+                                projectName: string | null;
+                                actorLabel: string;
+                                actorMaskedEmail: string | null;
+                                actingAsName: string | null;
+                                isSystem: boolean;
+                                action: string;
+                                actionLabel: string;
+                                entityType: string;
+                                entityId: string | null;
+                                itemLabel: string;
+                                reason: string | null;
+                                before: {
+                                    [key: string]: unknown;
+                                } | null;
+                                after: {
+                                    [key: string]: unknown;
+                                } | null;
+                                requestId: string | null;
+                                ip: string | null;
+                                userAgent: string | null;
+                            }[];
+                            nextCursor: string | null;
+                            filters: {
+                                projects: {
+                                    id: string;
+                                    code: string;
+                                    name: string;
+                                }[];
+                                actions: {
+                                    value: string;
+                                    label: string;
+                                }[];
+                                actors: {
+                                    value: string;
+                                    label: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update signed-in user displayName and timeZone (audited; leaves KB persona names untouched) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        displayName: string;
+                        timeZone: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            displayName: string;
+                            timeZone: string;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
 }

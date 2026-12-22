@@ -111,4 +111,6 @@ export const evaluateAlertsResponseDto = z.object({
   autoResolved: z.number().int(),
   evaluatedRuleKeys: z.array(z.string()),
   candidatesFound: z.number().int(),
+  skipped: z.boolean().default(false),
+  message: z.string().optional(),
 });

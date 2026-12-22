@@ -154,6 +154,10 @@ export function AlertsPage() {
   const runRulesNow = () => {
     evaluateMut.mutate(undefined, {
       onSuccess: (res) => {
+        if (res.skipped) {
+          showToast(res.message ?? 'Evaluation already running.', 'info');
+          return;
+        }
         showToast(
           `Rules checked: ${res.created} new, ${res.reopened} reopened, ${res.autoResolved} resolved.`,
           'success'
