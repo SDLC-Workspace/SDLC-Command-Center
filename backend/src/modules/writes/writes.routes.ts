@@ -18,7 +18,24 @@ import {
   taskStatusBodySchema,
   updateCommentBodySchema,
 } from './schemas.js';
+import {
+  alertAssignBodySchema,
+  alertMutationResponseDto,
+  alertShareBodySchema,
+  alertSimpleActionBodySchema,
+  alertSnoozeBodySchema,
+  approvalMutationResponseDto,
+  createArtifactVersionBodySchema,
+  createArtifactVersionResponseDto,
+  decideApprovalBodySchema,
+  evaluateAlertsResponseDto,
+  phaseTransitionBodySchema,
+  phaseTransitionResponseDto,
+  requestApprovalBodySchema,
+  withdrawApprovalBodySchema,
+} from './schemas7b.js';
 import type { WritesService } from './service.js';
+import type { Writes7bService } from './service7b.js';
 import type { RequestMeta } from './tx.js';
 
 function requestMeta(req: FastifyRequest): RequestMeta {
@@ -40,6 +57,7 @@ export async function registerWritesRoutes(
   rawApp: FastifyInstance,
   deps: {
     writes: WritesService;
+    writes7b: Writes7bService;
     reset: ResetDemoService;
     authenticate: (req: FastifyRequest) => Promise<void>;
     writeRateLimitMax?: number;
@@ -312,5 +330,257 @@ export async function registerWritesRoutes(
       preHandler: auth,
     },
     async (req) => resetDemoStatusResponseDto.parse(deps.reset.getStatus(req.effectiveIdentity!))
+  );
+
+  // ===== Step 7B routes: Phase transitions, Approvals, Artifact versions, Alerts lifecycle & Rules engine =====
+
+  app.post(
+    '/api/v1/phases/:id/transition',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Phases'],
+        summary: 'Transition phase status (D-46 soft gating, criteria checks, PM override, reopen)',
+        params: idParamSchema,
+        body: phaseTransitionBodySchema,
+        response: { 200: phaseTransitionResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      phaseTransitionResponseDto.parse(
+        await deps.writes7b.transitionPhase(req.effectiveIdentity!, req.params.id, req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/phases/:id/approvals',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Approvals'],
+        summary: 'Request phase approval or acknowledgment (D-10)',
+        params: idParamSchema,
+        body: requestApprovalBodySchema,
+        response: { 201: approvalMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req, reply) => {
+      const dto = approvalMutationResponseDto.parse(
+        await deps.writes7b.requestApproval(req.effectiveIdentity!, req.params.id, req.body, requestMeta(req))
+      );
+      return reply.status(201).send(dto);
+    }
+  );
+
+  app.post(
+    '/api/v1/approvals/:id/decision',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Approvals'],
+        summary: 'Approve or reject a pending approval (designated persona only; Admin refused per D-99)',
+        params: idParamSchema,
+        body: decideApprovalBodySchema,
+        response: { 200: approvalMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      approvalMutationResponseDto.parse(
+        await deps.writes7b.decideApproval(req.effectiveIdentity!, req.params.id, req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/approvals/:id/withdraw',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Approvals'],
+        summary: 'Withdraw a pending approval request (requester or PM)',
+        params: idParamSchema,
+        body: withdrawApprovalBodySchema.optional(),
+        response: { 200: approvalMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      approvalMutationResponseDto.parse(
+        await deps.writes7b.withdrawApproval(req.effectiveIdentity!, req.params.id, req.body ?? {}, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/artifacts/:id/versions',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Artifacts'],
+        summary: 'Create new Markdown document version, rebuild FTS chunks, and invalidate affected approvals (D-11)',
+        params: idParamSchema,
+        body: createArtifactVersionBodySchema,
+        response: { 201: createArtifactVersionResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req, reply) => {
+      const dto = createArtifactVersionResponseDto.parse(
+        await deps.writes7b.createArtifactVersion(req.effectiveIdentity!, req.params.id, req.body, requestMeta(req))
+      );
+      return reply.status(201).send(dto);
+    }
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/acknowledge',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Acknowledge an open alert (team only)',
+        params: idParamSchema,
+        body: alertSimpleActionBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'acknowledge', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/snooze',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Snooze an alert until a future date (team only)',
+        params: idParamSchema,
+        body: alertSnoozeBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'snooze', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/assign',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Assign an alert to an active team member',
+        params: idParamSchema,
+        body: alertAssignBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'assign', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/resolve',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Resolve an alert (team only)',
+        params: idParamSchema,
+        body: alertSimpleActionBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'resolve', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/reopen',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Reopen a snoozed or resolved alert (team only)',
+        params: idParamSchema,
+        body: alertSimpleActionBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'reopen', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/share',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Share an alert with clients using redacted clientText (PM or Admin)',
+        params: idParamSchema,
+        body: alertShareBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'share', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/alerts/:id/unshare',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Stop sharing an alert with clients (PM or Admin)',
+        params: idParamSchema,
+        body: alertSimpleActionBodySchema,
+        response: { 200: alertMutationResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      alertMutationResponseDto.parse(
+        await deps.writes7b.performAlertAction(req.effectiveIdentity!, req.params.id, 'unshare', req.body, requestMeta(req))
+      )
+  );
+
+  app.post(
+    '/api/v1/projects/:id/alerts/evaluate',
+    {
+      config: { rateLimit: writeRateLimit },
+      schema: {
+        tags: ['Writes - Alerts'],
+        summary: 'Run deterministic rules engine for a project (Admin or PM only)',
+        params: idParamSchema,
+        response: { 200: evaluateAlertsResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      evaluateAlertsResponseDto.parse(
+        await deps.writes7b.evaluateProjectNow(req.effectiveIdentity!, req.params.id, requestMeta(req))
+      )
   );
 }

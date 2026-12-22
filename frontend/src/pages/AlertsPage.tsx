@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
+  useAlertActionMutation,
   useAlertDetailQuery,
+  useEvaluateAlertsMutation,
   useHomeQuery,
   useProjectAlertsQuery,
+  useProjectMembersQuery,
   useProjectStructureQuery,
 } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
+import { CommentThreadPanel } from '../components/CommentThreadPanel';
 import { AiLabel } from '../components/shell/AiLabel';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
 import {
   Button,
+  ConflictDialog,
   EmptyState,
   ErrorState,
+  ModalDialog,
   NeutralChip,
   PermissionDeniedState,
   SearchField,
@@ -22,8 +28,12 @@ import {
   SkeletonCard,
   SlideOver,
   SwitchField,
+  TextareaField,
+  TextField,
   VisibilityChip,
+  useToast,
 } from '../components/ui';
+import { ApiError } from '../lib/api';
 import { LABELS } from '../config/labels';
 import { formatShortDate, getPhaseLabel, pluralize } from '../lib/format';
 
@@ -36,11 +46,18 @@ export function AlertsPage() {
   const navigate = useNavigate();
   const { me } = useAuth();
   const isClientView = me?.uiMode === 'client';
+  const { showToast } = useToast();
 
   const homeQuery = useHomeQuery();
   const detailedProjects = (homeQuery.data?.projects ?? []).filter((p) => !p.isStub);
   const [chosenProject, setChosenProject] = useState<string | null>(null);
   const projectId = routeProjectId ?? chosenProject ?? detailedProjects[0]?.code ?? undefined;
+  const demoDate = me?.demoDate ?? homeQuery.data?.demoDate ?? '2026-12-11';
+  const canRunRules =
+    !isClientView &&
+    Boolean(projectId) &&
+    ((me?.isPlatformAdmin && !me.actingAs) ||
+      Boolean(me?.memberships.some((m) => m.projectCode === projectId && m.role === 'project_manager')));
 
   const structQuery = useProjectStructureQuery(projectId);
   const [search, setSearch] = useState('');
@@ -50,6 +67,13 @@ export function AlertsPage() {
   const [ruleFilter, setRuleFilter] = useState('all');
   const [assignedToMe, setAssignedToMe] = useState(false);
   const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
+  const [alertDialog, setAlertDialog] = useState<
+    | { kind: 'snooze'; date: string; note: string }
+    | { kind: 'assign'; personId: string; note: string }
+    | { kind: 'share'; clientText: string }
+    | null
+  >(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   const alertsQuery = useProjectAlertsQuery(projectId, {
     severity: severity !== 'all' ? severity : undefined,
@@ -60,6 +84,9 @@ export function AlertsPage() {
   });
 
   const detailQuery = useAlertDetailQuery(selectedAlertId ?? undefined, Boolean(selectedAlertId));
+  const membersQuery = useProjectMembersQuery(projectId, alertDialog?.kind === 'assign');
+  const alertActionMut = useAlertActionMutation();
+  const evaluateMut = useEvaluateAlertsMutation(projectId);
 
   if ((homeQuery.isLoading && !projectId) || (alertsQuery.isLoading && !alertsQuery.data)) {
     return (
@@ -101,6 +128,40 @@ export function AlertsPage() {
   );
   const rules = [...new Set(allItems.map((a) => a.ruleKey).filter((r): r is string => Boolean(r)))];
   const detail = detailQuery.data;
+  const teamMemberOptions = (membersQuery.data?.items ?? [])
+    .filter((m) => m.role !== 'client_approver' && m.role !== 'client_viewer')
+    .map((m) => ({ value: m.personId, label: `${m.name} (${m.role.replace(/_/g, ' ')})` }));
+
+  const handleAlertError = (err: unknown, fallback: string) => {
+    if (err instanceof ApiError && err.status === 409) {
+      setConflictOpen(true);
+      return;
+    }
+    showToast(err instanceof ApiError ? err.message : fallback, 'error');
+  };
+
+  const runSimpleAction = (action: 'acknowledge' | 'resolve' | 'reopen' | 'unshare', label: string) => {
+    if (!detail) return;
+    alertActionMut.mutate(
+      { alertId: detail.id, action, body: { version: detail.version } },
+      {
+        onSuccess: () => showToast(label, 'success'),
+        onError: (err) => handleAlertError(err, 'Could not update alert.'),
+      }
+    );
+  };
+
+  const runRulesNow = () => {
+    evaluateMut.mutate(undefined, {
+      onSuccess: (res) => {
+        showToast(
+          `Rules checked: ${res.created} new, ${res.reopened} reopened, ${res.autoResolved} resolved.`,
+          'success'
+        );
+      },
+      onError: (err) => showToast(err instanceof ApiError ? err.message : 'Could not run alert rules.', 'error'),
+    });
+  };
 
   return (
     <WorkspaceLayout
@@ -122,16 +183,23 @@ export function AlertsPage() {
                 : 'Problems found by the project rules.'}
             </p>
           </div>
-          {!routeProjectId && detailedProjects.length > 1 && (
-            <div className="w-[240px]">
-              <SelectField
-                ariaLabel="Select project"
-                value={projectId ?? ''}
-                onValueChange={(v) => setChosenProject(v)}
-                options={detailedProjects.map((p) => ({ value: p.code, label: p.name }))}
-              />
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-[var(--space-8)]">
+            {canRunRules && (
+              <Button variant="secondary" size="m" onClick={runRulesNow} disabled={evaluateMut.isPending}>
+                {evaluateMut.isPending ? 'Running...' : 'Run rules'}
+              </Button>
+            )}
+            {!routeProjectId && detailedProjects.length > 1 && (
+              <div className="w-[240px]">
+                <SelectField
+                  ariaLabel="Select project"
+                  value={projectId ?? ''}
+                  onValueChange={(v) => setChosenProject(v)}
+                  options={detailedProjects.map((p) => ({ value: p.code, label: p.name }))}
+                />
+              </div>
+            )}
+          </div>
         </div>
 
         {!isClientView && (
@@ -275,13 +343,24 @@ export function AlertsPage() {
           <ErrorState requestId={detailQuery.error.requestId} onRetry={() => void detailQuery.refetch()} />
         ) : detail ? (
           isClientView ? (
-            <div className="flex flex-col gap-[var(--space-16)]">
-              <p className="font-ui-16 font-medium text-ink">
-                {detail.clientText ?? LABELS.redactedAlertFallback}
-              </p>
-              <span className="font-ui-12 text-secondary tabular-nums">
-                Date: {formatShortDate(detail.raisedDate)}
-              </span>
+            <div className="flex flex-col gap-[var(--space-24)]">
+              <div className="flex flex-col gap-[var(--space-16)]">
+                <p className="font-ui-16 font-medium text-ink">
+                  {detail.clientText ?? LABELS.redactedAlertFallback}
+                </p>
+                <span className="font-ui-12 text-secondary tabular-nums">
+                  Date: {formatShortDate(detail.raisedDate)}
+                </span>
+              </div>
+              <div className="border-t border-solid border-border pt-[var(--space-16)]">
+                <CommentThreadPanel
+                  targetType="alert"
+                  targetId={detail.id}
+                  isClientView={true}
+                  canComment={detail.permissions.canComment}
+                  canCommentInternal={false}
+                />
+              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-[var(--space-24)]">
@@ -294,6 +373,9 @@ export function AlertsPage() {
                 <h3 className="font-title-24 text-ink">{detail.title}</h3>
                 <span className="font-ui-12 text-secondary tabular-nums">
                   {detail.code ?? ''} · Raised {formatShortDate(detail.raisedDate)}
+                  {detail.snoozedUntil && detail.status === 'snoozed'
+                    ? ` · Snoozed until ${formatShortDate(detail.snoozedUntil)}`
+                    : ''}
                   {detail.assigneeName ? ` · Assigned to ${detail.assigneeName}` : ''}
                 </span>
               </div>
@@ -316,31 +398,89 @@ export function AlertsPage() {
                 </div>
               )}
 
+              {detail.sharedWithClient && detail.clientText && (
+                <div className="flex flex-col gap-[var(--space-4)] rounded-control border border-solid border-border bg-section p-[12px]">
+                  <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Client-visible summary</span>
+                  <p className="font-ui-14 text-ink">{detail.clientText}</p>
+                </div>
+              )}
+
               {/* Grey AI explanation slot (Preview, no calls) */}
               <div className="flex items-center gap-[12px] rounded-control border border-solid border-border bg-section p-[12px]">
                 <AiLabel label={LABELS.aiBadge} />
                 <span className="font-ui-14 text-secondary">AI explanation coming soon</span>
               </div>
 
-              {/* Inert lifecycle actions (enabled/disabled by permissions, Step 7A wires writes) */}
+              {/* Live alert lifecycle actions (Figma 144:4000) */}
               <div className="flex flex-wrap items-center gap-[var(--space-8)]">
-                <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  Acknowledge
-                </Button>
-                <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  Snooze
-                </Button>
-                <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  Assign
-                </Button>
-                <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  Resolve
-                </Button>
-                {detail.permissions.canShare && (
-                  <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                    Share with client
+                {detail.status === 'open' && (
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    disabled={alertActionMut.isPending}
+                    onClick={() => runSimpleAction('acknowledge', 'Alert acknowledged.')}
+                  >
+                    Acknowledge
                   </Button>
                 )}
+                {(detail.status === 'open' || detail.status === 'acknowledged') && (
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    disabled={alertActionMut.isPending}
+                    onClick={() => setAlertDialog({ kind: 'snooze', date: '', note: '' })}
+                  >
+                    Snooze
+                  </Button>
+                )}
+                <Button
+                  variant="secondary"
+                  size="s"
+                  disabled={alertActionMut.isPending}
+                  onClick={() => setAlertDialog({ kind: 'assign', personId: '', note: '' })}
+                >
+                  Assign
+                </Button>
+                {(detail.status === 'open' || detail.status === 'acknowledged' || detail.status === 'snoozed') && (
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    disabled={alertActionMut.isPending}
+                    onClick={() => runSimpleAction('resolve', 'Alert resolved.')}
+                  >
+                    Resolve
+                  </Button>
+                )}
+                {(detail.status === 'resolved' || detail.status === 'snoozed') && (
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    disabled={alertActionMut.isPending}
+                    onClick={() => runSimpleAction('reopen', 'Alert reopened.')}
+                  >
+                    Reopen
+                  </Button>
+                )}
+                {detail.permissions.canShare &&
+                  (detail.sharedWithClient ? (
+                    <Button
+                      variant="secondary"
+                      size="s"
+                      disabled={alertActionMut.isPending}
+                      onClick={() => runSimpleAction('unshare', 'Alert unshared from client view.')}
+                    >
+                      Unshare
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="secondary"
+                      size="s"
+                      disabled={alertActionMut.isPending}
+                      onClick={() => setAlertDialog({ kind: 'share', clientText: detail.clientText ?? '' })}
+                    >
+                      Share with client
+                    </Button>
+                  ))}
               </div>
 
               {detail.events.length > 0 && (
@@ -363,10 +503,226 @@ export function AlertsPage() {
                   </div>
                 </div>
               )}
+
+              <div className="border-t border-solid border-border pt-[var(--space-16)]">
+                <CommentThreadPanel
+                  targetType="alert"
+                  targetId={detail.id}
+                  isClientView={false}
+                  canComment={detail.permissions.canComment}
+                  canCommentInternal={detail.permissions.canCommentInternal}
+                />
+              </div>
             </div>
           )
         ) : null}
       </SlideOver>
+
+      <ModalDialog
+        open={alertDialog?.kind === 'snooze'}
+        onOpenChange={(open) => {
+          if (!open) setAlertDialog(null);
+        }}
+        title="Snooze alert"
+        description={`Pick a future date after the demo date (${demoDate}).`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAlertDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={
+                alertDialog?.kind !== 'snooze' ||
+                !alertDialog.date ||
+                alertDialog.date <= demoDate ||
+                alertActionMut.isPending
+              }
+              onClick={() => {
+                if (!detail || alertDialog?.kind !== 'snooze') return;
+                alertActionMut.mutate(
+                  {
+                    alertId: detail.id,
+                    action: 'snooze',
+                    body: {
+                      snoozedUntil: alertDialog.date,
+                      note: alertDialog.note.trim() || undefined,
+                      version: detail.version,
+                    },
+                  },
+                  {
+                    onSuccess: () => {
+                      showToast(`Alert snoozed until ${formatShortDate(alertDialog.date)}.`, 'success');
+                      setAlertDialog(null);
+                    },
+                    onError: (err) => handleAlertError(err, 'Could not snooze alert.'),
+                  }
+                );
+              }}
+            >
+              Snooze
+            </Button>
+          </>
+        }
+      >
+        {alertDialog?.kind === 'snooze' && (
+          <div className="flex flex-col gap-[var(--space-16)]">
+            <TextField
+              id="alert-snooze-date"
+              type="date"
+              label="Snooze until"
+              required
+              min={demoDate}
+              value={alertDialog.date}
+              onChange={(e) => setAlertDialog({ ...alertDialog, date: e.target.value })}
+              error={
+                alertDialog.date && alertDialog.date <= demoDate
+                  ? `Choose a date after ${demoDate}.`
+                  : undefined
+              }
+            />
+            <TextareaField
+              id="alert-snooze-note"
+              label="Note (optional)"
+              value={alertDialog.note}
+              onChange={(e) => setAlertDialog({ ...alertDialog, note: e.target.value })}
+              placeholder="Why is this alert snoozed?"
+            />
+          </div>
+        )}
+      </ModalDialog>
+
+      <ModalDialog
+        open={alertDialog?.kind === 'assign'}
+        onOpenChange={(open) => {
+          if (!open) setAlertDialog(null);
+        }}
+        title="Assign alert"
+        description="Assign this alert to an active delivery team member."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAlertDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={alertDialog?.kind !== 'assign' || !alertDialog.personId || alertActionMut.isPending}
+              onClick={() => {
+                if (!detail || alertDialog?.kind !== 'assign') return;
+                alertActionMut.mutate(
+                  {
+                    alertId: detail.id,
+                    action: 'assign',
+                    body: {
+                      assigneeId: alertDialog.personId,
+                      note: alertDialog.note.trim() || undefined,
+                      version: detail.version,
+                    },
+                  },
+                  {
+                    onSuccess: () => {
+                      showToast('Alert assigned.', 'success');
+                      setAlertDialog(null);
+                    },
+                    onError: (err) => handleAlertError(err, 'Could not assign alert.'),
+                  }
+                );
+              }}
+            >
+              Assign
+            </Button>
+          </>
+        }
+      >
+        {alertDialog?.kind === 'assign' && (
+          <div className="flex flex-col gap-[var(--space-16)]">
+            {membersQuery.isLoading ? (
+              <Skeleton className="h-[40px] w-full" />
+            ) : (
+              <SelectField
+                label="Team member"
+                value={alertDialog.personId}
+                onValueChange={(personId) => setAlertDialog({ ...alertDialog, personId })}
+                options={teamMemberOptions}
+                placeholder="Select team member..."
+              />
+            )}
+            <TextareaField
+              id="alert-assign-note"
+              label="Note (optional)"
+              value={alertDialog.note}
+              onChange={(e) => setAlertDialog({ ...alertDialog, note: e.target.value })}
+              placeholder="Add context for the assignee..."
+            />
+          </div>
+        )}
+      </ModalDialog>
+
+      <ModalDialog
+        open={alertDialog?.kind === 'share'}
+        onOpenChange={(open) => {
+          if (!open) setAlertDialog(null);
+        }}
+        title="Share alert with client"
+        description="Write a safe client-facing summary. Internal alert title, rule details, and notes stay hidden."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setAlertDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={
+                alertDialog?.kind !== 'share' || !alertDialog.clientText.trim() || alertActionMut.isPending
+              }
+              onClick={() => {
+                if (!detail || alertDialog?.kind !== 'share') return;
+                alertActionMut.mutate(
+                  {
+                    alertId: detail.id,
+                    action: 'share',
+                    body: {
+                      clientText: alertDialog.clientText.trim(),
+                      version: detail.version,
+                    },
+                  },
+                  {
+                    onSuccess: () => {
+                      showToast('Alert shared with client.', 'success');
+                      setAlertDialog(null);
+                    },
+                    onError: (err) => handleAlertError(err, 'Could not share alert.'),
+                  }
+                );
+              }}
+            >
+              Share
+            </Button>
+          </>
+        }
+      >
+        {alertDialog?.kind === 'share' && (
+          <TextareaField
+            id="alert-share-text"
+            label="Client-facing summary"
+            required
+            value={alertDialog.clientText}
+            onChange={(e) => setAlertDialog({ ...alertDialog, clientText: e.target.value })}
+            placeholder="Summarize the delivery notice without internal details..."
+          />
+        )}
+      </ModalDialog>
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          setAlertDialog(null);
+          void detailQuery.refetch();
+          void alertsQuery.refetch();
+        }}
+      />
     </WorkspaceLayout>
   );
 }

@@ -1,14 +1,21 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { useModuleOverviewQuery, usePhaseDetailQuery } from '../api/queries';
+import {
+  useModuleOverviewQuery,
+  usePhaseDetailQuery,
+  useRequestApprovalMutation,
+  useTransitionPhaseMutation,
+} from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
 import {
   Button,
+  ConflictDialog,
   CriteriaCounter,
   ErrorState,
   InlineBanner,
   MemberRow,
+  ModalDialog,
   NeutralChip,
   PermissionDeniedState,
   PhaseStepper,
@@ -17,9 +24,12 @@ import {
   SkeletonCard,
   StatusChip,
   SurfaceCard,
+  TextareaField,
   UnderlineTabs,
   UserAvatar,
+  useToast,
 } from '../components/ui';
+import { ApiError } from '../lib/api';
 import { LABELS } from '../config/labels';
 import {
   formatPct,
@@ -71,6 +81,16 @@ export function PhaseWorkspacePage() {
   const phaseObj = mod?.phases.find((p) => p.phase === phase);
   const phaseDetailQuery = usePhaseDetailQuery(phaseObj?.id);
   const phaseDetail = phaseDetailQuery.data;
+
+  const transitionMut = useTransitionPhaseMutation(phaseDetail?.id ?? '');
+  const reqApprovalMut = useRequestApprovalMutation(phaseDetail?.id ?? '');
+  const { showToast } = useToast();
+  const [phaseDialog, setPhaseDialog] = useState<
+    | { kind: 'overlap'; to: 'in_progress'; reason: string }
+    | { kind: 'block' | 'reopen' | 'override'; to: 'blocked' | 'in_progress' | 'completed'; reason: string }
+    | null
+  >(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   if ((modQuery.isLoading && !mod) || (phaseObj && phaseDetailQuery.isLoading && !phaseDetail)) {
     return (
@@ -135,16 +155,100 @@ export function PhaseWorkspacePage() {
   }));
 
   const canEdit = !isClientView && phaseDetail.permissions.canEdit;
-  const canApprove = phaseDetail.permissions.canApprove;
+  const isPmOrAdmin = Boolean(me?.isPlatformAdmin && !me.actingAs) || me?.memberships.some((m) => m.projectCode === projectCode && m.role === 'project_manager');
+  const isApprovalPhase = ['planning', 'analysis', 'design', 'testing', 'deployment'].includes(activePhase);
+  const unmetBeforeRequest = phaseDetail.criteriaRequiredNonApprovalUnmet;
+
+  const runTransition = async (
+    to: 'in_progress' | 'blocked' | 'on_hold' | 'completed',
+    opts: { reason?: string; confirmOverlap?: boolean; override?: boolean } = {}
+  ) => {
+    try {
+      await transitionMut.mutateAsync({
+        to,
+        version: phaseDetail.version,
+        reason: opts.reason,
+        confirmOverlap: opts.confirmOverlap,
+        override: opts.override,
+      });
+      setPhaseDialog(null);
+      showToast(`Phase moved to ${LABELS.statusLabels[to]}.`, 'success');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setPhaseDialog(null);
+        setConflictOpen(true);
+        return;
+      }
+      if (
+        err instanceof ApiError &&
+        err.status === 422 &&
+        typeof err.details === 'object' &&
+        err.details !== null
+      ) {
+        const rule = (err.details as Record<string, unknown>).rule;
+        if (rule === 'gating_overlap') {
+          setPhaseDialog({ kind: 'overlap', to: 'in_progress', reason: '' });
+          return;
+        }
+        if (rule === 'criteria_unmet' && isPmOrAdmin && !isApprovalPhase) {
+          setPhaseDialog({ kind: 'override', to: 'completed', reason: '' });
+          return;
+        }
+      }
+      showToast(err instanceof Error ? err.message : 'Could not update phase status.', 'error');
+    }
+  };
+
+  const handlePrimaryPhaseAction = () => {
+    if (phaseDetail.status === 'not_started' || phaseDetail.status === 'to_do') {
+      void runTransition('in_progress');
+      return;
+    }
+    if (phaseDetail.status === 'blocked' || phaseDetail.status === 'on_hold') {
+      void runTransition('in_progress');
+      return;
+    }
+    if (phaseDetail.status === 'completed') {
+      setPhaseDialog({ kind: 'reopen', to: 'in_progress', reason: '' });
+      return;
+    }
+    if (phaseDetail.status === 'under_review') {
+      setTab('approvals');
+      return;
+    }
+    if (isApprovalPhase) {
+      void reqApprovalMut
+        .mutateAsync({})
+        .then((res) => showToast(`Requested ${res.code ?? 'approval'}.`, 'success'))
+        .catch((err) => showToast(err instanceof Error ? err.message : 'Could not request approval.', 'error'));
+      return;
+    }
+    void runTransition('completed');
+  };
 
   const actionLabel =
-    phaseDetail.status === 'not_started'
+    phaseDetail.status === 'not_started' || phaseDetail.status === 'to_do'
       ? 'Start phase'
+      : phaseDetail.status === 'blocked' || phaseDetail.status === 'on_hold'
+      ? 'Resume phase'
       : phaseDetail.status === 'under_review'
-      ? 'Withdraw request'
+      ? 'View approval'
       : phaseDetail.status === 'completed'
       ? 'Reopen phase'
-      : 'Request approval';
+      : isApprovalPhase
+      ? 'Request approval'
+      : 'Complete phase';
+
+  const primaryDisabled =
+    transitionMut.isPending ||
+    reqApprovalMut.isPending ||
+    (phaseDetail.status === 'in_progress' && isApprovalPhase && (!isPmOrAdmin || unmetBeforeRequest > 0));
+  const primaryTooltip =
+    phaseDetail.status === 'in_progress' && isApprovalPhase && !isPmOrAdmin
+      ? 'Only Project Managers or Platform Admin can request approval'
+      : phaseDetail.status === 'in_progress' && isApprovalPhase && unmetBeforeRequest > 0
+      ? `Complete ${unmetBeforeRequest} required exit criteria before requesting approval`
+      : undefined;
 
   const showRightRail = activeTab === 'overview' || activeTab === 'stakeholder_inputs';
   const phaseAlerts = modData.alerts.filter((a) => a.phase === activePhase);
@@ -177,7 +281,13 @@ export function PhaseWorkspacePage() {
         );
       case 'approvals':
       case 'uat':
-        return <ApprovalsTab phaseId={phaseDetail.id} canApprove={canApprove} />;
+        return (
+          <ApprovalsTab
+            phaseId={phaseDetail.id}
+            phaseDetail={phaseDetail}
+            canRequestApproval={Boolean(isPmOrAdmin)}
+          />
+        );
       case 'history':
         return <HistoryTab phaseId={phaseDetail.id} />;
 
@@ -472,19 +582,37 @@ export function PhaseWorkspacePage() {
               </div>
             </div>
 
-            {!isClientView && (
-              <Button
-                variant={phaseDetail.status === 'under_review' || phaseDetail.status === 'completed' ? 'secondary' : 'primary'}
-                tooltip={LABELS.writeDisabledTooltip}
-                aria-disabled="true"
-              >
-                {actionLabel}
-              </Button>
+            {!isClientView && canEdit && (
+              <div className="flex flex-wrap items-center gap-[8px]">
+                {phaseDetail.status === 'in_progress' && (
+                  <Button
+                    variant="ghost"
+                    size="s"
+                    onClick={() => setPhaseDialog({ kind: 'block', to: 'blocked', reason: '' })}
+                  >
+                    Mark blocked
+                  </Button>
+                )}
+                <Button
+                  variant={phaseDetail.status === 'under_review' || phaseDetail.status === 'completed' ? 'secondary' : 'primary'}
+                  disabled={primaryDisabled}
+                  tooltip={primaryTooltip}
+                  onClick={handlePrimaryPhaseAction}
+                >
+                  {actionLabel}
+                </Button>
+              </div>
             )}
           </div>
         </SurfaceCard>
 
-        {/* Approval banner */}
+        {/* Approval & invalidation banners (Figma 124:5020) */}
+        {phaseDetail.upstreamReopened && (
+          <InlineBanner
+            tone="info"
+            message="An earlier phase was reopened or edited. Review downstream deliverables before advancing."
+          />
+        )}
         {phaseDetail.approvalBanner?.status === 'pending' && (
           <InlineBanner
             tone="info"
@@ -494,7 +622,11 @@ export function PhaseWorkspacePage() {
         {phaseDetail.approvalBanner?.status === 'invalidated' && (
           <InlineBanner
             tone="warning"
-            message="Approval invalidated. Review the updated deliverable and request approval again."
+            message={
+              phaseDetail.approvalBanner.invalidatedReason
+                ? `Approval invalidated. ${phaseDetail.approvalBanner.invalidatedReason}. Review and request approval again.`
+                : 'Approval invalidated. The deliverable was edited after approval. Review and request approval again.'
+            }
           />
         )}
 
@@ -506,6 +638,81 @@ export function PhaseWorkspacePage() {
           ariaLabel={`${getPhaseLabel(activePhase)} workspace tabs`}
         />
       </div>
+
+      {/* Phase transition dialogs (overlap, block, reopen, override 134:5966) */}
+      <ModalDialog
+        open={Boolean(phaseDialog)}
+        onOpenChange={(open) => {
+          if (!open) setPhaseDialog(null);
+        }}
+        title={
+          phaseDialog?.kind === 'overlap'
+            ? 'Previous phase is not completed'
+            : phaseDialog?.kind === 'block'
+            ? 'Mark phase as Blocked'
+            : phaseDialog?.kind === 'override'
+            ? 'Override exit criteria'
+            : 'Reopen phase?'
+        }
+        description={
+          phaseDialog?.kind === 'overlap'
+            ? 'Soft gating allows overlap when you record a reason. This will be logged in phase history.'
+            : phaseDialog?.kind === 'override'
+            ? 'Complete this internal phase with unmet required exit criteria. The reason is audited and stored on each overridden criterion.'
+            : phaseDialog?.kind === 'reopen'
+            ? 'Later phases will be flagged for review without automatic reset.'
+            : 'Explain what is blocking progress on this phase.'
+        }
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setPhaseDialog(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!phaseDialog?.reason.trim() || transitionMut.isPending}
+              onClick={() => {
+                if (!phaseDialog || !phaseDialog.reason.trim()) return;
+                void runTransition(phaseDialog.to, {
+                  reason: phaseDialog.reason.trim(),
+                  confirmOverlap: phaseDialog.kind === 'overlap',
+                  override: phaseDialog.kind === 'override',
+                });
+              }}
+            >
+              {transitionMut.isPending
+                ? 'Saving...'
+                : phaseDialog?.kind === 'override'
+                ? 'Confirm override'
+                : phaseDialog?.kind === 'overlap'
+                ? 'Proceed with overlap'
+                : 'Confirm'}
+            </Button>
+          </>
+        }
+      >
+        {phaseDialog && (
+          <TextareaField
+            id="phase-transition-reason"
+            label="Reason"
+            required
+            placeholder="Explain why..."
+            value={phaseDialog.reason}
+            onChange={(e) => setPhaseDialog({ ...phaseDialog, reason: e.target.value })}
+            helper="Fields marked * are required."
+          />
+        )}
+      </ModalDialog>
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void phaseDetailQuery.refetch();
+          void modQuery.refetch();
+        }}
+      />
     </WorkspaceLayout>
   );
 }

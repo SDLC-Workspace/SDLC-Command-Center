@@ -148,6 +148,8 @@ export class ReadsRepository {
       clientText: string | null;
       aiText: string | null;
       raisedDate: Date | null;
+      snoozedUntil: Date | null;
+      version: number;
       moduleId: string | null;
       phaseInstanceId: string | null;
       module: { code: string | null; name: string } | null;
@@ -254,6 +256,8 @@ export class ReadsRepository {
           client_text: string | null;
           ai_text: string | null;
           raised_date: Date | null;
+          snoozed_until: Date | null;
+          version: number;
           module_id: string | null;
           phase_instance_id: string | null;
           module_code: string | null;
@@ -265,7 +269,7 @@ export class ReadsRepository {
       >`
         SELECT a.id, a.code, a.rule_key, a.severity, a.status, a.title, a.detail,
                a.recommended_action, a.shared_with_client, a.client_text, a.ai_text,
-               a.raised_date, a.module_id, a.phase_instance_id,
+               a.raised_date, a.snoozed_until, a.version, a.module_id, a.phase_instance_id,
                m.code AS module_code, m.name AS module_name,
                ph.code AS phase_code, ph.phase AS phase_name,
                p.display_name AS assignee_name
@@ -332,6 +336,8 @@ export class ReadsRepository {
       clientText: a.client_text,
       aiText: a.ai_text,
       raisedDate: a.raised_date,
+      snoozedUntil: a.snoozed_until,
+      version: a.version,
       moduleId: a.module_id,
       phaseInstanceId: a.phase_instance_id,
       module: a.module_name ? { code: a.module_code, name: a.module_name } : null,
@@ -369,6 +375,8 @@ export class ReadsRepository {
       clientText: string | null;
       aiText: string | null;
       raisedDate: Date | null;
+      snoozedUntil: Date | null;
+      version: number;
       moduleId: string | null;
       phaseInstanceId: string | null;
       module: { code: string | null; name: string } | null;
@@ -387,6 +395,7 @@ export class ReadsRepository {
         moduleName: a.module?.name ?? null,
         phase: a.phaseInstance?.phase ?? null,
         raisedDate: toIsoDate(a.raisedDate),
+        snoozedUntil: null,
         sharedWithClient: true,
         clientText: a.clientText && a.clientText.trim().length > 0 ? a.clientText : REDACTED_CLIENT_ALERT_TEXT,
         title: a.clientText && a.clientText.trim().length > 0 ? a.clientText : REDACTED_CLIENT_ALERT_TEXT,
@@ -395,6 +404,7 @@ export class ReadsRepository {
         recommendedAction: null,
         aiText: null,
         assigneeName: null,
+        version: a.version,
       };
     }
     return {
@@ -406,6 +416,7 @@ export class ReadsRepository {
       moduleName: a.module?.name ?? null,
       phase: a.phaseInstance?.phase ?? null,
       raisedDate: toIsoDate(a.raisedDate),
+      snoozedUntil: toIsoDate(a.snoozedUntil),
       sharedWithClient: a.sharedWithClient,
       clientText: a.clientText,
       title: a.title,
@@ -414,6 +425,7 @@ export class ReadsRepository {
       recommendedAction: a.recommendedAction,
       aiText: a.aiText,
       assigneeName: a.assignee?.displayName ?? null,
+      version: a.version,
     };
   }
 
@@ -912,6 +924,7 @@ export class ReadsRepository {
     return {
       items: members.map((m) => ({
         id: m.id,
+        personId: m.personId,
         personCode: m.person.code,
         name: m.person.displayName,
         email: m.person.email,
@@ -1149,17 +1162,23 @@ export class ReadsRepository {
     const visFilter = scope.visibilityFilter(ph.projectId);
 
     const [criteria, latestApproval] = await Promise.all([
-      this.prisma.exitCriterion.findMany({ where: { phaseInstanceId: ph.id }, select: { isMet: true } }),
+      this.prisma.exitCriterion.findMany({
+        where: { phaseInstanceId: ph.id },
+        select: { isMet: true, required: true, kind: true, position: true, text: true },
+      }),
       this.prisma.approvalRequest.findFirst({
         where: { phaseInstanceId: ph.id, ...visFilter },
         orderBy: [{ requestedDate: 'desc' }, { createdAt: 'desc' }],
-        select: { id: true, code: true, status: true, kind: true, approvalTypeLabel: true },
+        select: { id: true, code: true, status: true, kind: true, approvalTypeLabel: true, invalidatedReason: true, version: true },
       }),
     ]);
 
     const availableTabs = (PHASE_TABS[ph.phase] ?? ['overview', 'tasks', 'criteria', 'discussion', 'approvals', 'history']).filter((tab) =>
       isClient ? !INTERNAL_ONLY_TABS.has(tab) : true
     );
+
+    const isApprovalCrit = (c: { kind: string; position: number; text: string }) =>
+      c.kind === 'approval' || (c.position === 4 && /\b(approv|acknowledg)/i.test(c.text));
 
     const extraOwnPhases = scope.extraOwnPhasesFor(ph.projectId);
     return {
@@ -1169,14 +1188,19 @@ export class ReadsRepository {
       phaseNo: ph.phaseNo,
       status: ph.status,
       note: ph.note,
+      blockedReason: ph.blockedReason,
       plannedStart: toIsoDate(ph.plannedStart),
       plannedEnd: toIsoDate(ph.plannedEnd),
       actualStart: toIsoDate(ph.actualStart),
       actualEnd: toIsoDate(ph.actualEnd),
+      reopenedCount: ph.reopenedCount,
+      upstreamReopened: ph.upstreamReopened,
+      version: ph.version,
       project: ph.project,
       module: ph.module,
       criteriaMet: criteria.filter((c) => c.isMet).length,
       criteriaTotal: criteria.length,
+      criteriaRequiredNonApprovalUnmet: criteria.filter((c) => c.required && !isApprovalCrit(c) && !c.isMet).length,
       approvalBanner: latestApproval,
       availableTabs,
       permissions: getResourcePermissions(identity, {
@@ -1392,33 +1416,62 @@ export class ReadsRepository {
     const scope = await this.resolveScope(identity);
     const ph = await this.findScopedPhase(scope, phaseIdOrCode);
     const visFilter = scope.visibilityFilter(ph.projectId);
+    const role = scope.roleFor(ph.projectId);
     const rows = await this.prisma.approvalRequest.findMany({
       where: { phaseInstanceId: ph.id, ...visFilter },
       orderBy: [{ requestedDate: 'desc' }, { code: 'asc' }],
       include: {
-        approvers: { include: { person: { select: { code: true, displayName: true } } } },
+        requester: { select: { displayName: true } },
+        approvers: { include: { person: { select: { id: true, code: true, displayName: true } } } },
         decisions: { include: { approver: { select: { code: true, displayName: true } } } },
       },
     });
+    const canApprovePhase =
+      !scope.isAdminNoPersona &&
+      identity.persona !== null &&
+      can(identity, 'approval.decide', { projectRole: role, phase: ph.phase as PhaseName });
+    const isPmOrAdmin = scope.isAdminNoPersona || role === 'project_manager';
+
     return {
-      items: rows.map((a) => ({
-        id: a.id,
-        code: a.code,
-        kind: a.kind,
-        approvalTypeLabel: a.approvalTypeLabel,
-        status: a.status,
-        visibility: a.visibility,
-        requestedDate: toIsoDate(a.requestedDate),
-        decidedDate: toIsoDate(a.decidedDate),
-        note: a.note,
-        approvers: a.approvers.map((x) => ({ code: x.person.code, name: x.person.displayName })),
-        decisions: a.decisions.map((d) => ({
-          decision: d.decision,
-          comment: d.comment,
-          decidedDate: toIsoDate(d.decidedDate),
-          approverName: d.approver.displayName,
-        })),
-      })),
+      items: rows.map((a) => {
+        const isDesignated = identity.persona !== null && a.approvers.some((x) => x.personId === identity.persona!.id);
+        const alreadyDecided = identity.persona !== null && a.decisions.some((d) => d.approverId === identity.persona!.id);
+        const roleOk = a.kind === 'approval' ? role === 'client_approver' : true;
+        const canDecide = a.status === 'pending' && canApprovePhase && isDesignated && roleOk && !alreadyDecided;
+        const canWithdraw =
+          a.status === 'pending' &&
+          (isPmOrAdmin || (identity.persona !== null && a.requestedBy === identity.persona.id));
+
+        return {
+          id: a.id,
+          code: a.code,
+          kind: a.kind,
+          approvalTypeLabel: a.approvalTypeLabel,
+          status: a.status,
+          requiredRule: a.requiredRule as 'any_one' | 'all' | 'n_of_m',
+          requiredCount: a.requiredCount,
+          visibility: a.visibility,
+          requestedDate: toIsoDate(a.requestedDate),
+          decidedDate: toIsoDate(a.decidedDate),
+          requestedByName: a.requester?.displayName ?? null,
+          note: a.note,
+          invalidatedReason: a.invalidatedReason,
+          version: a.version,
+          canDecide,
+          canWithdraw,
+          approvers: a.approvers.map((x) => ({
+            code: x.person.code,
+            name: x.person.displayName,
+            isCurrentUser: identity.persona !== null && x.personId === identity.persona.id,
+          })),
+          decisions: a.decisions.map((d) => ({
+            decision: d.decision,
+            comment: d.comment,
+            decidedDate: toIsoDate(d.decidedDate),
+            approverName: d.approver.displayName,
+          })),
+        };
+      }),
       reason: rows.length === 0 ? 'no_data' : null,
     };
   }
@@ -1801,6 +1854,7 @@ export class ReadsRepository {
         createdAt: toIsoDateTime(v.createdAt),
       })),
       commentCount,
+      version: art.version,
       permissions: getResourcePermissions(identity, {
         projectRole: scope.roleFor(art.projectId),
         phase: art.phaseInstance?.phase as PhaseName | undefined,

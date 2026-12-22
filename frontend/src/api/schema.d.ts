@@ -439,6 +439,7 @@ export interface paths {
                                 /** @enum {string|null} */
                                 phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
                                 raisedDate: string | null;
+                                snoozedUntil: string | null;
                                 sharedWithClient: boolean;
                                 clientText: string | null;
                                 title: string;
@@ -449,6 +450,7 @@ export interface paths {
                                 recommendedAction: string | null;
                                 aiText: string | null;
                                 assigneeName: string | null;
+                                version: number;
                             }[];
                             deadlines: {
                                 id: string;
@@ -817,6 +819,7 @@ export interface paths {
                         "application/json": {
                             items: {
                                 id: string;
+                                personId: string;
                                 personCode: string | null;
                                 name: string;
                                 email: string;
@@ -941,6 +944,7 @@ export interface paths {
                                 /** @enum {string|null} */
                                 phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
                                 raisedDate: string | null;
+                                snoozedUntil: string | null;
                                 sharedWithClient: boolean;
                                 clientText: string | null;
                                 title: string;
@@ -951,6 +955,7 @@ export interface paths {
                                 recommendedAction: string | null;
                                 aiText: string | null;
                                 assigneeName: string | null;
+                                version: number;
                             }[];
                             documents: {
                                 id: string;
@@ -1101,10 +1106,14 @@ export interface paths {
                             /** @enum {string} */
                             status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
                             note: string | null;
+                            blockedReason: string | null;
                             plannedStart: string | null;
                             plannedEnd: string | null;
                             actualStart: string | null;
                             actualEnd: string | null;
+                            reopenedCount: number;
+                            upstreamReopened: boolean;
+                            version: number;
                             project: {
                                 id: string;
                                 code: string;
@@ -1118,6 +1127,7 @@ export interface paths {
                             } | null;
                             criteriaMet: number;
                             criteriaTotal: number;
+                            criteriaRequiredNonApprovalUnmet: number;
                             approvalBanner: {
                                 id: string;
                                 code: string | null;
@@ -1126,6 +1136,8 @@ export interface paths {
                                 /** @enum {string} */
                                 kind: "approval" | "acknowledgment" | "internal_review";
                                 approvalTypeLabel: string | null;
+                                invalidatedReason: string | null;
+                                version: number;
                             } | null;
                             availableTabs: string[];
                             permissions: {
@@ -1429,13 +1441,22 @@ export interface paths {
                                 /** @enum {string} */
                                 status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
                                 /** @enum {string} */
+                                requiredRule: "any_one" | "all" | "n_of_m";
+                                requiredCount: number;
+                                /** @enum {string} */
                                 visibility: "internal" | "shared";
                                 requestedDate: string | null;
                                 decidedDate: string | null;
+                                requestedByName: string | null;
                                 note: string | null;
+                                invalidatedReason: string | null;
+                                version: number;
+                                canDecide: boolean;
+                                canWithdraw: boolean;
                                 approvers: {
                                     code: string | null;
                                     name: string;
+                                    isCurrentUser: boolean;
                                 }[];
                                 decisions: {
                                     decision: string;
@@ -1452,7 +1473,65 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Request phase approval or acknowledgment (D-10) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                        /** @enum {string} */
+                        requiredRule?: "any_one" | "all" | "n_of_m";
+                        requiredCount?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            phaseInstanceId: string;
+                            /** @enum {string} */
+                            phaseStatus: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            /** @enum {string} */
+                            kind: "approval" | "acknowledgment" | "internal_review";
+                            approvalTypeLabel: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                            /** @enum {string} */
+                            requiredRule: "any_one" | "all" | "n_of_m";
+                            requiredCount: number;
+                            artifactVersionId: string | null;
+                            invalidatedReason: string | null;
+                            version: number;
+                            approvers: {
+                                code: string | null;
+                                name: string;
+                            }[];
+                            decisions: {
+                                decision: string;
+                                comment: string | null;
+                                decidedDate: string | null;
+                                approverName: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -2084,6 +2163,7 @@ export interface paths {
                                 createdAt: string | null;
                             }[];
                             commentCount: number;
+                            version: number;
                             permissions: {
                                 canEdit: boolean;
                                 canApprove: boolean;
@@ -2270,6 +2350,7 @@ export interface paths {
                                 /** @enum {string|null} */
                                 phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
                                 raisedDate: string | null;
+                                snoozedUntil: string | null;
                                 sharedWithClient: boolean;
                                 clientText: string | null;
                                 title: string;
@@ -2280,6 +2361,7 @@ export interface paths {
                                 recommendedAction: string | null;
                                 aiText: string | null;
                                 assigneeName: string | null;
+                                version: number;
                             }[];
                             nextCursor: string | null;
                             /** @enum {string|null} */
@@ -2334,6 +2416,7 @@ export interface paths {
                             /** @enum {string|null} */
                             phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
                             raisedDate: string | null;
+                            snoozedUntil: string | null;
                             sharedWithClient: boolean;
                             clientText: string | null;
                             title: string;
@@ -2344,6 +2427,7 @@ export interface paths {
                             recommendedAction: string | null;
                             aiText: string | null;
                             assigneeName: string | null;
+                            version: number;
                             events: {
                                 id: string;
                                 eventDate: string | null;
@@ -3127,6 +3211,949 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phases/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Transition phase status (D-46 soft gating, criteria checks, PM override, reopen) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        to: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                        version: number;
+                        reason?: string;
+                        confirmOverlap?: boolean;
+                        override?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            phaseNo: number;
+                            /** @enum {string} */
+                            status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            note: string | null;
+                            blockedReason: string | null;
+                            plannedStart: string | null;
+                            plannedEnd: string | null;
+                            actualStart: string | null;
+                            actualEnd: string | null;
+                            reopenedCount: number;
+                            upstreamReopened: boolean;
+                            version: number;
+                            project: {
+                                id: string;
+                                code: string;
+                                name: string;
+                            };
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                targetReleaseCode: string | null;
+                            } | null;
+                            criteriaMet: number;
+                            criteriaTotal: number;
+                            criteriaRequiredNonApprovalUnmet: number;
+                            approvalBanner: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                                /** @enum {string} */
+                                kind: "approval" | "acknowledgment" | "internal_review";
+                                approvalTypeLabel: string | null;
+                                invalidatedReason: string | null;
+                                version: number;
+                            } | null;
+                            availableTabs: string[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvals/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve or reject a pending approval (designated persona only; Admin refused per D-99) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        decision: "approve" | "reject";
+                        comment?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            phaseInstanceId: string;
+                            /** @enum {string} */
+                            phaseStatus: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            /** @enum {string} */
+                            kind: "approval" | "acknowledgment" | "internal_review";
+                            approvalTypeLabel: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                            /** @enum {string} */
+                            requiredRule: "any_one" | "all" | "n_of_m";
+                            requiredCount: number;
+                            artifactVersionId: string | null;
+                            invalidatedReason: string | null;
+                            version: number;
+                            approvers: {
+                                code: string | null;
+                                name: string;
+                            }[];
+                            decisions: {
+                                decision: string;
+                                comment: string | null;
+                                decidedDate: string | null;
+                                approverName: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approvals/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw a pending approval request (requester or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": unknown | {
+                        version?: number;
+                        reason?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            phaseInstanceId: string;
+                            /** @enum {string} */
+                            phaseStatus: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            /** @enum {string} */
+                            kind: "approval" | "acknowledgment" | "internal_review";
+                            approvalTypeLabel: string | null;
+                            /** @enum {string} */
+                            status: "pending" | "approved" | "acknowledged" | "rejected" | "invalidated" | "withdrawn";
+                            /** @enum {string} */
+                            requiredRule: "any_one" | "all" | "n_of_m";
+                            requiredCount: number;
+                            artifactVersionId: string | null;
+                            invalidatedReason: string | null;
+                            version: number;
+                            approvers: {
+                                code: string | null;
+                                name: string;
+                            }[];
+                            decisions: {
+                                decision: string;
+                                comment: string | null;
+                                decidedDate: string | null;
+                                approverName: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artifacts/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create new Markdown document version, rebuild FTS chunks, and invalidate affected approvals (D-11) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        contentMarkdown: string;
+                        changeNote: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            artifactId: string;
+                            artifactCode: string | null;
+                            artifactVersion: number;
+                            versionId: string;
+                            versionNo: number;
+                            versionLabel: string;
+                            chunksCreated: number;
+                            invalidatedApprovals: {
+                                id: string;
+                                code: string | null;
+                                reason: string;
+                            }[];
+                            phaseMovedToUnderReview: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/acknowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge an open alert (team only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Snooze an alert until a future date (team only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        snoozedUntil: string;
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign an alert to an active team member */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        assigneeId: string;
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve an alert (team only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a snoozed or resolved alert (team only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Share an alert with clients using redacted clientText (PM or Admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        clientText: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/alerts/{id}/unshare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop sharing an alert with clients (PM or Admin) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        note?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            severity: "low" | "medium" | "high";
+                            /** @enum {string} */
+                            status: "open" | "acknowledged" | "snoozed" | "resolved";
+                            moduleCode: string | null;
+                            moduleName: string | null;
+                            /** @enum {string|null} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance" | null;
+                            raisedDate: string | null;
+                            snoozedUntil: string | null;
+                            sharedWithClient: boolean;
+                            clientText: string | null;
+                            title: string;
+                            ruleKey: string | null;
+                            detail: {
+                                [key: string]: unknown;
+                            } | null;
+                            recommendedAction: string | null;
+                            aiText: string | null;
+                            assigneeName: string | null;
+                            version: number;
+                            events: {
+                                id: string;
+                                eventDate: string | null;
+                                eventType: string;
+                                actorLabel: string | null;
+                                note: string | null;
+                            }[];
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/alerts/evaluate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run deterministic rules engine for a project (Admin or PM only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            projectId: string;
+                            demoDate: string;
+                            created: number;
+                            reopened: number;
+                            autoResolved: number;
+                            evaluatedRuleKeys: string[];
+                            candidatesFound: number;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

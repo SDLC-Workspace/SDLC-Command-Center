@@ -13,6 +13,7 @@ import { registerReadsRoutes } from './modules/reads/reads.routes.js';
 import { ReadsRepository } from './modules/reads/repository.js';
 import { ResetDemoService } from './modules/writes/reset.service.js';
 import { WritesService } from './modules/writes/service.js';
+import { Writes7bService } from './modules/writes/service7b.js';
 import { registerWritesRoutes } from './modules/writes/writes.routes.js';
 import {
   createAllowlistCache,
@@ -51,6 +52,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const rateLimitMax = deps.rateLimitMax ?? 30;
   const repo = new ReadsRepository(prisma);
   const writes = new WritesService(prisma);
+  const writes7b = new Writes7bService(prisma);
   const reset = new ResetDemoService(prisma);
 
   const verifyJwt =
@@ -240,6 +242,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
 
   await registerWritesRoutes(app, {
     writes,
+    writes7b,
     reset,
     authenticate,
     writeRateLimitMax: deps.writeRateLimitMax,

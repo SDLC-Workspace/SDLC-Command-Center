@@ -4,6 +4,11 @@ import { ApiError, apiFetch } from '../lib/api';
 import type {
   AlertCommentsResponse,
   AlertDetailResponse,
+  AlertAssignRequest,
+  AlertShareRequest,
+  AlertSimpleActionRequest,
+  AlertSnoozeRequest,
+  ApprovalMutationResponse,
   ArtifactCommentsResponse,
   ArtifactDetailResponse,
   ArtifactVersionResponse,
@@ -11,10 +16,14 @@ import type {
   ClientDashboardResponse,
   ClientsListResponse,
   CommentItemDto,
+  CreateArtifactVersionRequest,
+  CreateArtifactVersionResponse,
   CreateCommentRequest,
   CreateCommentResponse,
   CriterionToggleRequest,
   CriterionToggleResponse,
+  DecideApprovalRequest,
+  EvaluateAlertsResponse,
   HomeResponse,
   MentionablesResponse,
   ModuleCoverageResponse,
@@ -30,6 +39,7 @@ import type {
   PhaseMilestonesResponse,
   PhaseMonitoringResponse,
   PhaseTasksResponse,
+  PhaseTransitionRequest,
   ProjectAlertsResponse,
   ProjectBudgetResponse,
   ProjectDashboardResponse,
@@ -38,6 +48,7 @@ import type {
   ProjectMembersResponse,
   ProjectStructureResponse,
   ProjectWorkspaceResponse,
+  RequestApprovalRequest,
   ResetDemoStartResponse,
   ResetDemoStatusResponse,
   TaskStatusRequest,
@@ -616,6 +627,135 @@ export function useStartResetDemoMutation() {
       }),
     onSuccess: (data) => {
       qc.setQueriesData<ResetDemoStatusResponse>({ queryKey: ['reset-demo-status'] }, data);
+    },
+  });
+}
+
+// Step 7B mutations
+
+function invalidatePhaseAndAlerts(qc: ReturnType<typeof useQueryClient>) {
+  invalidateRollups(qc);
+  void qc.invalidateQueries({ queryKey: ['phase-criteria'] });
+  void qc.invalidateQueries({ queryKey: ['phase-approvals'] });
+  void qc.invalidateQueries({ queryKey: ['phase-history'] });
+  void qc.invalidateQueries({ queryKey: ['phase-documents'] });
+  void qc.invalidateQueries({ queryKey: ['project-alerts'] });
+  void qc.invalidateQueries({ queryKey: ['alert-detail'] });
+}
+
+export function useTransitionPhaseMutation(phaseId: string) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<PhaseDetailResponse, ApiError, PhaseTransitionRequest>({
+    mutationFn: (body) =>
+      apiFetch<PhaseDetailResponse>(`/phases/${encodeURIComponent(phaseId)}/transition`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseAndAlerts(qc),
+  });
+}
+
+export function useRequestApprovalMutation(phaseId: string) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ApprovalMutationResponse, ApiError, RequestApprovalRequest>({
+    mutationFn: (body) =>
+      apiFetch<ApprovalMutationResponse>(`/phases/${encodeURIComponent(phaseId)}/approvals`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseAndAlerts(qc),
+  });
+}
+
+export function useDecideApprovalMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ApprovalMutationResponse, ApiError, { approvalId: string; body: DecideApprovalRequest }>({
+    mutationFn: ({ approvalId, body }) =>
+      apiFetch<ApprovalMutationResponse>(`/approvals/${encodeURIComponent(approvalId)}/decision`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseAndAlerts(qc),
+  });
+}
+
+export function useWithdrawApprovalMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ApprovalMutationResponse, ApiError, { approvalId: string; version?: number; reason?: string }>({
+    mutationFn: ({ approvalId, version, reason }) =>
+      apiFetch<ApprovalMutationResponse>(`/approvals/${encodeURIComponent(approvalId)}/withdraw`, {
+        method: 'POST',
+        token,
+        body: { version, reason },
+      }),
+    onSuccess: () => invalidatePhaseAndAlerts(qc),
+  });
+}
+
+export function useCreateArtifactVersionMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CreateArtifactVersionResponse, ApiError, { artifactId: string; body: CreateArtifactVersionRequest }>({
+    mutationFn: ({ artifactId, body }) =>
+      apiFetch<CreateArtifactVersionResponse>(`/artifacts/${encodeURIComponent(artifactId)}/versions`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      invalidatePhaseAndAlerts(qc);
+      void qc.invalidateQueries({ queryKey: ['artifact-detail'] });
+      void qc.invalidateQueries({ queryKey: ['artifact-version'] });
+      void qc.invalidateQueries({ queryKey: ['project-library'] });
+    },
+  });
+}
+
+export function useAlertActionMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<
+    AlertDetailResponse,
+    ApiError,
+    | { alertId: string; action: 'acknowledge' | 'resolve' | 'reopen' | 'unshare'; body: AlertSimpleActionRequest }
+    | { alertId: string; action: 'snooze'; body: AlertSnoozeRequest }
+    | { alertId: string; action: 'assign'; body: AlertAssignRequest }
+    | { alertId: string; action: 'share'; body: AlertShareRequest }
+  >({
+    mutationFn: ({ alertId, action, body }) =>
+      apiFetch<AlertDetailResponse>(`/alerts/${encodeURIComponent(alertId)}/${action}`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-alerts'] });
+      void qc.invalidateQueries({ queryKey: ['alert-detail'] });
+      invalidateRollups(qc);
+    },
+  });
+}
+
+export function useEvaluateAlertsMutation(projectId: string | undefined) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<EvaluateAlertsResponse, ApiError, void>({
+    mutationFn: () =>
+      apiFetch<EvaluateAlertsResponse>(`/projects/${encodeURIComponent(projectId!)}/alerts/evaluate`, {
+        method: 'POST',
+        token,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-alerts'] });
+      void qc.invalidateQueries({ queryKey: ['alert-detail'] });
+      invalidateRollups(qc);
     },
   });
 }

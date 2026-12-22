@@ -11,7 +11,7 @@ type Json200<P extends keyof paths> = paths[P] extends {
   : never;
 
 type PostJsonBody<P extends keyof paths> = paths[P] extends {
-  post: { requestBody: { content: { 'application/json': infer T } } };
+  post: { requestBody?: { content: { 'application/json': infer T } } };
 }
   ? T
   : never;
@@ -96,3 +96,17 @@ export type CreateCommentResponse = Post201<'/api/v1/phases/{id}/comments'>;
 export type UpdateCommentRequest = PatchJsonBody<'/api/v1/comments/{id}'>;
 export type UpdateCommentResponse = Patch200<'/api/v1/comments/{id}'>;
 export type ResetDemoStartResponse = Post202<'/api/v1/admin/reset-demo'>;
+
+// Step 7B mutation types
+export type PhaseTransitionRequest = PostJsonBody<'/api/v1/phases/{id}/transition'>;
+export type RequestApprovalRequest = PostJsonBody<'/api/v1/phases/{id}/approvals'>;
+export type ApprovalMutationResponse = Post200<'/api/v1/approvals/{id}/decision'>;
+export type DecideApprovalRequest = PostJsonBody<'/api/v1/approvals/{id}/decision'>;
+export type CreateArtifactVersionRequest = PostJsonBody<'/api/v1/artifacts/{id}/versions'>;
+export type CreateArtifactVersionResponse = Post201<'/api/v1/artifacts/{id}/versions'>;
+export type AlertSnoozeRequest = PostJsonBody<'/api/v1/alerts/{id}/snooze'>;
+export type AlertAssignRequest = PostJsonBody<'/api/v1/alerts/{id}/assign'>;
+export type AlertShareRequest = PostJsonBody<'/api/v1/alerts/{id}/share'>;
+export type AlertSimpleActionRequest = PostJsonBody<'/api/v1/alerts/{id}/acknowledge'>;
+export type EvaluateAlertsResponse = Post200<'/api/v1/projects/{id}/alerts/evaluate'>;
+export type ApprovalItemDto = PhaseApprovalsResponse['items'][number];

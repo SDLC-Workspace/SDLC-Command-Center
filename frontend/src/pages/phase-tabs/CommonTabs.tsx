@@ -4,15 +4,19 @@ import { Check, ChevronDown, ChevronRight, Clock, Lock, Plus, TriangleAlert } fr
 import {
   useArtifactDetailQuery,
   useArtifactVersionQuery,
+  useCreateArtifactVersionMutation,
+  useDecideApprovalMutation,
   usePhaseApprovalsQuery,
   usePhaseCriteriaQuery,
   usePhaseDocumentsQuery,
   usePhaseHistoryQuery,
   usePhaseTasksQuery,
+  useRequestApprovalMutation,
   useToggleCriterionMutation,
   useUpdateTaskStatusMutation,
+  useWithdrawApprovalMutation,
 } from '../../api/queries';
-import type { CriterionItem, ModuleOverviewResponse, PhaseDetailResponse, TaskItem } from '../../api/types';
+import type { ApprovalItemDto, CriterionItem, ModuleOverviewResponse, PhaseDetailResponse, TaskItem } from '../../api/types';
 import { CommentThreadPanel } from '../../components/CommentThreadPanel';
 import {
   Button,
@@ -749,29 +753,91 @@ export function DiscussionTab({
 
 export function ApprovalsTab({
   phaseId,
-  canApprove,
+  phaseDetail,
+  canRequestApproval = false,
 }: {
   phaseId: string;
-  canApprove: boolean;
+  phaseDetail?: PhaseDetailResponse;
+  canRequestApproval?: boolean;
 }) {
   const query = usePhaseApprovalsQuery(phaseId);
+  const requestMut = useRequestApprovalMutation(phaseId);
+  const decideMut = useDecideApprovalMutation();
+  const withdrawMut = useWithdrawApprovalMutation();
+  const { showToast } = useToast();
+
+  const [rejectTarget, setRejectTarget] = useState<ApprovalItemDto | null>(null);
+  const [rejectComment, setRejectComment] = useState('');
+  const [conflictOpen, setConflictOpen] = useState(false);
+
+  const handleErr = (err: unknown, fallback: string) => {
+    if (err instanceof ApiError && err.status === 409) {
+      setRejectTarget(null);
+      setConflictOpen(true);
+      return;
+    }
+    showToast(err instanceof Error ? err.message : fallback, 'error');
+  };
+
+  const handleApprove = async (ap: ApprovalItemDto) => {
+    try {
+      const res = await decideMut.mutateAsync({
+        approvalId: ap.id,
+        body: { decision: 'approve', version: ap.version },
+      });
+      showToast(
+        res.status === 'pending'
+          ? `Decision recorded on ${ap.code ?? 'request'}.`
+          : `${ap.code ?? 'Approval'} marked ${res.status}.`,
+        'success'
+      );
+    } catch (err) {
+      handleErr(err, 'Could not submit approval.');
+    }
+  };
+
+  const handleConfirmReject = async () => {
+    if (!rejectTarget || !rejectComment.trim()) return;
+    try {
+      await decideMut.mutateAsync({
+        approvalId: rejectTarget.id,
+        body: { decision: 'reject', comment: rejectComment.trim(), version: rejectTarget.version },
+      });
+      setRejectTarget(null);
+      setRejectComment('');
+      showToast('Approval request rejected. Phase returned to In progress.', 'info');
+    } catch (err) {
+      handleErr(err, 'Could not reject approval.');
+    }
+  };
+
+  const handleWithdraw = async (ap: ApprovalItemDto) => {
+    try {
+      await withdrawMut.mutateAsync({ approvalId: ap.id, version: ap.version });
+      showToast(`${ap.code ?? 'Approval'} withdrawn.`, 'info');
+    } catch (err) {
+      handleErr(err, 'Could not withdraw request.');
+    }
+  };
+
+  const handleRequestNew = async () => {
+    try {
+      const res = await requestMut.mutateAsync({});
+      showToast(`Requested ${res.code ?? 'approval'}.`, 'success');
+    } catch (err) {
+      handleErr(err, 'Could not request approval.');
+    }
+  };
 
   if (query.isLoading && !query.data) return <SkeletonCard rows={3} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
 
   const items = query.data?.items ?? [];
-  if (items.length === 0) {
-    return (
-      <EmptyState
-        title="No approval requests yet."
-        description={
-          query.data?.reason === 'no_shared_items'
-            ? LABELS.noSharedItemsReason
-            : 'Approvals requested for this phase will appear here.'
-        }
-      />
-    );
-  }
+  const unmetBeforeRequest = phaseDetail?.criteriaRequiredNonApprovalUnmet ?? 0;
+  const isApprovalPhase = phaseDetail
+    ? ['planning', 'analysis', 'design', 'testing', 'deployment'].includes(phaseDetail.phase)
+    : false;
+  const hasPending = items.some((a) => a.status === 'pending');
 
   const statusToChip = (st: string): WorkStatus => {
     if (st === 'approved' || st === 'acknowledged') return 'completed';
@@ -780,86 +846,235 @@ export function ApprovalsTab({
     return 'under_review';
   };
 
+  const currentItems = items.filter((a) => a.status === 'pending' || a.status === 'invalidated');
+  const current = currentItems[0] ?? items[0] ?? null;
+  const historyItems = current ? items.filter((a) => a.id !== current.id) : [];
+
   return (
-    <div className="flex flex-col gap-[var(--space-16)]">
-      {items.map((ap) => (
-        <SurfaceCard key={ap.id} padding="md">
-          {ap.status === 'invalidated' && (
-            <InlineBanner
-              tone="warning"
-              message="Approval invalidated: the deliverable was edited after approval."
-            />
+    <>
+      <div className="flex flex-col gap-[var(--space-24)]">
+        <div className="flex flex-wrap items-center justify-between gap-[12px]">
+          <h3 className="font-ui-20 text-ink">Current approval</h3>
+          {canRequestApproval && isApprovalPhase && !hasPending && (
+            <Button
+              variant="primary"
+              disabled={unmetBeforeRequest > 0 || requestMut.isPending}
+              tooltip={
+                unmetBeforeRequest > 0
+                  ? `Complete ${unmetBeforeRequest} remaining required exit criteria first`
+                  : undefined
+              }
+              onClick={() => void handleRequestNew()}
+            >
+              {requestMut.isPending ? 'Requesting...' : 'Request approval'}
+            </Button>
           )}
-          <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
-            <div className="flex flex-col gap-[4px]">
-              <h3 className="font-ui-20 text-ink">
-                {ap.approvalTypeLabel ?? ap.kind.replace(/_/g, ' ')} {ap.code ? `· ${ap.code}` : ''}
-              </h3>
-              <span className="font-ui-12 text-secondary tabular-nums">
-                Requested {formatShortDate(ap.requestedDate)}
-                {ap.decidedDate ? ` · Decided ${formatShortDate(ap.decidedDate)}` : ''}
-              </span>
+        </div>
+
+        {!current ? (
+          <EmptyState
+            title="No approval requests yet."
+            description={
+              query.data?.reason === 'no_shared_items'
+                ? LABELS.noSharedItemsReason
+                : 'Approvals requested for this phase will appear here.'
+            }
+          />
+        ) : (
+          <SurfaceCard padding="md">
+            {current.status === 'invalidated' && (
+              <InlineBanner
+                tone="warning"
+                message={
+                  current.invalidatedReason
+                    ? `Approval invalidated: ${current.invalidatedReason}`
+                    : 'Approval invalidated: the document was edited'
+                }
+              />
+            )}
+            <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
+              <div className="flex flex-col gap-[4px]">
+                <h4 className="font-title-24 text-ink">
+                  {current.approvalTypeLabel ?? current.kind.replace(/_/g, ' ')} {current.code ? `· ${current.code}` : ''}
+                </h4>
+                <span className="font-ui-12 text-secondary tabular-nums">
+                  {current.requestedByName ? `Requested by ${current.requestedByName} · ` : 'Requested '}
+                  {formatShortDate(current.requestedDate)}
+                  {current.decidedDate ? ` · Decided ${formatShortDate(current.decidedDate)}` : ''}
+                  {current.requiredRule !== 'any_one' ? ` · Rule: ${current.requiredRule} (${current.requiredCount})` : ''}
+                </span>
+              </div>
+              <div className="flex items-center gap-[var(--space-8)]">
+                <VisibilityChip visibility={current.visibility} />
+                <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
+              </div>
             </div>
-            <div className="flex items-center gap-[var(--space-8)]">
-              <VisibilityChip visibility={ap.visibility} />
-              <StatusChip status={statusToChip(ap.status)} label={ap.status.replace(/_/g, ' ')} />
+
+            {current.note && <p className="font-ui-14 text-ink">{current.note}</p>}
+
+            {current.approvers.length > 0 && (
+              <div className="flex flex-col gap-[var(--space-8)]">
+                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Approvers</span>
+                <div className="flex flex-col gap-[6px]">
+                  {current.approvers.map((person, idx) => (
+                    <div
+                      key={`${current.id}-ap-${idx}`}
+                      className="flex items-center justify-between rounded-control border border-solid border-border bg-section px-[12px] py-[8px]"
+                    >
+                      <span className="inline-flex items-center gap-[var(--space-8)] font-ui-14 text-ink">
+                        <UserAvatar name={person.name} size={24} />
+                        <span>
+                          {person.name}
+                          {person.isCurrentUser ? ' (You)' : ''}
+                        </span>
+                      </span>
+                      <StatusChip status={statusToChip(current.status)} label={current.status.replace(/_/g, ' ')} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {current.decisions.length > 0 && (
+              <div className="flex flex-col gap-[var(--space-8)]">
+                <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Decision history</span>
+                <div className="flex flex-col divide-y divide-border">
+                  {current.decisions.map((d, idx) => (
+                    <div key={`${current.id}-dec-${idx}`} className="flex flex-wrap items-start justify-between gap-[var(--space-8)] py-[8px]">
+                      <div className="flex flex-col gap-[2px]">
+                        <span className="font-ui-14 font-medium text-ink">
+                          {d.approverName} · {d.decision}
+                        </span>
+                        {d.comment && <span className="font-ui-14 text-secondary">{d.comment}</span>}
+                      </div>
+                      <span className="font-ui-12 text-secondary tabular-nums">{formatShortDate(d.decidedDate)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {(current.canDecide || current.canWithdraw) && (
+              <div className="flex flex-wrap items-center justify-end gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
+                {current.canWithdraw && (
+                  <Button variant="ghost" disabled={withdrawMut.isPending} onClick={() => void handleWithdraw(current)}>
+                    Withdraw request
+                  </Button>
+                )}
+                {current.canDecide && (
+                  <>
+                    <Button
+                      variant="secondary"
+                      disabled={decideMut.isPending}
+                      onClick={() => {
+                        setRejectComment('');
+                        setRejectTarget(current);
+                      }}
+                    >
+                      Reject
+                    </Button>
+                    <Button
+                      variant="primary"
+                      disabled={decideMut.isPending}
+                      onClick={() => void handleApprove(current)}
+                    >
+                      {current.kind === 'acknowledgment' ? 'Acknowledge' : 'Approve'}
+                    </Button>
+                  </>
+                )}
+              </div>
+            )}
+          </SurfaceCard>
+        )}
+
+        {historyItems.length > 0 && (
+          <div className="flex flex-col gap-[12px]">
+            <h3 className="font-ui-20 text-ink">History</h3>
+            <div className="flex flex-col gap-[8px]">
+              {historyItems.map((ap) => (
+                <SurfaceCard key={ap.id} padding="sm">
+                  <div className="flex flex-wrap items-center justify-between gap-[12px]">
+                    <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                      <span className="font-ui-14 font-medium text-ink">
+                        {ap.code ?? 'Approval'} · {ap.approvalTypeLabel ?? ap.kind.replace(/_/g, ' ')}
+                        {ap.invalidatedReason ? ` (${ap.invalidatedReason})` : ''}
+                      </span>
+                      <span className="font-ui-12 text-secondary tabular-nums">
+                        {formatShortDate(ap.decidedDate ?? ap.requestedDate)}
+                        {ap.note ? ` · ${ap.note}` : ''}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-[8px]">
+                      <StatusChip status={statusToChip(ap.status)} label={ap.status.replace(/_/g, ' ')} />
+                      {ap.canDecide && (
+                        <>
+                          <Button
+                            variant="secondary"
+                            size="s"
+                            onClick={() => {
+                              setRejectComment('');
+                              setRejectTarget(ap);
+                            }}
+                          >
+                            Reject
+                          </Button>
+                          <Button variant="primary" size="s" onClick={() => void handleApprove(ap)}>
+                            {ap.kind === 'acknowledgment' ? 'Acknowledge' : 'Approve'}
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </SurfaceCard>
+              ))}
             </div>
           </div>
+        )}
+      </div>
 
-          {ap.note && <p className="font-ui-14 text-ink">{ap.note}</p>}
+      {/* Reject approval request dialog matching Figma 137:6202 */}
+      <ModalDialog
+        open={Boolean(rejectTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRejectTarget(null);
+        }}
+        title="Reject approval request"
+        description={`Explain why you're rejecting ${rejectTarget?.code ?? 'this request'}.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRejectTarget(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!rejectComment.trim() || decideMut.isPending}
+              onClick={() => void handleConfirmReject()}
+            >
+              {decideMut.isPending ? 'Rejecting...' : 'Reject'}
+            </Button>
+          </>
+        }
+      >
+        <TextareaField
+          id="reject-approval-comment"
+          label="Comment"
+          required
+          placeholder="Enter a comment"
+          value={rejectComment}
+          onChange={(e) => setRejectComment(e.target.value)}
+          helper="Fields marked * are required."
+        />
+      </ModalDialog>
 
-          {ap.approvers.length > 0 && (
-            <div className="flex flex-col gap-[var(--space-8)]">
-              <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Approvers</span>
-              <div className="flex flex-col gap-[6px]">
-                {ap.approvers.map((person, idx) => (
-                  <div
-                    key={`${ap.id}-ap-${idx}`}
-                    className="flex items-center justify-between rounded-control border border-solid border-border bg-section px-[12px] py-[8px]"
-                  >
-                    <span className="inline-flex items-center gap-[var(--space-8)] font-ui-14 text-ink">
-                      <UserAvatar name={person.name} size={24} />
-                      <span>{person.name}</span>
-                    </span>
-                    <NeutralChip label={person.code ?? 'Approver'} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {ap.decisions.length > 0 && (
-            <div className="flex flex-col gap-[var(--space-8)]">
-              <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Decision history</span>
-              <div className="flex flex-col divide-y divide-border">
-                {ap.decisions.map((d, idx) => (
-                  <div key={`${ap.id}-dec-${idx}`} className="flex flex-wrap items-start justify-between gap-[var(--space-8)] py-[8px]">
-                    <div className="flex flex-col gap-[2px]">
-                      <span className="font-ui-14 font-medium text-ink">
-                        {d.approverName} · {d.decision}
-                      </span>
-                      {d.comment && <span className="font-ui-14 text-secondary">{d.comment}</span>}
-                    </div>
-                    <span className="font-ui-12 text-secondary tabular-nums">{formatShortDate(d.decidedDate)}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {ap.status === 'pending' && canApprove && (
-            <div className="flex items-center justify-end gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
-              <Button variant="secondary" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                Reject
-              </Button>
-              <Button variant="primary" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                Approve
-              </Button>
-            </div>
-          )}
-        </SurfaceCard>
-      ))}
-    </div>
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void query.refetch();
+        }}
+      />
+    </>
   );
 }
 
@@ -916,8 +1131,14 @@ export function DocumentsTab({
   canEdit: boolean;
 }) {
   const docsQuery = usePhaseDocumentsQuery(phaseId);
+  const newVerMut = useCreateArtifactVersionMutation();
+  const { showToast } = useToast();
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [selectedVersionNo, setSelectedVersionNo] = useState<number | null>(null);
+  const [newVerOpen, setNewVerOpen] = useState(false);
+  const [draftMarkdown, setDraftMarkdown] = useState('');
+  const [changeNote, setChangeNote] = useState('');
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   const docs = docsQuery.data?.items ?? [];
   const activeDocId = selectedDocId ?? docs[0]?.id ?? null;
@@ -929,6 +1150,39 @@ export function DocumentsTab({
       ? selectedVersionNo
       : latestNo;
   const verQuery = useArtifactVersionQuery(activeDocId ?? undefined, activeVersionNo, Boolean(activeDocId && activeVersionNo));
+
+  const handleSaveNewVersion = async () => {
+    const det = detailQuery.data;
+    if (!det || !draftMarkdown.trim() || !changeNote.trim()) return;
+    try {
+      const res = await newVerMut.mutateAsync({
+        artifactId: det.id,
+        body: {
+          contentMarkdown: draftMarkdown,
+          changeNote: changeNote.trim(),
+          version: det.version,
+        },
+      });
+      setNewVerOpen(false);
+      setChangeNote('');
+      setSelectedVersionNo(res.versionNo);
+      if (res.invalidatedApprovals.length > 0) {
+        showToast(
+          `Saved ${res.versionLabel}. ${res.invalidatedApprovals.length} approval invalidated — review and request approval again.`,
+          'info'
+        );
+      } else {
+        showToast(`Saved ${res.versionLabel} (${res.chunksCreated} indexed chunks).`, 'success');
+      }
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setNewVerOpen(false);
+        setConflictOpen(true);
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Could not save new version.', 'error');
+    }
+  };
 
   if (docsQuery.isLoading && !docsQuery.data) return <SkeletonCard rows={4} />;
   if (docsQuery.isError) return <ErrorState requestId={docsQuery.error.requestId} onRetry={() => void docsQuery.refetch()} />;
@@ -989,8 +1243,16 @@ export function DocumentsTab({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-[var(--space-8)]">
-              {canEdit && (
-                <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
+              {canEdit && detailQuery.data && (
+                <Button
+                  variant="secondary"
+                  size="s"
+                  onClick={() => {
+                    setDraftMarkdown(verQuery.data?.contentMarkdown ?? '');
+                    setChangeNote('');
+                    setNewVerOpen(true);
+                  }}
+                >
                   Upload new version
                 </Button>
               )}
@@ -1038,6 +1300,58 @@ export function DocumentsTab({
           )}
         </SurfaceCard>
       </div>
+
+      {/* Minimal Markdown New version dialog (D-111; TipTap arrives in Step 9B) */}
+      <ModalDialog
+        open={newVerOpen}
+        onOpenChange={setNewVerOpen}
+        width="lg"
+        title="New version"
+        description={`Create a new immutable Markdown version of ${detailQuery.data?.key ?? 'this document'}. Saving invalidates any approved phase request linked to the previous version.`}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setNewVerOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!draftMarkdown.trim() || !changeNote.trim() || newVerMut.isPending}
+              onClick={() => void handleSaveNewVersion()}
+            >
+              {newVerMut.isPending ? 'Saving...' : 'Save new version'}
+            </Button>
+          </>
+        }
+      >
+        <TextareaField
+          id="new-version-markdown"
+          label="Markdown content"
+          required
+          rows={10}
+          value={draftMarkdown}
+          onChange={(e) => setDraftMarkdown(e.target.value)}
+        />
+        <TextareaField
+          id="new-version-change-note"
+          label="Change note"
+          required
+          rows={2}
+          placeholder="Summarize what changed in this version..."
+          value={changeNote}
+          onChange={(e) => setChangeNote(e.target.value)}
+          helper="Fields marked * are required."
+        />
+      </ModalDialog>
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void detailQuery.refetch();
+          void verQuery.refetch();
+        }}
+      />
     </div>
   );
 }

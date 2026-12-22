@@ -944,6 +944,10 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "snoozedUntil": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "sharedWithClient": {
                             "type": "boolean"
                           },
@@ -974,6 +978,9 @@
                           "assigneeName": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -985,6 +992,7 @@
                           "moduleName",
                           "phase",
                           "raisedDate",
+                          "snoozedUntil",
                           "sharedWithClient",
                           "clientText",
                           "title",
@@ -992,7 +1000,8 @@
                           "detail",
                           "recommendedAction",
                           "aiText",
-                          "assigneeName"
+                          "assigneeName",
+                          "version"
                         ],
                         "additionalProperties": false
                       }
@@ -1991,6 +2000,9 @@
                           "id": {
                             "type": "string"
                           },
+                          "personId": {
+                            "type": "string"
+                          },
                           "personCode": {
                             "type": "string",
                             "nullable": true
@@ -2033,6 +2045,7 @@
                         },
                         "required": [
                           "id",
+                          "personId",
                           "personCode",
                           "name",
                           "email",
@@ -2429,6 +2442,10 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "snoozedUntil": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "sharedWithClient": {
                             "type": "boolean"
                           },
@@ -2459,6 +2476,9 @@
                           "assigneeName": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -2470,6 +2490,7 @@
                           "moduleName",
                           "phase",
                           "raisedDate",
+                          "snoozedUntil",
                           "sharedWithClient",
                           "clientText",
                           "title",
@@ -2477,7 +2498,8 @@
                           "detail",
                           "recommendedAction",
                           "aiText",
-                          "assigneeName"
+                          "assigneeName",
+                          "version"
                         ],
                         "additionalProperties": false
                       }
@@ -2911,6 +2933,10 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "blockedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "plannedStart": {
                       "type": "string",
                       "nullable": true
@@ -2926,6 +2952,15 @@
                     "actualEnd": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "reopenedCount": {
+                      "type": "integer"
+                    },
+                    "upstreamReopened": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
                     },
                     "project": {
                       "type": "object",
@@ -2980,6 +3015,9 @@
                     "criteriaTotal": {
                       "type": "integer"
                     },
+                    "criteriaRequiredNonApprovalUnmet": {
+                      "type": "integer"
+                    },
                     "approvalBanner": {
                       "type": "object",
                       "properties": {
@@ -3012,6 +3050,13 @@
                         "approvalTypeLabel": {
                           "type": "string",
                           "nullable": true
+                        },
+                        "invalidatedReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "version": {
+                          "type": "integer"
                         }
                       },
                       "required": [
@@ -3019,7 +3064,9 @@
                         "code",
                         "status",
                         "kind",
-                        "approvalTypeLabel"
+                        "approvalTypeLabel",
+                        "invalidatedReason",
+                        "version"
                       ],
                       "additionalProperties": false,
                       "nullable": true
@@ -3070,14 +3117,19 @@
                     "phaseNo",
                     "status",
                     "note",
+                    "blockedReason",
                     "plannedStart",
                     "plannedEnd",
                     "actualStart",
                     "actualEnd",
+                    "reopenedCount",
+                    "upstreamReopened",
+                    "version",
                     "project",
                     "module",
                     "criteriaMet",
                     "criteriaTotal",
+                    "criteriaRequiredNonApprovalUnmet",
                     "approvalBanner",
                     "availableTabs",
                     "permissions"
@@ -3726,6 +3778,17 @@
                               "withdrawn"
                             ]
                           },
+                          "requiredRule": {
+                            "type": "string",
+                            "enum": [
+                              "any_one",
+                              "all",
+                              "n_of_m"
+                            ]
+                          },
+                          "requiredCount": {
+                            "type": "integer"
+                          },
                           "visibility": {
                             "type": "string",
                             "enum": [
@@ -3741,9 +3804,26 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "requestedByName": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "note": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "invalidatedReason": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "canDecide": {
+                            "type": "boolean"
+                          },
+                          "canWithdraw": {
+                            "type": "boolean"
                           },
                           "approvers": {
                             "type": "array",
@@ -3756,11 +3836,15 @@
                                 },
                                 "name": {
                                   "type": "string"
+                                },
+                                "isCurrentUser": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
                                 "code",
-                                "name"
+                                "name",
+                                "isCurrentUser"
                               ],
                               "additionalProperties": false
                             }
@@ -3801,10 +3885,17 @@
                           "kind",
                           "approvalTypeLabel",
                           "status",
+                          "requiredRule",
+                          "requiredCount",
                           "visibility",
                           "requestedDate",
                           "decidedDate",
+                          "requestedByName",
                           "note",
+                          "invalidatedReason",
+                          "version",
+                          "canDecide",
+                          "canWithdraw",
                           "approvers",
                           "decisions"
                         ],
@@ -3823,6 +3914,199 @@
                   "required": [
                     "items",
                     "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Request phase approval or acknowledgment (D-10)",
+        "tags": [
+          "Writes - Approvals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "requiredRule": {
+                    "type": "string",
+                    "enum": [
+                      "any_one",
+                      "all",
+                      "n_of_m"
+                    ]
+                  },
+                  "requiredCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phaseInstanceId": {
+                      "type": "string"
+                    },
+                    "phaseStatus": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "approval",
+                        "acknowledgment",
+                        "internal_review"
+                      ]
+                    },
+                    "approvalTypeLabel": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "acknowledged",
+                        "rejected",
+                        "invalidated",
+                        "withdrawn"
+                      ]
+                    },
+                    "requiredRule": {
+                      "type": "string",
+                      "enum": [
+                        "any_one",
+                        "all",
+                        "n_of_m"
+                      ]
+                    },
+                    "requiredCount": {
+                      "type": "integer"
+                    },
+                    "artifactVersionId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "invalidatedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "approvers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "decision": {
+                            "type": "string"
+                          },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "decidedDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "approverName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "decision",
+                          "comment",
+                          "decidedDate",
+                          "approverName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "phaseInstanceId",
+                    "phaseStatus",
+                    "kind",
+                    "approvalTypeLabel",
+                    "status",
+                    "requiredRule",
+                    "requiredCount",
+                    "artifactVersionId",
+                    "invalidatedReason",
+                    "version",
+                    "approvers",
+                    "decisions"
                   ],
                   "additionalProperties": false
                 }
@@ -5301,6 +5585,9 @@
                     "commentCount": {
                       "type": "integer"
                     },
+                    "version": {
+                      "type": "integer"
+                    },
                     "permissions": {
                       "type": "object",
                       "properties": {
@@ -5353,6 +5640,7 @@
                     "linksIn",
                     "versions",
                     "commentCount",
+                    "version",
                     "permissions"
                   ],
                   "additionalProperties": false
@@ -5851,6 +6139,10 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "snoozedUntil": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "sharedWithClient": {
                             "type": "boolean"
                           },
@@ -5881,6 +6173,9 @@
                           "assigneeName": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -5892,6 +6187,7 @@
                           "moduleName",
                           "phase",
                           "raisedDate",
+                          "snoozedUntil",
                           "sharedWithClient",
                           "clientText",
                           "title",
@@ -5899,7 +6195,8 @@
                           "detail",
                           "recommendedAction",
                           "aiText",
-                          "assigneeName"
+                          "assigneeName",
+                          "version"
                         ],
                         "additionalProperties": false
                       }
@@ -6004,6 +6301,10 @@
                       "type": "string",
                       "nullable": true
                     },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "sharedWithClient": {
                       "type": "boolean"
                     },
@@ -6034,6 +6335,9 @@
                     "assigneeName": {
                       "type": "string",
                       "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
                     },
                     "events": {
                       "type": "array",
@@ -6111,6 +6415,7 @@
                     "moduleName",
                     "phase",
                     "raisedDate",
+                    "snoozedUntil",
                     "sharedWithClient",
                     "clientText",
                     "title",
@@ -6119,6 +6424,7 @@
                     "recommendedAction",
                     "aiText",
                     "assigneeName",
+                    "version",
                     "events",
                     "permissions"
                   ],
@@ -7930,6 +8236,2559 @@
                     "error",
                     "reconciliation",
                     "businessChecksum"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/phases/{id}/transition": {
+      "post": {
+        "summary": "Transition phase status (D-46 soft gating, criteria checks, PM override, reopen)",
+        "tags": [
+          "Writes - Phases"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "not_started",
+                      "to_do",
+                      "in_progress",
+                      "under_review",
+                      "blocked",
+                      "completed",
+                      "on_hold"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "confirmOverlap": {
+                    "type": "boolean"
+                  },
+                  "override": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "to",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ]
+                    },
+                    "phaseNo": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blockedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedStart": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedEnd": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "actualStart": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "actualEnd": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reopenedCount": {
+                      "type": "integer"
+                    },
+                    "upstreamReopened": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "project": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "targetReleaseCode": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "name",
+                        "targetReleaseCode"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "criteriaMet": {
+                      "type": "integer"
+                    },
+                    "criteriaTotal": {
+                      "type": "integer"
+                    },
+                    "criteriaRequiredNonApprovalUnmet": {
+                      "type": "integer"
+                    },
+                    "approvalBanner": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "approved",
+                            "acknowledged",
+                            "rejected",
+                            "invalidated",
+                            "withdrawn"
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "approval",
+                            "acknowledgment",
+                            "internal_review"
+                          ]
+                        },
+                        "approvalTypeLabel": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "invalidatedReason": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "status",
+                        "kind",
+                        "approvalTypeLabel",
+                        "invalidatedReason",
+                        "version"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "availableTabs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "phase",
+                    "phaseNo",
+                    "status",
+                    "note",
+                    "blockedReason",
+                    "plannedStart",
+                    "plannedEnd",
+                    "actualStart",
+                    "actualEnd",
+                    "reopenedCount",
+                    "upstreamReopened",
+                    "version",
+                    "project",
+                    "module",
+                    "criteriaMet",
+                    "criteriaTotal",
+                    "criteriaRequiredNonApprovalUnmet",
+                    "approvalBanner",
+                    "availableTabs",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{id}/decision": {
+      "post": {
+        "summary": "Approve or reject a pending approval (designated persona only; Admin refused per D-99)",
+        "tags": [
+          "Writes - Approvals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "decision",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phaseInstanceId": {
+                      "type": "string"
+                    },
+                    "phaseStatus": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "approval",
+                        "acknowledgment",
+                        "internal_review"
+                      ]
+                    },
+                    "approvalTypeLabel": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "acknowledged",
+                        "rejected",
+                        "invalidated",
+                        "withdrawn"
+                      ]
+                    },
+                    "requiredRule": {
+                      "type": "string",
+                      "enum": [
+                        "any_one",
+                        "all",
+                        "n_of_m"
+                      ]
+                    },
+                    "requiredCount": {
+                      "type": "integer"
+                    },
+                    "artifactVersionId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "invalidatedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "approvers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "decision": {
+                            "type": "string"
+                          },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "decidedDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "approverName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "decision",
+                          "comment",
+                          "decidedDate",
+                          "approverName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "phaseInstanceId",
+                    "phaseStatus",
+                    "kind",
+                    "approvalTypeLabel",
+                    "status",
+                    "requiredRule",
+                    "requiredCount",
+                    "artifactVersionId",
+                    "invalidatedReason",
+                    "version",
+                    "approvers",
+                    "decisions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{id}/withdraw": {
+      "post": {
+        "summary": "Withdraw a pending approval request (requester or PM)",
+        "tags": [
+          "Writes - Approvals"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "not": {}
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "integer",
+                        "exclusiveMinimum": true,
+                        "minimum": 0
+                      },
+                      "reason": {
+                        "type": "string",
+                        "maxLength": 2000
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phaseInstanceId": {
+                      "type": "string"
+                    },
+                    "phaseStatus": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "approval",
+                        "acknowledgment",
+                        "internal_review"
+                      ]
+                    },
+                    "approvalTypeLabel": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "acknowledged",
+                        "rejected",
+                        "invalidated",
+                        "withdrawn"
+                      ]
+                    },
+                    "requiredRule": {
+                      "type": "string",
+                      "enum": [
+                        "any_one",
+                        "all",
+                        "n_of_m"
+                      ]
+                    },
+                    "requiredCount": {
+                      "type": "integer"
+                    },
+                    "artifactVersionId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "invalidatedReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "approvers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "name"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "decisions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "decision": {
+                            "type": "string"
+                          },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "decidedDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "approverName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "decision",
+                          "comment",
+                          "decidedDate",
+                          "approverName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "phaseInstanceId",
+                    "phaseStatus",
+                    "kind",
+                    "approvalTypeLabel",
+                    "status",
+                    "requiredRule",
+                    "requiredCount",
+                    "artifactVersionId",
+                    "invalidatedReason",
+                    "version",
+                    "approvers",
+                    "decisions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/{id}/versions": {
+      "post": {
+        "summary": "Create new Markdown document version, rebuild FTS chunks, and invalidate affected approvals (D-11)",
+        "tags": [
+          "Writes - Artifacts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contentMarkdown": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200000
+                  },
+                  "changeNote": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "contentMarkdown",
+                  "changeNote",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifactId": {
+                      "type": "string"
+                    },
+                    "artifactCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "artifactVersion": {
+                      "type": "integer"
+                    },
+                    "versionId": {
+                      "type": "string"
+                    },
+                    "versionNo": {
+                      "type": "integer"
+                    },
+                    "versionLabel": {
+                      "type": "string"
+                    },
+                    "chunksCreated": {
+                      "type": "integer"
+                    },
+                    "invalidatedApprovals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "phaseMovedToUnderReview": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "artifactId",
+                    "artifactCode",
+                    "artifactVersion",
+                    "versionId",
+                    "versionNo",
+                    "versionLabel",
+                    "chunksCreated",
+                    "invalidatedApprovals",
+                    "phaseMovedToUnderReview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/acknowledge": {
+      "post": {
+        "summary": "Acknowledge an open alert (team only)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/snooze": {
+      "post": {
+        "summary": "Snooze an alert until a future date (team only)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "snoozedUntil": {
+                    "type": "string",
+                    "minLength": 10
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "snoozedUntil",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/assign": {
+      "post": {
+        "summary": "Assign an alert to an active team member",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assigneeId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "assigneeId",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/resolve": {
+      "post": {
+        "summary": "Resolve an alert (team only)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/reopen": {
+      "post": {
+        "summary": "Reopen a snoozed or resolved alert (team only)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/share": {
+      "post": {
+        "summary": "Share an alert with clients using redacted clientText (PM or Admin)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientText": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "clientText",
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/alerts/{id}/unshare": {
+      "post": {
+        "summary": "Stop sharing an alert with clients (PM or Admin)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "acknowledged",
+                        "snoozed",
+                        "resolved"
+                      ]
+                    },
+                    "moduleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ],
+                      "nullable": true
+                    },
+                    "raisedDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "snoozedUntil": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sharedWithClient": {
+                      "type": "boolean"
+                    },
+                    "clientText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "ruleKey": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "detail": {
+                      "type": "object",
+                      "additionalProperties": {},
+                      "nullable": true
+                    },
+                    "recommendedAction": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "aiText": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "eventDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "eventType": {
+                            "type": "string"
+                          },
+                          "actorLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "note": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "eventDate",
+                          "eventType",
+                          "actorLabel",
+                          "note"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "severity",
+                    "status",
+                    "moduleCode",
+                    "moduleName",
+                    "phase",
+                    "raisedDate",
+                    "snoozedUntil",
+                    "sharedWithClient",
+                    "clientText",
+                    "title",
+                    "ruleKey",
+                    "detail",
+                    "recommendedAction",
+                    "aiText",
+                    "assigneeName",
+                    "version",
+                    "events",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/alerts/evaluate": {
+      "post": {
+        "summary": "Run deterministic rules engine for a project (Admin or PM only)",
+        "tags": [
+          "Writes - Alerts"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "demoDate": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "type": "integer"
+                    },
+                    "reopened": {
+                      "type": "integer"
+                    },
+                    "autoResolved": {
+                      "type": "integer"
+                    },
+                    "evaluatedRuleKeys": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "candidatesFound": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "projectId",
+                    "demoDate",
+                    "created",
+                    "reopened",
+                    "autoResolved",
+                    "evaluatedRuleKeys",
+                    "candidatesFound"
                   ],
                   "additionalProperties": false
                 }

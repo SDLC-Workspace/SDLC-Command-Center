@@ -176,6 +176,7 @@ export const alertDto = z.object({
   moduleName: z.string().nullable(),
   phase: phaseNameSchema.nullable(),
   raisedDate: z.string().nullable(),
+  snoozedUntil: z.string().nullable(),
   sharedWithClient: z.boolean(),
   clientText: z.string().nullable(),
   title: z.string(),
@@ -184,6 +185,7 @@ export const alertDto = z.object({
   recommendedAction: z.string().nullable(),
   aiText: z.string().nullable(),
   assigneeName: z.string().nullable(),
+  version: z.number().int(),
 });
 
 export const activityEventDto = z.object({
@@ -475,6 +477,7 @@ export const projectMembersResponseDto = z.object({
   items: z.array(
     z.object({
       id: z.string(),
+      personId: z.string(),
       personCode: z.string().nullable(),
       name: z.string(),
       email: z.string(),
@@ -544,10 +547,14 @@ export const phaseDetailResponseDto = z.object({
   phaseNo: z.number().int(),
   status: workStatusSchema,
   note: z.string().nullable(),
+  blockedReason: z.string().nullable(),
   plannedStart: z.string().nullable(),
   plannedEnd: z.string().nullable(),
   actualStart: z.string().nullable(),
   actualEnd: z.string().nullable(),
+  reopenedCount: z.number().int(),
+  upstreamReopened: z.boolean(),
+  version: z.number().int(),
   project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
   module: z
     .object({
@@ -559,6 +566,7 @@ export const phaseDetailResponseDto = z.object({
     .nullable(),
   criteriaMet: z.number().int(),
   criteriaTotal: z.number().int(),
+  criteriaRequiredNonApprovalUnmet: z.number().int(),
   approvalBanner: z
     .object({
       id: z.string(),
@@ -566,6 +574,8 @@ export const phaseDetailResponseDto = z.object({
       status: approvalStatusSchema,
       kind: approvalKindSchema,
       approvalTypeLabel: z.string().nullable(),
+      invalidatedReason: z.string().nullable(),
+      version: z.number().int(),
     })
     .nullable(),
   availableTabs: z.array(z.string()),
@@ -670,11 +680,18 @@ export const phaseApprovalsResponseDto = z.object({
       kind: approvalKindSchema,
       approvalTypeLabel: z.string().nullable(),
       status: approvalStatusSchema,
+      requiredRule: z.enum(['any_one', 'all', 'n_of_m']),
+      requiredCount: z.number().int(),
       visibility: visibilitySchema,
       requestedDate: z.string().nullable(),
       decidedDate: z.string().nullable(),
+      requestedByName: z.string().nullable(),
       note: z.string().nullable(),
-      approvers: z.array(z.object({ code: z.string().nullable(), name: z.string() })),
+      invalidatedReason: z.string().nullable(),
+      version: z.number().int(),
+      canDecide: z.boolean(),
+      canWithdraw: z.boolean(),
+      approvers: z.array(z.object({ code: z.string().nullable(), name: z.string(), isCurrentUser: z.boolean() })),
       decisions: z.array(
         z.object({
           decision: z.string(),
@@ -874,6 +891,7 @@ export const artifactDetailResponseDto = z.object({
     })
   ),
   commentCount: z.number().int(),
+  version: z.number().int(),
   permissions: resourcePermissionsSchema,
 });
 

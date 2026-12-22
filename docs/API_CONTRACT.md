@@ -156,3 +156,24 @@ Authoritative contract between the Fastify backend (`backend/openapi/openapi.jso
 | `GET /api/v1/mentionables?targetType=&targetId=&visibility=` | Scoped (`403` if client asks `internal`) | Only active members who can see the thread; `email: null` for clients |
 | `POST /api/v1/admin/reset-demo` | Platform Admin without persona only (`403` otherwise) | Body `{ confirmation: "RESET" }`; returns `202` background job (single-flight lock; `409` if already running) |
 | `GET /api/v1/admin/reset-demo/status` | Platform Admin without persona only (`403` otherwise) | Poll `{ jobId, status, startedAt, finishedAt, error, reconciliation, businessChecksum }` |
+
+## Step 7B Endpoints — Phase Transitions, Approvals, Document Versions, Alerts Lifecycle & Rules Engine (`57` OpenAPI paths total)
+
+- **Write rate limit:** `60`/min/authenticated user (`hook: 'preHandler'`) on all mutating routes.
+- **Doc-per-phase mapping (derived from seeded KB `artifacts`):** `DOC-{MOD}-P{1..4}-01` (`P1`: 10, `P2`: 10, `P3`: 10, `P4`: 9, `P5`: 6, `P6`: 4, `P7`: 3). New approval requests pin the current version of that phase's `DOC-{MOD}-P{N}-01` (or phase-level `artifact_version_id: null` when none exists).
+
+| Method & Path | Access | Notes |
+|---|---|---|
+| `POST /api/v1/phases/:id/transition` | `phase.transition` (PM/Admin or own phase; override requires PM/Admin) | Body `{ to, version, reason?, confirmOverlap?, override? }`; soft gating `422 gating_overlap`; approval phases enter `under_review` only via `/approvals`; internal phases check criteria (`422 criteria_unmet`) unless `override: true` + `reason`; reopen increments `reopened_count` and sets `upstream_reopened = true` on later phases |
+| `POST /api/v1/phases/:id/approvals` | PM or Platform Admin (no persona) | Body `{ note?, requiredRule?, requiredCount? }`; requires all non-approval required criteria met; `kind: 'approval'` (Analysis/Design/Testing, `any_one`/`1`) or `'acknowledgment'` (Planning/Deployment, default `all`, 1 PM + 1 Client Approver); moves phase to `under_review` |
+| `POST /api/v1/approvals/:id/decision` | Designated approver persona only (**Admin without persona refused `403`, D-99**) | Body `{ decision: 'approve'\|'reject', comment?, version }`; reject requires `comment`; `409 approval_not_pending` if not pending; satisfied approval meets criterion (`met_source = 'approval'`) and completes phase when all criteria met |
+| `POST /api/v1/approvals/:id/withdraw` | Requester, PM, or Admin | Body `{ version?, reason? }`; returns phase to `in_progress` if no other pending approval remains |
+| `POST /api/v1/artifacts/:id/versions` | Edit phase content | Body `{ contentMarkdown, changeNote, version }`; creates immutable `artifact_versions` row, updates `current_version_id`, rebuilds `document_chunks`, invalidates approved/acknowledged approvals on older (or NULL-pinned) versions in the **same transaction**, un-meets approval criterion, sets phase to `under_review`, flags later phases `upstream_reopened = true`, notifies approvers |
+| `POST /api/v1/alerts/:id/acknowledge` | Delivery team (`alert.lifecycle`, clients `404`/`403`) | `open → acknowledged`; writes `alert_events` (`acknowledged`) + audit log |
+| `POST /api/v1/alerts/:id/snooze` | Delivery team (`alert.lifecycle`) | `open`/`acknowledged → snoozed`; requires future `snoozedUntil > demoDate` |
+| `POST /api/v1/alerts/:id/assign` | Delivery team (`alert.lifecycle`) | Requires active vendor `personId` (exposed as `personId` on `GET /projects/:id/members`) |
+| `POST /api/v1/alerts/:id/resolve` | Delivery team (`alert.lifecycle`) | `open`/`acknowledged`/`snoozed → resolved` (`resolved_reason = 'user'`) |
+| `POST /api/v1/alerts/:id/reopen` | Delivery team (`alert.lifecycle`) | `resolved`/`snoozed → open` |
+| `POST /api/v1/alerts/:id/share` | PM or Admin (`alert.share`) | Requires safe `clientText`; sets `shared_with_client = true` |
+| `POST /api/v1/alerts/:id/unshare` | PM or Admin (`alert.share`) | Clears `shared_with_client` and `client_text` |
+| `POST /api/v1/projects/:id/alerts/evaluate` | PM or Admin only | Runs deterministic rules engine (`D-110`: `R06`/`R07`/`R09` default disabled); returns `{ created, reopened, autoResolved, evaluatedRuleKeys, candidatesFound }` |
