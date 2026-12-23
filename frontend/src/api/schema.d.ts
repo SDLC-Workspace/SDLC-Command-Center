@@ -1963,7 +1963,47 @@ export interface paths {
                 };
             };
         };
-        put?: never;
+        /** Create or update an HTTPS environment URL (Admin, PM, Developer) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        kind: "dev" | "staging" | "prod";
+                        url: string;
+                        notes?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            moduleId: string | null;
+                            /** @enum {string} */
+                            kind: "dev" | "staging" | "prod";
+                            url: string;
+                            notes: string | null;
+                            embeddable: boolean | null;
+                        };
+                    };
+                };
+            };
+        };
         post?: never;
         delete?: never;
         options?: never;
@@ -2066,6 +2106,11 @@ export interface paths {
                                 data: {
                                     [key: string]: unknown;
                                 };
+                                currentVersionId?: string | null;
+                                currentVersionNo?: number | null;
+                                currentVersionKind?: string | null;
+                                mimeType?: string | null;
+                                url?: string | null;
                             }[];
                             nextCursor: string | null;
                             /** @enum {string|null} */
@@ -2382,6 +2427,12 @@ export interface paths {
                                 changeNote: string | null;
                                 effectiveDate: string | null;
                                 createdAt: string | null;
+                                hasFile?: boolean;
+                                fileName?: string | null;
+                                mimeType?: string | null;
+                                sizeBytes?: number | null;
+                                checksum?: string | null;
+                                url?: string | null;
                             }[];
                             commentCount: number;
                             version: number;
@@ -2498,6 +2549,12 @@ export interface paths {
                                 changeNote: string | null;
                                 effectiveDate: string | null;
                                 createdAt: string | null;
+                                hasFile?: boolean;
+                                fileName?: string | null;
+                                mimeType?: string | null;
+                                sizeBytes?: number | null;
+                                checksum?: string | null;
+                                url?: string | null;
                             }[];
                             commentCount: number;
                             version: number;
@@ -2554,6 +2611,12 @@ export interface paths {
                             changeNote: string | null;
                             effectiveDate: string | null;
                             createdAt: string | null;
+                            hasFile?: boolean;
+                            fileName?: string | null;
+                            mimeType?: string | null;
+                            sizeBytes?: number | null;
+                            checksum?: string | null;
+                            url?: string | null;
                         };
                     };
                 };
@@ -6359,6 +6422,12 @@ export interface paths {
                                 changeNote: string | null;
                                 effectiveDate: string | null;
                                 createdAt: string | null;
+                                hasFile?: boolean;
+                                fileName?: string | null;
+                                mimeType?: string | null;
+                                sizeBytes?: number | null;
+                                checksum?: string | null;
+                                url?: string | null;
                             }[];
                             commentCount: number;
                             version: number;
@@ -6510,6 +6579,356 @@ export interface paths {
                 };
             };
         };
+        trace?: never;
+    };
+    "/api/v1/uploads/sign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Validate upload request and return a short-lived signed Storage upload URL */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        phaseId?: string;
+                        artifactId?: string;
+                        title?: string;
+                        fileName: string;
+                        mime: string;
+                        size: number;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        /** @enum {string} */
+                        artifactType?: "document" | "file" | "design_file";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            storageKey: string;
+                            signedUrl: string;
+                            token: string;
+                            expiresIn: number;
+                            sanitizedFileName: string;
+                            normalizedMime: string;
+                            maxBytes: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify uploaded bytes/SHA-256, create immutable artifact version, and run invalidation */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        storageKey: string;
+                        phaseId?: string;
+                        artifactId?: string;
+                        title?: string;
+                        fileName: string;
+                        mime: string;
+                        size: number;
+                        changeNote?: string;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        /** @enum {string} */
+                        artifactType?: "document" | "file" | "design_file";
+                        version?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            artifactId: string;
+                            artifactCode: string | null;
+                            artifactKey: string;
+                            /** @enum {string} */
+                            artifactType: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                            title: string;
+                            versionId: string;
+                            versionNo: number;
+                            versionLabel: string;
+                            mimeType: string;
+                            sizeBytes: number;
+                            checksum: string;
+                            fileName: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            invalidatedApprovals: {
+                                id: string;
+                                code: string | null;
+                                reason: string;
+                            }[];
+                            phaseMovedToUnderReview: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/files/{versionId}/url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Return a 60-second signed download URL after RBAC/visibility check (DOCX/ZIP forced attachment) */
+        get: {
+            parameters: {
+                query?: {
+                    download?: "true" | "false" | "1" | "0";
+                };
+                header?: never;
+                path: {
+                    versionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            url: string;
+                            expiresIn: number;
+                            fileName: string;
+                            mimeType: string;
+                            /** @enum {string} */
+                            disposition: "inline" | "attachment";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/artifacts/{id}/versions/{versionNo}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore a previous artifact version by creating a new immutable version (+ D-11 invalidation) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    versionNo: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        changeNote?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            artifactId: string;
+                            artifactCode: string | null;
+                            versionId: string;
+                            versionNo: number;
+                            versionLabel: string;
+                            restoredFromVersionNo: number;
+                            kind: string;
+                            invalidatedApprovals: {
+                                id: string;
+                                code: string | null;
+                                reason: string;
+                            }[];
+                            phaseMovedToUnderReview: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phases/{id}/links/figma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save or version a validated figma.com share link as a design_file artifact */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        artifactId?: string;
+                        title: string;
+                        url: string;
+                        changeNote?: string;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        version?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            artifactId: string;
+                            artifactCode: string | null;
+                            artifactKey: string;
+                            title: string;
+                            url: string;
+                            embedUrl: string;
+                            versionId: string;
+                            versionNo: number;
+                            versionLabel: string;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            invalidatedApprovals: {
+                                id: string;
+                                code: string | null;
+                                reason: string;
+                            }[];
+                            phaseMovedToUnderReview: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/environments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an environment URL (Admin, PM, Developer) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deletedId: string;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }

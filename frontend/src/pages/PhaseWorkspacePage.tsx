@@ -43,12 +43,12 @@ import {
   BudgetTab,
   CoverageMatrixTab,
   EmptyGapTab,
-  EnvironmentsGapTab,
   MonitoringTab,
   ResourcesTab,
   StakeholderInputsTab,
   TimelineTab,
 } from './phase-tabs/ArtifactTabs';
+import { DesignGalleryTab, EnvironmentsTab } from '../components/files/PhaseFilesPanels';
 import {
   ApprovalsTab,
   DiscussionTab,
@@ -156,6 +156,16 @@ export function PhaseWorkspacePage() {
 
   const canEdit = !isClientView && phaseDetail.permissions.canEdit;
   const canShare = !isClientView && phaseDetail.permissions.canShare;
+  const canEditEnvs =
+    !isClientView &&
+    (Boolean(me?.isPlatformAdmin && !me.actingAs) ||
+      Boolean(
+        me?.memberships.some(
+          (m) =>
+            m.projectCode === projectCode &&
+            (m.role === 'project_manager' || m.role === 'developer')
+        )
+      ));
   const isPmOrAdmin = Boolean(me?.isPlatformAdmin && !me.actingAs) || me?.memberships.some((m) => m.projectCode === projectCode && m.role === 'project_manager');
   const isApprovalPhase = ['planning', 'analysis', 'design', 'testing', 'deployment'].includes(activePhase);
   const unmetBeforeRequest = phaseDetail.criteriaRequiredNonApprovalUnmet;
@@ -309,7 +319,7 @@ export function PhaseWorkspacePage() {
 
       // Planning
       case 'scope':
-        return <DocumentsTab phaseId={phaseDetail.id} title="Scope and goals documents" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="Scope and goals documents" canEdit={canEdit} canShare={canShare} />;
       case 'timeline':
         return (
           <TimelineTab
@@ -322,11 +332,11 @@ export function PhaseWorkspacePage() {
       case 'budget':
         return <BudgetTab projectId={projectCode} />;
       case 'feasibility':
-        return <DocumentsTab phaseId={phaseDetail.id} title="Feasibility documents" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="Feasibility documents" canEdit={canEdit} canShare={canShare} />;
       case 'resources':
         return <ResourcesTab projectId={projectCode} isClientView={isClientView} />;
       case 'deliverables':
-        return <DocumentsTab phaseId={phaseDetail.id} title="Deliverables" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="Deliverables" canEdit={canEdit} canShare={canShare} />;
 
       // Analysis
       case 'stakeholder_inputs':
@@ -344,20 +354,13 @@ export function PhaseWorkspacePage() {
           />
         );
       case 'srs':
-        return <DocumentsTab phaseId={phaseDetail.id} title="SRS documents" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="SRS documents" canEdit={canEdit} canShare={canShare} />;
 
       // Design
       case 'design_gallery':
-        return (
-          <EmptyGapTab
-            title="No design files uploaded yet."
-            phaseId={phaseDetail.id}
-            artifactType="design_file"
-            label="design gallery"
-          />
-        );
+        return <DesignGalleryTab phaseId={phaseDetail.id} canEdit={canEdit} canShare={canShare} />;
       case 'architecture':
-        return <DocumentsTab phaseId={phaseDetail.id} title="Architecture and data design" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="Architecture and data design" canEdit={canEdit} canShare={canShare} />;
       case 'design_elements':
         return (
           <ArtifactRegisterTab
@@ -390,7 +393,7 @@ export function PhaseWorkspacePage() {
           />
         );
       case 'environments':
-        return <EnvironmentsGapTab phaseId={phaseDetail.id} />;
+        return <EnvironmentsTab phaseId={phaseDetail.id} canEditEnvs={canEditEnvs} />;
 
       // Testing
       case 'test_cases':
@@ -438,7 +441,7 @@ export function PhaseWorkspacePage() {
           />
         );
       case 'release_notes':
-        return <DocumentsTab phaseId={phaseDetail.id} title="Release notes" canEdit={canEdit} />;
+        return <DocumentsTab phaseId={phaseDetail.id} title="Release notes" canEdit={canEdit} canShare={canShare} />;
       case 'incidents':
         return (
           <ArtifactRegisterTab

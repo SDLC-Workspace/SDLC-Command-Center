@@ -12,6 +12,9 @@ import { registerMeRoutes, type MeRouteDb } from './modules/identity/me.routes.j
 import { createSupabaseAdminAuth, type AdminAuthProvider } from './modules/invitations/adminAuth.js';
 import { registerInvitationRoutes } from './modules/invitations/routes.js';
 import { InvitationsService } from './modules/invitations/service.js';
+import { registerFilesRoutes } from './modules/files/routes.js';
+import { FilesService } from './modules/files/service.js';
+import { createSupabaseStorageAdapter, type StorageProvider } from './modules/files/storage.js';
 import { registerOrgStructureRoutes } from './modules/org-structure/routes.js';
 import { OrgStructureService } from './modules/org-structure/service.js';
 import { registerPhaseCrudRoutes } from './modules/phase-crud/routes.js';
@@ -49,9 +52,11 @@ export interface BuildAppDeps {
   getDemoDate?: () => Promise<string>;
   rateLimitMax?: number;
   writeRateLimitMax?: number;
+  uploadRateLimitMax?: number;
   inviteLookupRateLimitMax?: number;
   inviteAcceptRateLimitMax?: number;
   adminAuth?: AdminAuthProvider;
+  storage?: StorageProvider;
   logger?: boolean;
   /** Test-only identity injector; strictly forbidden when NODE_ENV === 'production'. */
   testIdentityResolver?: (req: FastifyRequest) => Promise<{ realIdentity: RealIdentity; effectiveIdentity: EffectiveIdentity } | null>;
@@ -82,6 +87,12 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const invitations = new InvitationsService(prisma, adminAuth, allowlistCache, origins);
   const org = new OrgStructureService(prisma);
   const phaseCrud = new PhaseCrudService(prisma);
+  const storage = deps.storage ?? createSupabaseStorageAdapter({
+    supabaseUrl: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+    bucket: env.SUPABASE_STORAGE_BUCKET,
+  });
+  const files = new FilesService(prisma, storage);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -309,6 +320,13 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   await registerPhaseCrudRoutes(app, {
     phaseCrud,
     authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
+  });
+
+  await registerFilesRoutes(app, {
+    files,
+    authenticate,
+    uploadRateLimitMax: deps.uploadRateLimitMax,
     writeRateLimitMax: deps.writeRateLimitMax,
   });
 

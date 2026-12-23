@@ -852,6 +852,11 @@ export const phaseArtifactsResponseDto = z.object({
       severity: z.string().nullable(),
       visibility: visibilitySchema,
       data: jsonValueMapSchema,
+      currentVersionId: z.string().nullable().optional(),
+      currentVersionNo: z.number().int().nullable().optional(),
+      currentVersionKind: z.string().nullable().optional(),
+      mimeType: z.string().nullable().optional(),
+      url: z.string().nullable().optional(),
     })
   ),
   nextCursor: z.string().nullable(),
@@ -949,6 +954,12 @@ export const artifactDetailResponseDto = z.object({
       changeNote: z.string().nullable(),
       effectiveDate: z.string().nullable(),
       createdAt: z.string().nullable(),
+      hasFile: z.boolean().optional(),
+      fileName: z.string().nullable().optional(),
+      mimeType: z.string().nullable().optional(),
+      sizeBytes: z.number().int().nullable().optional(),
+      checksum: z.string().nullable().optional(),
+      url: z.string().nullable().optional(),
     })
   ),
   commentCount: z.number().int(),
@@ -969,6 +980,12 @@ export const artifactVersionResponseDto = z.object({
   changeNote: z.string().nullable(),
   effectiveDate: z.string().nullable(),
   createdAt: z.string().nullable(),
+  hasFile: z.boolean().optional(),
+  fileName: z.string().nullable().optional(),
+  mimeType: z.string().nullable().optional(),
+  sizeBytes: z.number().int().nullable().optional(),
+  checksum: z.string().nullable().optional(),
+  url: z.string().nullable().optional(),
 });
 
 // 27. ProjectLibraryResponse

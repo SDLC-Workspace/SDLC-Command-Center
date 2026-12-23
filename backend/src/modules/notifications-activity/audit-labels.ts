@@ -66,6 +66,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'requirement.update': 'Updated requirement',
   'milestone.create': 'Added milestone',
   'milestone.update': 'Updated milestone',
+  'artifact.upload': 'Uploaded file',
+  'artifact.restore_version': 'Restored artifact version',
+  'artifact.figma_link': 'Linked Figma file',
+  'environment.upsert': 'Updated environment URL',
+  'environment.delete': 'Removed environment URL',
   'demo.reset': 'Reset demo data',
 };
 

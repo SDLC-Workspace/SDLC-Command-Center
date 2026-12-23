@@ -32,12 +32,13 @@ describe('Step 7C unit & producer coverage checks', () => {
     const srcRoot = path.resolve(process.cwd(), 'src');
     const service7a = fs.readFileSync(path.join(srcRoot, 'modules/writes/service.ts'), 'utf8');
     const service7b = fs.readFileSync(path.join(srcRoot, 'modules/writes/service7b.ts'), 'utf8');
+    const invalidation = fs.readFileSync(path.join(srcRoot, 'modules/writes/invalidation.ts'), 'utf8');
     const engine = fs.readFileSync(path.join(srcRoot, 'modules/alerts/engine.ts'), 'utf8');
     const resetSvc = fs.readFileSync(path.join(srcRoot, 'modules/writes/reset.service.ts'), 'utf8');
     const meRoutes = fs.readFileSync(path.join(srcRoot, 'modules/identity/me.routes.ts'), 'utf8');
 
     // Zero ad hoc notification inserts outside notify.ts
-    for (const [name, content] of [['service.ts', service7a], ['service7b.ts', service7b], ['engine.ts', engine]]) {
+    for (const [name, content] of [['service.ts', service7a], ['service7b.ts', service7b], ['invalidation.ts', invalidation], ['engine.ts', engine]]) {
       expect(content, `${name} must not bypass notify()`).not.toMatch(/notification\.create(Many)?\(/);
     }
 
@@ -49,7 +50,7 @@ describe('Step 7C unit & producer coverage checks', () => {
     expect(service7b).toContain("'approval_approved'");
     expect(service7b).toContain("'approval_acknowledged'");
     expect(service7b).toContain("'approval_rejected'");
-    expect(service7b).toContain("type: 'approval_invalidated'");
+    expect(`${service7b}\n${invalidation}`).toContain("type: 'approval_invalidated'");
     expect(engine).toContain("type: 'alert_created'");
     expect(engine).toContain("type: 'alert_escalated'");
     expect(engine).toContain("type: 'task_due_soon'");

@@ -459,3 +459,36 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Live tagged E2E + D-129 Reset (`verify_9b2_e2e.mjs`): created/edited/archived `PCW-T098`, added/reordered/removed criterion (`templatesBefore=28 / templatesAfterOps=28 / templatesAfterReset=28`), created/edited/shared `REQ-1` (`linksIn: 2`), created/edited `M15` (`status: done`), Reset → **`92/92` reconcile PASS**, `leftovers: { tasks: 0, criteria: 0, requirements: 0, milestones: 0 }`, `invitesBefore: 1 / invitesAfter: 1`, `invitedExtras: people=1, projectMembers=1, invitations=1`, `auditBefore: 64 / auditAfter: 74`.
   - Hygiene scan: `0` raw hex colors in modified UI files; `hygiene_scan.mjs` reported `nonExampleEmails: []`, `secretHits` only the pre-existing `backend/.env.example` placeholder.
 - **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` remains flagged for Claude to schedule in **9D/9F**.
+
+---
+
+## Step 9C — Uploads, Previews, Version Compare, TipTap Editor & Links (Branch `step-9c`, Local Only)
+- **Date:** 2026-12-23
+- **Branch:** `step-9c` (branched from `step-9b` `24e7994`; **`main` untouched at `5e82e8f`, nothing pushed**).
+- **Migrations applied:**
+  - `20261223230000_storage_bucket_step9c.sql` — creates private Supabase Storage bucket `project-files` (`public = false`, `25 MB` limit, allowed MIMEs PNG/JPEG/WebP/PDF/DOCX/Markdown/ZIP; **SVG excluded**), zero public policies.
+- **Summary:**
+  - **Backend (`backend/src/modules/files/` + shared invalidation):**
+    - `storage.ts`: isolated Supabase Storage adapter (the ONLY new module reading `SUPABASE_SERVICE_ROLE_KEY`, alongside `invitations/adminAuth.ts`). Streams objects over signed download URL to compute SHA-256 and capture first 4 KB without buffering 25 MB in Render RAM.
+    - `validation.ts`: pure upload validation (25 MB cap, strict ext/MIME match, **SVG rejection**, magic-byte sniffing, filename sanitization, random `${projectId}/${uuid}${ext}` storage keys, `figma.com` HTTPS validation, environment `https://` validation).
+    - Extracted shared D-11 helper `backend/src/modules/writes/invalidation.ts` (`invalidateApprovalsForNewVersion`) reused by `service7b.ts`, `completeUpload`, and `restoreArtifactVersion`.
+    - `schemas.ts` / `service.ts` / `routes.ts`: `POST /uploads/sign` (`20`/min/user), `POST /uploads/complete` (`20`/min/user, deletes spoofed/oversize objects), `GET /files/:versionId/url` (`60s` signed URL; DOCX/ZIP forced `attachment`; client `404` on internal), `POST /artifacts/:id/versions/:versionNo/restore`, `POST /phases/:id/links/figma`, `PUT /phases/:id/environments`, `DELETE /environments/:id` (PM/Admin/Developer). Zero Prisma imports in `routes.ts`. OpenAPI regenerated (**`93` paths**).
+    - `reads/{schemas,repository}.ts`: optional file/version metadata on `artifactDetailResponseDto.versions`, `artifactVersionResponseDto`, and `phaseArtifactsResponseDto` (zero extra SQL queries).
+    - `seed/loader.ts`: Reset (`D-129` + `D-130`) collects DB `storage_key`s and lists bucket objects, deleting user-uploaded files from `project-files` after commit.
+    - Added 5 audit action labels in `audit-labels.ts`.
+  - **Frontend (`frontend/src/components/files/` + phase tabs + S20 + CSP):**
+    - Added packages: `pdfjs-dist`, `mammoth`, `diff` (+ `@types/diff`), `@tiptap/*` v2 (`react`, `pm`, `starter-kit`, `extension-table*`, `extension-link`), `tiptap-markdown`.
+    - `FileViewer.tsx`: inline image, `pdfjs-dist` canvas PDF viewer (bundled worker `?url`), `mammoth` + `DOMPurify` DOCX viewer (`"Approximate preview"` badge), existing `MarkdownViewer`, ZIP download-only card, validated `figma.com` embed iframe (`frame-src https://www.figma.com`).
+    - `CompareViews.tsx`: S18 `ImageCompareModal` (`147:1948`, drag + keyboard range slider) and `TextDiffModal` (`147:2105`, `jsdiff` side-by-side diff with `−`/`+` symbols & accessible tints + `Previous/Next change`).
+    - `RichMarkdownEditor.tsx`: TipTap v2 rich-text editor with toolbar (H2/H3, Bold, Italic, Lists, Code block, Table, Link) + `"Edit as Markdown"` toggle fallback.
+    - `UploadDialog.tsx`: direct browser-to-Storage signed upload dialog (drag & drop, progress bar, retry, client-side SVG rejection, PM/Admin Share toggle) + `AddFigmaLinkDialog`.
+    - `PhaseFilesPanels.tsx`: `DesignGalleryTab` (`143:10805`, honest empty state when none) and `EnvironmentsTab` (`143:16244`, HTTPS link cards with `"Open in new tab"`, **no iframe**, editable for Admin/PM/Developer).
+    - Upgraded `DocumentsTab` (`CommonTabs.tsx`), `PhaseWorkspacePage.tsx`, and `DocumentLibraryPage.tsx` (S20 live Upload, previews, Download, Compare, Restore, TipTap editor). Updated `frontend/vercel.json` CSP (`img-src` Supabase/blob, `frame-src https://www.figma.com`, `worker-src 'self' blob:`).
+- **Verification:**
+  - `backend`: `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (**`93` paths**). Full suites: `13/13` files, **`67/67` tests green** (`files9c.test.ts` `3/3`, `leakage.test.ts` `5/5` exact `11/11/10`, `notify7c.test.ts` `5/5`, `orgStructure9b.test.ts` `3/3`, plus 9 unchanged suites).
+  - `frontend`: `api:types` (`709.9ms`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `46.44 kB` / gzip `13.52 kB`).
+  - TipTap Markdown round-trip (`verify_9c_roundtrip.mjs`): 3/3 real KB docs with tables preserved **100% of headings and table rows** (`DOC-ABOUT-P1-01` `11/11` & `23/23`, `DOC-ABOUT-P2-01` `7/7` & `32/32`, `DOC-ABOUT-P3-01` `6/6` & `22/22`).
+  - Playwright + axe (`1440x900`, `verify_9c_playwright.mjs`): **`10/10` views `0` total / `0` critical / `0` serious violations, `0` overflow** (keyboard slider `50 -> 51`, zero iframes on Environments tab, client hides all upload/edit controls).
+  - Live Storage E2E (`verify_9c_e2e.mjs`) + Reset (`run_reset_once.mjs`): real PNG/PDF/DOCX/ZIP uploads to private `project-files`, signed download `200`, DOCX/ZIP forced `attachment`, public URL denied `400`, spoofed SVG rejected & deleted, Markdown `v4` + Restore `v5`, Storage cleanup `4 -> 0` deleted. Reset confirmed **`92/92`**, checksum `f4bd4136cc08bda313a09970c1b5b289353c073ac9cb2c26cc8fe332b902aa69`, `/me` `200`. (Initial inline reset raced `createArtifactVersion`'s un-awaited background alert evaluator by `+1` alert; re-running Reset cleanly reconciled `92/92`.)
+  - Hygiene: `hexHits=0`, `serviceRoleHits=0` across `frontend/src` and `frontend/dist/assets`; `secrets_scan_9c.mjs` (`60` files + `dist/assets`): `exactHits=0`, `patternHits=0`, `barePrefixLiteralsInDist=1` (`@supabase/supabase-js` prefix guard).
+- **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` remains flagged for Claude to schedule in **9D/9F**.

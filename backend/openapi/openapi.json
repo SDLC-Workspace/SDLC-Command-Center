@@ -5319,6 +5319,111 @@
             }
           }
         }
+      },
+      "put": {
+        "summary": "Create or update an HTTPS environment URL (Admin, PM, Developer)",
+        "tags": [
+          "Files"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "dev",
+                      "staging",
+                      "prod"
+                    ]
+                  },
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "kind",
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "moduleId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "dev",
+                        "staging",
+                        "prod"
+                      ]
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "embeddable": {
+                      "type": "boolean",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "moduleId",
+                    "kind",
+                    "url",
+                    "notes",
+                    "embeddable"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/phases/{id}/monitoring": {
@@ -5527,6 +5632,26 @@
                           "data": {
                             "type": "object",
                             "additionalProperties": {}
+                          },
+                          "currentVersionId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "currentVersionNo": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "currentVersionKind": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "mimeType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "url": {
+                            "type": "string",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -6310,6 +6435,29 @@
                           "createdAt": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "hasFile": {
+                            "type": "boolean"
+                          },
+                          "fileName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "mimeType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "checksum": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "url": {
+                            "type": "string",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -6791,6 +6939,29 @@
                           "createdAt": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "hasFile": {
+                            "type": "boolean"
+                          },
+                          "fileName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "mimeType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "checksum": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "url": {
+                            "type": "string",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -6945,6 +7116,29 @@
                       "nullable": true
                     },
                     "createdAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "hasFile": {
+                      "type": "boolean"
+                    },
+                    "fileName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "mimeType": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sizeBytes": {
+                      "type": "integer",
+                      "nullable": true
+                    },
+                    "checksum": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "url": {
                       "type": "string",
                       "nullable": true
                     }
@@ -16280,6 +16474,29 @@
                           "createdAt": {
                             "type": "string",
                             "nullable": true
+                          },
+                          "hasFile": {
+                            "type": "boolean"
+                          },
+                          "fileName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "mimeType": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "nullable": true
+                          },
+                          "checksum": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "url": {
+                            "type": "string",
+                            "nullable": true
                           }
                         },
                         "required": [
@@ -16632,6 +16849,726 @@
                     "visibility",
                     "scope",
                     "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/sign": {
+      "post": {
+        "summary": "Validate upload request and return a short-lived signed Storage upload URL",
+        "tags": [
+          "Files"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "phaseId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "artifactId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "mime": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "size": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "artifactType": {
+                    "type": "string",
+                    "enum": [
+                      "document",
+                      "file",
+                      "design_file"
+                    ]
+                  }
+                },
+                "required": [
+                  "fileName",
+                  "mime",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "storageKey": {
+                      "type": "string"
+                    },
+                    "signedUrl": {
+                      "type": "string"
+                    },
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    },
+                    "sanitizedFileName": {
+                      "type": "string"
+                    },
+                    "normalizedMime": {
+                      "type": "string"
+                    },
+                    "maxBytes": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "storageKey",
+                    "signedUrl",
+                    "token",
+                    "expiresIn",
+                    "sanitizedFileName",
+                    "normalizedMime",
+                    "maxBytes"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/uploads/complete": {
+      "post": {
+        "summary": "Verify uploaded bytes/SHA-256, create immutable artifact version, and run invalidation",
+        "tags": [
+          "Files"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "storageKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "phaseId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "artifactId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "fileName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "mime": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "size": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  },
+                  "changeNote": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "artifactType": {
+                    "type": "string",
+                    "enum": [
+                      "document",
+                      "file",
+                      "design_file"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "storageKey",
+                  "fileName",
+                  "mime",
+                  "size"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifactId": {
+                      "type": "string"
+                    },
+                    "artifactCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "artifactKey": {
+                      "type": "string"
+                    },
+                    "artifactType": {
+                      "type": "string",
+                      "enum": [
+                        "business_requirement",
+                        "nonfunctional_requirement",
+                        "requirement",
+                        "user_story",
+                        "stakeholder_input",
+                        "design_element",
+                        "implementation_item",
+                        "test_case",
+                        "test_run",
+                        "defect",
+                        "build",
+                        "pull_request",
+                        "release",
+                        "incident",
+                        "change_request",
+                        "document",
+                        "file",
+                        "link",
+                        "design_file"
+                      ]
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "versionId": {
+                      "type": "string"
+                    },
+                    "versionNo": {
+                      "type": "integer"
+                    },
+                    "versionLabel": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "sizeBytes": {
+                      "type": "integer"
+                    },
+                    "checksum": {
+                      "type": "string"
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "invalidatedApprovals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "phaseMovedToUnderReview": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "artifactId",
+                    "artifactCode",
+                    "artifactKey",
+                    "artifactType",
+                    "title",
+                    "versionId",
+                    "versionNo",
+                    "versionLabel",
+                    "mimeType",
+                    "sizeBytes",
+                    "checksum",
+                    "fileName",
+                    "visibility",
+                    "invalidatedApprovals",
+                    "phaseMovedToUnderReview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/files/{versionId}/url": {
+      "get": {
+        "summary": "Return a 60-second signed download URL after RBAC/visibility check (DOCX/ZIP forced attachment)",
+        "tags": [
+          "Files"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false",
+                "1",
+                "0"
+              ]
+            },
+            "in": "query",
+            "name": "download",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "in": "path",
+            "name": "versionId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "mimeType": {
+                      "type": "string"
+                    },
+                    "disposition": {
+                      "type": "string",
+                      "enum": [
+                        "inline",
+                        "attachment"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresIn",
+                    "fileName",
+                    "mimeType",
+                    "disposition"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/artifacts/{id}/versions/{versionNo}/restore": {
+      "post": {
+        "summary": "Restore a previous artifact version by creating a new immutable version (+ D-11 invalidation)",
+        "tags": [
+          "Files"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "changeNote": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            },
+            "in": "path",
+            "name": "versionNo",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifactId": {
+                      "type": "string"
+                    },
+                    "artifactCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "versionId": {
+                      "type": "string"
+                    },
+                    "versionNo": {
+                      "type": "integer"
+                    },
+                    "versionLabel": {
+                      "type": "string"
+                    },
+                    "restoredFromVersionNo": {
+                      "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string"
+                    },
+                    "invalidatedApprovals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "phaseMovedToUnderReview": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "artifactId",
+                    "artifactCode",
+                    "versionId",
+                    "versionNo",
+                    "versionLabel",
+                    "restoredFromVersionNo",
+                    "kind",
+                    "invalidatedApprovals",
+                    "phaseMovedToUnderReview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/phases/{id}/links/figma": {
+      "post": {
+        "summary": "Save or version a validated figma.com share link as a design_file artifact",
+        "tags": [
+          "Files"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "artifactId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000
+                  },
+                  "changeNote": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "title",
+                  "url"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "artifactId": {
+                      "type": "string"
+                    },
+                    "artifactCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "artifactKey": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "embedUrl": {
+                      "type": "string"
+                    },
+                    "versionId": {
+                      "type": "string"
+                    },
+                    "versionNo": {
+                      "type": "integer"
+                    },
+                    "versionLabel": {
+                      "type": "string"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "invalidatedApprovals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "phaseMovedToUnderReview": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "artifactId",
+                    "artifactCode",
+                    "artifactKey",
+                    "title",
+                    "url",
+                    "embedUrl",
+                    "versionId",
+                    "versionNo",
+                    "versionLabel",
+                    "visibility",
+                    "invalidatedApprovals",
+                    "phaseMovedToUnderReview"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/environments/{id}": {
+      "delete": {
+        "summary": "Delete an environment URL (Admin, PM, Developer)",
+        "tags": [
+          "Files"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deletedId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deletedId"
                   ],
                   "additionalProperties": false
                 }

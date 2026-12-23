@@ -7,14 +7,17 @@ import {
   useHomeQuery,
   useProjectLibraryQuery,
   useProjectStructureQuery,
+  useProjectWorkspaceQuery,
 } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
+import { FileViewer, useSignedFileUrlFetcher } from '../components/files/FileViewer';
+import { ImageCompareModal, TextDiffModal } from '../components/files/CompareViews';
+import { UploadFileDialog } from '../components/files/UploadDialog';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
 import {
   Button,
   EmptyState,
   ErrorState,
-  MarkdownViewer,
   NeutralChip,
   PermissionDeniedState,
   SearchField,
@@ -30,7 +33,10 @@ import {
   TableHeadRow,
   TableShell,
   VisibilityChip,
+  useToast,
 } from '../components/ui';
+import { apiFetch } from '../lib/api';
+import { useQueryClient } from '@tanstack/react-query';
 import { LABELS } from '../config/labels';
 import { formatShortDate, getPhaseLabel, PHASE_ORDER, pluralize } from '../lib/format';
 
@@ -41,8 +47,11 @@ import { formatShortDate, getPhaseLabel, PHASE_ORDER, pluralize } from '../lib/f
 export function DocumentLibraryPage() {
   const { projectId: routeProjectId } = useParams<{ projectId?: string }>();
   const navigate = useNavigate();
-  const { me } = useAuth();
+  const { me, session } = useAuth();
   const isClientView = me?.uiMode === 'client';
+  const qc = useQueryClient();
+  const { showToast } = useToast();
+  const fetchSignedUrl = useSignedFileUrlFetcher();
 
   const homeQuery = useHomeQuery();
   const detailedProjects = (homeQuery.data?.projects ?? []).filter((p) => !p.isStub);
@@ -50,6 +59,7 @@ export function DocumentLibraryPage() {
   const projectId = routeProjectId ?? chosenProject ?? detailedProjects[0]?.code ?? undefined;
 
   const structQuery = useProjectStructureQuery(projectId);
+  const workspaceQuery = useProjectWorkspaceQuery(projectId);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [phaseFilter, setPhaseFilter] = useState('all');
@@ -60,6 +70,17 @@ export function DocumentLibraryPage() {
   const [visibleCount, setVisibleCount] = useState(25);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedVerNo, setSelectedVerNo] = useState<number | null>(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [uploadVerOpen, setUploadVerOpen] = useState(false);
+  const [compareState, setCompareState] = useState<{
+    kind: 'image' | 'text';
+    olderNo: number;
+    newerNo: number;
+    olderId: string;
+    newerId: string;
+    olderLabel: string;
+    newerLabel: string;
+  } | null>(null);
 
   const libQuery = useProjectLibraryQuery(projectId, {
     type: typeFilter !== 'all' ? typeFilter : undefined,
@@ -79,6 +100,50 @@ export function DocumentLibraryPage() {
       ? selectedVerNo
       : latestNo;
   const verQuery = useArtifactVersionQuery(selectedId ?? undefined, activeVerNo, Boolean(selectedId && activeVerNo));
+  const olderVerQuery = useArtifactVersionQuery(
+    selectedId ?? undefined,
+    compareState?.kind === 'text' ? compareState.olderNo : undefined,
+    Boolean(selectedId && compareState?.kind === 'text')
+  );
+  const newerVerQuery = useArtifactVersionQuery(
+    selectedId ?? undefined,
+    compareState?.kind === 'text' ? compareState.newerNo : undefined,
+    Boolean(selectedId && compareState?.kind === 'text')
+  );
+
+  const canUpload = Boolean(!isClientView && workspaceQuery.data?.permissions.canEdit && workspaceQuery.data.planningPhase?.id);
+  const canShare = Boolean(!isClientView && workspaceQuery.data?.permissions.canShare);
+
+  const handleDownload = async (versionId: string) => {
+    try {
+      const info = await fetchSignedUrl(versionId, true);
+      window.open(info.url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not download file.', 'error');
+    }
+  };
+
+  const handleRestore = async (targetVerNo: number) => {
+    const det = detailQuery.data;
+    if (!det || !session?.access_token) return;
+    try {
+      await apiFetch(`/artifacts/${encodeURIComponent(det.id)}/versions/${targetVerNo}/restore`, {
+        method: 'POST',
+        token: session.access_token,
+        body: { version: det.version, changeNote: `Restored from v${targetVerNo}` },
+      });
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['artifact-detail'] }),
+        qc.invalidateQueries({ queryKey: ['artifact-version'] }),
+        qc.invalidateQueries({ queryKey: ['project-library'] }),
+        qc.invalidateQueries({ queryKey: ['phase-approvals'] }),
+      ]);
+      setSelectedVerNo(null);
+      showToast(`Restored v${targetVerNo} as a new version.`, 'success');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not restore version.', 'error');
+    }
+  };
 
   if ((homeQuery.isLoading && !projectId) || (libQuery.isLoading && !libQuery.data)) {
     return (
@@ -224,12 +289,11 @@ export function DocumentLibraryPage() {
                 ]}
               />
             </div>
-            {!isClientView && (
+            {!isClientView && canUpload && (
               <Button
                 variant="primary"
                 leadingIcon={<Upload size={16} strokeWidth={1.5} aria-hidden="true" />}
-                tooltip={LABELS.writeDisabledTooltip}
-                aria-disabled="true"
+                onClick={() => setUploadOpen(true)}
               >
                 Upload
               </Button>
@@ -306,9 +370,16 @@ export function DocumentLibraryPage() {
         }}
         title={detailQuery.data?.key ?? 'Document viewer'}
         footer={
-          <Button variant="secondary" onClick={() => setSelectedId(null)}>
-            Close
-          </Button>
+          <>
+            {!isClientView && detailQuery.data?.permissions.canEdit && (
+              <Button variant="secondary" onClick={() => setUploadVerOpen(true)}>
+                Upload new version
+              </Button>
+            )}
+            <Button variant="primary" onClick={() => setSelectedId(null)}>
+              Close
+            </Button>
+          </>
         }
       >
         {detailQuery.isLoading ? (
@@ -329,36 +400,136 @@ export function DocumentLibraryPage() {
 
             {verQuery.isLoading ? (
               <SkeletonCard rows={5} />
-            ) : verQuery.data?.contentMarkdown ? (
-              <div className="rounded-control border border-solid border-border bg-page p-[16px]">
-                <MarkdownViewer markdown={verQuery.data.contentMarkdown} />
-              </div>
+            ) : verQuery.data ? (
+              <FileViewer
+                version={{
+                  id: verQuery.data.id,
+                  kind: verQuery.data.kind,
+                  contentMarkdown: verQuery.data.contentMarkdown,
+                  hasFile: verQuery.data.hasFile,
+                  fileName: verQuery.data.fileName,
+                  mimeType: verQuery.data.mimeType,
+                  sizeBytes: verQuery.data.sizeBytes,
+                  url: verQuery.data.url,
+                  title: detailQuery.data.title,
+                }}
+              />
             ) : (
-              <p className="font-ui-14 text-secondary">No Markdown content stored for this artifact version.</p>
+              <p className="font-ui-14 text-secondary">No preview available for this version.</p>
             )}
 
             {versions.length > 0 && (
               <div className="flex flex-col gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
                 <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Versions</span>
-                {versions.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between py-[4px]">
-                    <span className="font-ui-14 text-ink tabular-nums">
-                      {v.versionLabel ?? `v${v.versionNo}`} · {formatShortDate(v.effectiveDate)}
-                    </span>
-                    <Button
-                      variant={v.versionNo === activeVerNo ? 'secondary' : 'ghost'}
-                      size="s"
-                      onClick={() => setSelectedVerNo(v.versionNo)}
-                    >
-                      Open
-                    </Button>
-                  </div>
-                ))}
+                {versions.map((v, idx) => {
+                  const prev = versions[idx + 1];
+                  const isImgPair =
+                    prev &&
+                    v.hasFile &&
+                    prev.hasFile &&
+                    (v.mimeType ?? '').startsWith('image/') &&
+                    (prev.mimeType ?? '').startsWith('image/');
+                  const isTextPair =
+                    prev &&
+                    !isImgPair &&
+                    (v.kind === 'editor_doc' || v.kind === 'markdown_doc' || (v.mimeType ?? '') === 'text/markdown') &&
+                    (prev.kind === 'editor_doc' || prev.kind === 'markdown_doc' || (prev.mimeType ?? '') === 'text/markdown');
+                  return (
+                    <div key={v.id} className="flex flex-wrap items-center justify-between gap-[8px] py-[4px]">
+                      <span className="font-ui-14 text-ink tabular-nums">
+                        {v.versionLabel ?? `v${v.versionNo}`} · {formatShortDate(v.effectiveDate)}
+                        {v.fileName ? ` · ${v.fileName}` : ''}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-[4px]">
+                        <Button
+                          variant={v.versionNo === activeVerNo ? 'secondary' : 'ghost'}
+                          size="s"
+                          onClick={() => setSelectedVerNo(v.versionNo)}
+                        >
+                          Open
+                        </Button>
+                        {v.hasFile && (
+                          <Button variant="ghost" size="s" onClick={() => void handleDownload(v.id)}>
+                            Download
+                          </Button>
+                        )}
+                        {(isImgPair || isTextPair) && prev && (
+                          <Button
+                            variant="ghost"
+                            size="s"
+                            onClick={() =>
+                              setCompareState({
+                                kind: isImgPair ? 'image' : 'text',
+                                olderNo: prev.versionNo,
+                                newerNo: v.versionNo,
+                                olderId: prev.id,
+                                newerId: v.id,
+                                olderLabel: prev.versionLabel ?? `v${prev.versionNo}`,
+                                newerLabel: v.versionLabel ?? `v${v.versionNo}`,
+                              })
+                            }
+                          >
+                            Compare
+                          </Button>
+                        )}
+                        {!isClientView && detailQuery.data?.permissions.canEdit && idx > 0 && (
+                          <Button variant="ghost" size="s" onClick={() => void handleRestore(v.versionNo)}>
+                            Restore
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
         ) : null}
       </SlideOver>
+
+      {canUpload && workspaceQuery.data?.planningPhase?.id && (
+        <UploadFileDialog
+          open={uploadOpen}
+          onOpenChange={setUploadOpen}
+          phaseId={workspaceQuery.data.planningPhase.id}
+          canShare={canShare}
+        />
+      )}
+      {!isClientView && detailQuery.data && detailQuery.data.permissions.canEdit && (
+        <UploadFileDialog
+          open={uploadVerOpen}
+          onOpenChange={setUploadVerOpen}
+          artifactId={detailQuery.data.id}
+          artifactVersion={detailQuery.data.version}
+          artifactTitle={detailQuery.data.title}
+          canShare={canShare}
+          onUploaded={(res) => setSelectedVerNo(res.versionNo)}
+        />
+      )}
+      {compareState?.kind === 'image' && detailQuery.data && (
+        <ImageCompareModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setCompareState(null);
+          }}
+          title={detailQuery.data.title}
+          older={{ id: compareState.olderId, label: compareState.olderLabel }}
+          newer={{ id: compareState.newerId, label: compareState.newerLabel }}
+        />
+      )}
+      {compareState?.kind === 'text' && detailQuery.data && (
+        <TextDiffModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setCompareState(null);
+          }}
+          title={detailQuery.data.title}
+          olderLabel={compareState.olderLabel}
+          newerLabel={compareState.newerLabel}
+          olderMarkdown={olderVerQuery.data?.contentMarkdown ?? ''}
+          newerMarkdown={newerVerQuery.data?.contentMarkdown ?? ''}
+        />
+      )}
     </WorkspaceLayout>
   );
 }

@@ -23,6 +23,13 @@ import type { ApprovalItemDto, CriterionItem, ModuleOverviewResponse, PhaseDetai
 import { CommentThreadPanel } from '../../components/CommentThreadPanel';
 import { CriterionDialog, TaskDialog } from '../../components/structure/PhaseCrudDialogs';
 import { ArchiveConfirmDialog } from '../../components/structure/StructureDialogs';
+import { FileViewer, useSignedFileUrlFetcher } from '../../components/files/FileViewer';
+import { ImageCompareModal, TextDiffModal } from '../../components/files/CompareViews';
+import { RichMarkdownEditor } from '../../components/files/RichMarkdownEditor';
+import { UploadFileDialog } from '../../components/files/UploadDialog';
+import { useAuth } from '../../auth/AuthProvider';
+import { apiFetch } from '../../lib/api';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   Button,
   CompactDocumentCard,
@@ -32,7 +39,6 @@ import {
   EmptyState,
   ErrorState,
   InlineBanner,
-  MarkdownViewer,
   ModalDialog,
   NeutralChip,
   SearchField,
@@ -1365,20 +1371,37 @@ export function DocumentsTab({
   phaseId,
   title = 'Documents',
   canEdit,
+  canShare = false,
 }: {
   phaseId: string;
   title?: string;
   canEdit: boolean;
+  canShare?: boolean;
 }) {
+  const { session } = useAuth();
+  const token = session?.access_token;
+  const qc = useQueryClient();
+  const fetchSignedUrl = useSignedFileUrlFetcher();
   const docsQuery = usePhaseDocumentsQuery(phaseId);
   const newVerMut = useCreateArtifactVersionMutation();
   const { showToast } = useToast();
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
   const [selectedVersionNo, setSelectedVersionNo] = useState<number | null>(null);
   const [newVerOpen, setNewVerOpen] = useState(false);
+  const [uploadNewOpen, setUploadNewOpen] = useState(false);
+  const [uploadVerOpen, setUploadVerOpen] = useState(false);
   const [draftMarkdown, setDraftMarkdown] = useState('');
   const [changeNote, setChangeNote] = useState('');
   const [conflictOpen, setConflictOpen] = useState(false);
+  const [compareState, setCompareState] = useState<{
+    kind: 'image' | 'text';
+    olderNo: number;
+    newerNo: number;
+    olderId: string;
+    newerId: string;
+    olderLabel: string;
+    newerLabel: string;
+  } | null>(null);
 
   const docs = docsQuery.data?.items ?? [];
   const activeDocId = selectedDocId ?? docs[0]?.id ?? null;
@@ -1390,6 +1413,60 @@ export function DocumentsTab({
       ? selectedVersionNo
       : latestNo;
   const verQuery = useArtifactVersionQuery(activeDocId ?? undefined, activeVersionNo, Boolean(activeDocId && activeVersionNo));
+  const olderVerQuery = useArtifactVersionQuery(
+    activeDocId ?? undefined,
+    compareState?.kind === 'text' ? compareState.olderNo : undefined,
+    Boolean(activeDocId && compareState?.kind === 'text')
+  );
+  const newerVerQuery = useArtifactVersionQuery(
+    activeDocId ?? undefined,
+    compareState?.kind === 'text' ? compareState.newerNo : undefined,
+    Boolean(activeDocId && compareState?.kind === 'text')
+  );
+
+  const handleDownload = async (versionId: string) => {
+    try {
+      const info = await fetchSignedUrl(versionId, true);
+      window.open(info.url, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Could not download file.', 'error');
+    }
+  };
+
+  const handleRestore = async (targetVerNo: number) => {
+    const det = detailQuery.data;
+    if (!det || !token) return;
+    try {
+      const res = await apiFetch<{ versionNo: number; versionLabel: string; invalidatedApprovals: unknown[] }>(
+        `/artifacts/${encodeURIComponent(det.id)}/versions/${targetVerNo}/restore`,
+        {
+          method: 'POST',
+          token,
+          body: { version: det.version, changeNote: `Restored from v${targetVerNo}` },
+        }
+      );
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: ['artifact-detail'] }),
+        qc.invalidateQueries({ queryKey: ['artifact-version'] }),
+        qc.invalidateQueries({ queryKey: ['phase-documents'] }),
+        qc.invalidateQueries({ queryKey: ['phase-approvals'] }),
+        qc.invalidateQueries({ queryKey: ['phase-detail'] }),
+      ]);
+      setSelectedVersionNo(res.versionNo);
+      showToast(
+        res.invalidatedApprovals.length > 0
+          ? `Restored v${targetVerNo} as ${res.versionLabel}. ${res.invalidatedApprovals.length} approval invalidated.`
+          : `Restored v${targetVerNo} as ${res.versionLabel}.`,
+        res.invalidatedApprovals.length > 0 ? 'info' : 'success'
+      );
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 409) {
+        setConflictOpen(true);
+        return;
+      }
+      showToast(err instanceof Error ? err.message : 'Could not restore version.', 'error');
+    }
+  };
 
   const handleSaveNewVersion = async () => {
     const det = detailQuery.data;
@@ -1429,21 +1506,41 @@ export function DocumentsTab({
 
   if (docs.length === 0) {
     return (
-      <EmptyState
-        title={`No ${title.toLowerCase()} yet.`}
-        description={
-          docsQuery.data?.reason === 'no_shared_items'
-            ? LABELS.noSharedItemsReason
-            : 'Documents linked to this phase will appear here.'
-        }
-      />
+      <>
+        <EmptyState
+          title={`No ${title.toLowerCase()} yet.`}
+          description={
+            docsQuery.data?.reason === 'no_shared_items'
+              ? LABELS.noSharedItemsReason
+              : 'Documents linked to this phase will appear here.'
+          }
+          actionLabel={canEdit ? 'Upload file' : undefined}
+          onAction={canEdit ? () => setUploadNewOpen(true) : undefined}
+        />
+        {canEdit && (
+          <UploadFileDialog
+            open={uploadNewOpen}
+            onOpenChange={setUploadNewOpen}
+            phaseId={phaseId}
+            artifactType="document"
+            canShare={canShare}
+          />
+        )}
+      </>
     );
   }
 
   return (
     <div className="grid grid-cols-1 items-start gap-[var(--space-24)] lg:grid-cols-12">
       <div className="flex flex-col gap-[var(--space-8)] lg:col-span-4">
-        <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">{title}</span>
+        <div className="flex items-center justify-between gap-[8px]">
+          <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">{title}</span>
+          {canEdit && (
+            <Button variant="secondary" size="s" onClick={() => setUploadNewOpen(true)}>
+              Upload file
+            </Button>
+          )}
+        </div>
         {docs.map((doc) => {
           const selected = doc.id === activeDocId;
           return (
@@ -1484,17 +1581,22 @@ export function DocumentsTab({
             </div>
             <div className="flex flex-wrap items-center gap-[var(--space-8)]">
               {canEdit && detailQuery.data && (
-                <Button
-                  variant="secondary"
-                  size="s"
-                  onClick={() => {
-                    setDraftMarkdown(verQuery.data?.contentMarkdown ?? '');
-                    setChangeNote('');
-                    setNewVerOpen(true);
-                  }}
-                >
-                  Upload new version
-                </Button>
+                <>
+                  <Button variant="secondary" size="s" onClick={() => setUploadVerOpen(true)}>
+                    Upload new file
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="s"
+                    onClick={() => {
+                      setDraftMarkdown(verQuery.data?.contentMarkdown ?? '');
+                      setChangeNote('');
+                      setNewVerOpen(true);
+                    }}
+                  >
+                    New version
+                  </Button>
+                </>
               )}
               {verQuery.data && (
                 <NeutralChip label={verQuery.data.versionLabel ?? `v${verQuery.data.versionNo}`} />
@@ -1506,48 +1608,104 @@ export function DocumentsTab({
             <SkeletonCard rows={6} />
           ) : verQuery.isError ? (
             <ErrorState requestId={verQuery.error.requestId} onRetry={() => void verQuery.refetch()} />
-          ) : verQuery.data?.contentMarkdown ? (
-            <div className="rounded-control border border-solid border-border bg-page p-[var(--space-24)]">
-              <MarkdownViewer markdown={verQuery.data.contentMarkdown} />
-            </div>
+          ) : verQuery.data ? (
+            <FileViewer
+              version={{
+                id: verQuery.data.id,
+                kind: verQuery.data.kind,
+                contentMarkdown: verQuery.data.contentMarkdown,
+                hasFile: verQuery.data.hasFile,
+                fileName: verQuery.data.fileName,
+                mimeType: verQuery.data.mimeType,
+                sizeBytes: verQuery.data.sizeBytes,
+                url: verQuery.data.url,
+                title: detailQuery.data?.title ?? verQuery.data.title,
+              }}
+            />
           ) : (
-            <p className="font-ui-14 text-secondary">No Markdown content stored for this version.</p>
+            <p className="font-ui-14 text-secondary">No preview stored for this version.</p>
           )}
 
           {versions.length > 0 && (
             <div className="flex flex-col gap-[var(--space-8)] border-t border-solid border-border pt-[var(--space-16)]">
               <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Versions</span>
               <div className="flex flex-col divide-y divide-border">
-                {versions.map((v) => (
-                  <div key={v.id} className="flex items-center justify-between gap-[var(--space-8)] py-[8px]">
-                    <div className="flex flex-col">
-                      <span className="font-ui-14 font-medium text-ink tabular-nums">
-                        {v.versionLabel ?? `v${v.versionNo}`} · {formatShortDate(v.effectiveDate)}
-                      </span>
-                      {v.changeNote && <span className="font-ui-12 text-secondary">{v.changeNote}</span>}
+                {versions.map((v, idx) => {
+                  const prev = versions[idx + 1];
+                  const isImgPair =
+                    prev &&
+                    v.hasFile &&
+                    prev.hasFile &&
+                    (v.mimeType ?? '').startsWith('image/') &&
+                    (prev.mimeType ?? '').startsWith('image/');
+                  const isTextPair =
+                    prev &&
+                    !isImgPair &&
+                    (v.kind === 'editor_doc' || v.kind === 'markdown_doc' || (v.mimeType ?? '') === 'text/markdown') &&
+                    (prev.kind === 'editor_doc' || prev.kind === 'markdown_doc' || (prev.mimeType ?? '') === 'text/markdown');
+                  return (
+                    <div key={v.id} className="flex flex-wrap items-center justify-between gap-[var(--space-8)] py-[8px]">
+                      <div className="flex min-w-0 flex-1 flex-col">
+                        <span className="font-ui-14 font-medium text-ink tabular-nums">
+                          {v.versionLabel ?? `v${v.versionNo}`} · {formatShortDate(v.effectiveDate)}
+                          {v.fileName ? ` · ${v.fileName}` : ''}
+                        </span>
+                        {v.changeNote && <span className="font-ui-12 text-secondary">{v.changeNote}</span>}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-[4px]">
+                        <Button
+                          variant={v.versionNo === activeVersionNo ? 'secondary' : 'ghost'}
+                          size="s"
+                          onClick={() => setSelectedVersionNo(v.versionNo)}
+                        >
+                          Open
+                        </Button>
+                        {v.hasFile && (
+                          <Button variant="ghost" size="s" onClick={() => void handleDownload(v.id)}>
+                            Download
+                          </Button>
+                        )}
+                        {(isImgPair || isTextPair) && prev && (
+                          <Button
+                            variant="ghost"
+                            size="s"
+                            onClick={() =>
+                              setCompareState({
+                                kind: isImgPair ? 'image' : 'text',
+                                olderNo: prev.versionNo,
+                                newerNo: v.versionNo,
+                                olderId: prev.id,
+                                newerId: v.id,
+                                olderLabel: prev.versionLabel ?? `v${prev.versionNo}`,
+                                newerLabel: v.versionLabel ?? `v${v.versionNo}`,
+                              })
+                            }
+                          >
+                            Compare
+                          </Button>
+                        )}
+                        {canEdit && idx > 0 && (
+                          <Button variant="ghost" size="s" onClick={() => void handleRestore(v.versionNo)}>
+                            Restore
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                    <Button
-                      variant={v.versionNo === activeVersionNo ? 'secondary' : 'ghost'}
-                      size="s"
-                      onClick={() => setSelectedVersionNo(v.versionNo)}
-                    >
-                      Open
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
         </SurfaceCard>
       </div>
 
-      {/* Minimal Markdown New version dialog (D-111; TipTap arrives in Step 9B) */}
+      {/* Step 9C TipTap Rich Markdown Editor (with "Edit as Markdown" fallback) */}
       <ModalDialog
         open={newVerOpen}
         onOpenChange={setNewVerOpen}
         width="lg"
         title="New version"
-        description={`Create a new immutable Markdown version of ${detailQuery.data?.key ?? 'this document'}. Saving invalidates any approved phase request linked to the previous version.`}
+        description={`Create a new immutable version of ${detailQuery.data?.key ?? 'this document'}. Saving invalidates any approved phase request linked to the previous version.`}
         footer={
           <>
             <Button variant="secondary" onClick={() => setNewVerOpen(false)}>
@@ -1563,13 +1721,11 @@ export function DocumentsTab({
           </>
         }
       >
-        <TextareaField
-          id="new-version-markdown"
-          label="Markdown content"
-          required
-          rows={10}
+        <RichMarkdownEditor
+          key={`${activeDocId ?? 'none'}:${activeVersionNo ?? 0}`}
+          label="Document content"
           value={draftMarkdown}
-          onChange={(e) => setDraftMarkdown(e.target.value)}
+          onChange={setDraftMarkdown}
         />
         <TextareaField
           id="new-version-change-note"
@@ -1582,6 +1738,55 @@ export function DocumentsTab({
           helper="Fields marked * are required."
         />
       </ModalDialog>
+
+      {canEdit && (
+        <>
+          <UploadFileDialog
+            open={uploadNewOpen}
+            onOpenChange={setUploadNewOpen}
+            phaseId={phaseId}
+            artifactType="document"
+            canShare={canShare}
+          />
+          {detailQuery.data && (
+            <UploadFileDialog
+              open={uploadVerOpen}
+              onOpenChange={setUploadVerOpen}
+              artifactId={detailQuery.data.id}
+              artifactVersion={detailQuery.data.version}
+              artifactTitle={detailQuery.data.title}
+              canShare={canShare}
+              onUploaded={(res) => setSelectedVersionNo(res.versionNo)}
+            />
+          )}
+        </>
+      )}
+
+      {compareState?.kind === 'image' && detailQuery.data && (
+        <ImageCompareModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setCompareState(null);
+          }}
+          title={detailQuery.data.title}
+          older={{ id: compareState.olderId, label: compareState.olderLabel }}
+          newer={{ id: compareState.newerId, label: compareState.newerLabel }}
+        />
+      )}
+
+      {compareState?.kind === 'text' && detailQuery.data && (
+        <TextDiffModal
+          open
+          onOpenChange={(open) => {
+            if (!open) setCompareState(null);
+          }}
+          title={detailQuery.data.title}
+          olderLabel={compareState.olderLabel}
+          newerLabel={compareState.newerLabel}
+          olderMarkdown={olderVerQuery.data?.contentMarkdown ?? ''}
+          newerMarkdown={newerVerQuery.data?.contentMarkdown ?? ''}
+        />
+      )}
 
       <ConflictDialog
         open={conflictOpen}

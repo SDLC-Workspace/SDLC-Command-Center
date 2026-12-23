@@ -5,12 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { Prisma, PrismaClient } from '@prisma/client';
 import { seedBundleSchema, type SeedBundle } from './schema.js';
 import { dateToUtcStartIso } from '../modules/seed/normalize.js';
+import { createSupabaseStorageAdapter, type StorageProvider } from '../modules/files/storage.js';
 
 export interface LoadSeedOptions {
   prisma: PrismaClient;
   bundlePath: string;
   parseReportPath?: string;
   resetDemoData?: boolean;
+  storage?: StorageProvider;
 }
 
 export interface LoadSeedResult {
@@ -1014,6 +1016,7 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
 
     };
 
+    const storageKeysToDelete: string[] = [];
     if (resetDemoData) {
       // Atomic controlled reset inside ONE transaction (D-112 + D-129):
       // Deletes all user-created structure (clients, projects, categories, modules, memberships,
@@ -1027,6 +1030,14 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       const seedDepKeys = new Set(
         bundle.moduleDependencies.map((d) => `${d.projectCode}:${d.fromModuleCode}->${d.toModuleCode}`)
       );
+
+      const storedRows = await prisma.artifactVersion.findMany({
+        where: { storageKey: { not: null } },
+        select: { storageKey: true },
+      });
+      for (const r of storedRows) {
+        if (r.storageKey) storageKeysToDelete.push(r.storageKey);
+      }
 
       await prisma.$transaction(
         async (tx) => {
@@ -1231,6 +1242,18 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       );
     } else {
       await runPopulate(prisma);
+    }
+
+    if (resetDemoData) {
+      const storage = options.storage ?? createSupabaseStorageAdapter();
+      if (storage.isAvailable()) {
+        const listedKeys = await storage.listAllObjectKeys().catch(() => [] as string[]);
+        const uniqueKeys = [...new Set([...storageKeysToDelete, ...listedKeys])];
+        if (uniqueKeys.length > 0) {
+          const deletedCount = await storage.deleteObjects(uniqueKeys);
+          if (deletedCount > 0) record('storage_objects_deleted', deletedCount);
+        }
+      }
     }
 
     const tableCounts = await getAllPublicTableCounts(prisma);

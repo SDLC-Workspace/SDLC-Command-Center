@@ -7,6 +7,7 @@ import { assertFoundOrNotFound, resolveAccessScope } from '../identity-access/sc
 import { getActiveProjectPmIds, notify } from '../notifications-activity/notify.js';
 import { ReadsRepository } from '../reads/repository.js';
 import { chunkMarkdownByHeading } from '../seed/chunk.js';
+import { invalidateApprovalsForNewVersion } from './invalidation.js';
 import type { WorkStatus } from '../seed/normalize.js';
 import {
   approvalKindForPhase,
@@ -966,99 +967,28 @@ export class Writes7bService {
         });
       }
 
-      // 4. D-11 Invalidation: any approved/acknowledged approval pinned to an older version,
-      //    OR (for seeded rows with artifact_version_id = NULL) on the same phase_instance_id.
-      // Step 10 Part A #2: always format invalidation reason from version numbers (never seeded "1.0")
+      // 4. D-11 Invalidation via shared helper (reused by Step 9C uploads & version Restore)
       const prevNo = prevVer?.versionNo ?? Math.max(1, nextVersionNo - 1);
-      const reason = `Artifact edited: v${prevNo} to v${nextVersionNo}`;
-      const candidates = await tx.approvalRequest.findMany({
-        where: {
+      const { invalidatedApprovals, phaseMovedToUnderReview } =
+        await invalidateApprovalsForNewVersion(tx, {
+          identity,
           projectId: art.projectId,
-          status: { in: ['approved', 'acknowledged'] },
-          OR: [
-            ...(prevVer ? [{ artifactVersionId: prevVer.id }] : []),
-            ...(art.phaseInstanceId ? [{ phaseInstanceId: art.phaseInstanceId, artifactVersionId: null }] : []),
-          ],
-        },
-        include: { approvers: true },
-      });
-
-      const invalidatedApprovals: Array<{ id: string; code: string | null; reason: string }> = [];
-      let phaseMovedToUnderReview = false;
-
-      if (candidates.length > 0) {
-        await tx.approvalRequest.updateMany({
-          where: { id: { in: candidates.map((c) => c.id) } },
-          data: {
-            status: 'invalidated',
-            invalidatedReason: reason,
-            invalidatedByVersionId: newVer.id,
-            closedAt: new Date(),
-          },
+          projectCode: art.project.code,
+          moduleId: art.moduleId,
+          moduleCode: art.module?.code ?? null,
+          phaseInstanceId: art.phaseInstanceId,
+          phaseName: art.phaseInstance?.phase ?? null,
+          artifactId: art.id,
+          artifactCode: art.code,
+          artifactTitle: art.title,
+          artifactVisibility: art.visibility as 'internal' | 'shared',
+          prevVersionId: prevVer?.id ?? null,
+          prevVersionNo: prevNo,
+          newVersionId: newVer.id,
+          newVersionNo: nextVersionNo,
+          changeNote: body.changeNote.trim(),
+          demoDate,
         });
-        for (const c of candidates) {
-          invalidatedApprovals.push({ id: c.id, code: c.code, reason });
-        }
-
-        // Un-meet approval criterion on the affected phase(s), move to under_review, flag later phases
-        const affectedPhaseIds = [...new Set(candidates.map((c) => c.phaseInstanceId))];
-        for (const phaseId of affectedPhaseIds) {
-          const ph = await tx.phaseInstance.findUnique({
-            where: { id: phaseId },
-            include: { exitCriteria: true, module: { select: { code: true } } },
-          });
-          if (!ph) continue;
-          const appCrit = ph.exitCriteria.find((c) => isApprovalCriterion(c));
-          if (appCrit && appCrit.isMet) {
-            await tx.exitCriterion.update({
-              where: { id: appCrit.id },
-              data: { isMet: false, metBy: null, metAt: null, metSource: null, evidenceNote: reason },
-            });
-          }
-          await tx.phaseInstance.update({
-            where: { id: ph.id },
-            data: { status: 'under_review', reviewOn: demoUtc },
-          });
-          phaseMovedToUnderReview = true;
-          if (ph.moduleId) {
-            await tx.phaseInstance.updateMany({
-              where: { moduleId: ph.moduleId, phaseNo: { gt: ph.phaseNo }, iteration: ph.iteration },
-              data: { upstreamReopened: true },
-            });
-          }
-          await tx.phaseEvent.create({
-            data: {
-              projectId: art.projectId,
-              phaseInstanceId: ph.id,
-              eventDate: demoUtc,
-              status: 'under_review',
-              eventType: 'approval_invalidated',
-              note: `${reason} — ${body.changeNote.trim()}`,
-              actorId: identity.persona?.id ?? null,
-            },
-          });
-        }
-
-        // Notify designated approvers via central notify() helper
-        const notifyPersonIds = [...new Set(candidates.flatMap((c) => c.approvers.map((a) => a.personId)))];
-        if (notifyPersonIds.length > 0) {
-          await notify(tx, {
-            projectId: art.projectId,
-            type: 'approval_invalidated',
-            visibility: art.visibility as 'internal' | 'shared',
-            moduleId: art.moduleId,
-            targetKey: `artifact_inv:${art.code ?? art.id}:v${nextVersionNo}`,
-            demoDate,
-            actorPersonId: identity.persona?.id ?? null,
-            candidatePersonIds: notifyPersonIds,
-            title: `Approval invalidated on ${art.code ?? art.title} (v${prevNo} → v${nextVersionNo})`,
-            payload: { artifactId: art.id, versionNo: nextVersionNo, reason },
-            deepLink: art.phaseInstance
-              ? phaseDeepLink(art.project.code, art.module?.code ?? null, art.phaseInstance.phase, 'approvals')
-              : `/projects/${encodeURIComponent(art.project.code)}/library`,
-          });
-        }
-      }
 
       await writeActivityEvent(tx, {
         projectId: art.projectId,

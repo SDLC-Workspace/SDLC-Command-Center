@@ -1923,10 +1923,47 @@ export class ReadsRepository {
     const rows = await this.prisma.artifact.findMany({
       where: whereClause,
       orderBy: [{ type: 'asc' }, { code: 'asc' }],
-      select: { id: true, code: true, type: true, key: true, title: true, status: true, priority: true, severity: true, visibility: true, data: true },
+      select: {
+        id: true,
+        code: true,
+        type: true,
+        key: true,
+        title: true,
+        status: true,
+        priority: true,
+        severity: true,
+        visibility: true,
+        data: true,
+        currentVersionId: true,
+        currentVersion: {
+          select: {
+            versionNo: true,
+            kind: true,
+            mimeType: true,
+            url: true,
+          },
+        },
+      },
     });
 
-    const page = paginate(rows, limit, cursor);
+    const mapped = rows.map((r) => ({
+      id: r.id,
+      code: r.code,
+      type: r.type,
+      key: r.key,
+      title: r.title,
+      status: r.status,
+      priority: r.priority,
+      severity: r.severity,
+      visibility: r.visibility,
+      data: r.data,
+      currentVersionId: r.currentVersionId,
+      currentVersionNo: r.currentVersion?.versionNo ?? null,
+      currentVersionKind: r.currentVersion?.kind ?? null,
+      mimeType: r.currentVersion?.mimeType ?? null,
+      url: r.currentVersion?.url ?? null,
+    }));
+    const page = paginate(mapped, limit, cursor);
     return {
       ...page,
       reason: rows.length === 0 ? (isClient ? 'no_shared_items' : 'no_data') : null,
@@ -2101,7 +2138,21 @@ export class ReadsRepository {
       this.prisma.artifactVersion.findMany({
         where: { artifactId: art.id },
         orderBy: { versionNo: 'desc' },
-        select: { id: true, versionNo: true, versionLabel: true, kind: true, changeNote: true, effectiveDate: true, createdAt: true },
+        select: {
+          id: true,
+          versionNo: true,
+          versionLabel: true,
+          kind: true,
+          changeNote: true,
+          effectiveDate: true,
+          createdAt: true,
+          storageKey: true,
+          note: true,
+          mimeType: true,
+          sizeBytes: true,
+          checksum: true,
+          url: true,
+        },
       }),
       this.prisma.comment.count({ where: { targetId: art.id, deletedAt: null, ...visFilter } }),
     ]);
@@ -2135,6 +2186,12 @@ export class ReadsRepository {
         changeNote: v.changeNote,
         effectiveDate: toIsoDate(v.effectiveDate),
         createdAt: toIsoDateTime(v.createdAt),
+        hasFile: Boolean(v.storageKey),
+        fileName: v.storageKey ? (v.note || v.storageKey.split('/').pop() || null) : null,
+        mimeType: v.mimeType,
+        sizeBytes: v.sizeBytes !== null && v.sizeBytes !== undefined ? Number(v.sizeBytes) : null,
+        checksum: v.checksum,
+        url: v.url,
       })),
       commentCount,
       version: art.version,
@@ -2170,7 +2227,22 @@ export class ReadsRepository {
     const ver = assertFoundOrNotFound(
       await this.prisma.artifactVersion.findFirst({
         where: { artifactId: art.id, versionNo },
-        select: { id: true, versionNo: true, versionLabel: true, kind: true, contentMarkdown: true, changeNote: true, effectiveDate: true, createdAt: true },
+        select: {
+          id: true,
+          versionNo: true,
+          versionLabel: true,
+          kind: true,
+          contentMarkdown: true,
+          changeNote: true,
+          effectiveDate: true,
+          createdAt: true,
+          storageKey: true,
+          note: true,
+          mimeType: true,
+          sizeBytes: true,
+          checksum: true,
+          url: true,
+        },
       }),
       'Artifact version not found.'
     );
@@ -2178,9 +2250,20 @@ export class ReadsRepository {
       artifactId: art.id,
       artifactCode: art.code,
       title: art.title,
-      ...ver,
+      id: ver.id,
+      versionNo: ver.versionNo,
+      versionLabel: ver.versionLabel,
+      kind: ver.kind,
+      contentMarkdown: ver.contentMarkdown,
+      changeNote: ver.changeNote,
       effectiveDate: toIsoDate(ver.effectiveDate),
       createdAt: toIsoDateTime(ver.createdAt),
+      hasFile: Boolean(ver.storageKey),
+      fileName: ver.storageKey ? (ver.note || ver.storageKey.split('/').pop() || null) : null,
+      mimeType: ver.mimeType,
+      sizeBytes: ver.sizeBytes !== null && ver.sizeBytes !== undefined ? Number(ver.sizeBytes) : null,
+      checksum: ver.checksum,
+      url: ver.url,
     };
   }
 
