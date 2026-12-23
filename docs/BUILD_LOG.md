@@ -435,3 +435,27 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Live E2E + D-129 Reset (`verify_9b_e2e.mjs`): created `CL-004` → `PR-005` → `CAT-01`/`CAT-02` → `E2E9BT` (`7` phases, `28` criteria) → move → archive → Reset → **`92/92` reconcile PASS**, `leftoverTempClient: 0`, `invitesBefore: 1 / invitesAfter: 1`, `invitedExtras: people=1, projectMembers=1, invitations=1`, `auditBefore: 57 / auditAfter: 64`.
   - Hygiene scan: `hexHits=0`, `secretHits=0`.
 - **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` is not in the Step 9B prompt and was left out — flagged for Claude to schedule in **9D/9F**.
+
+---
+
+## Step 9B-2 — Phase-Tab CRUD (Branch `step-9b`, Local Only)
+- **Date:** 2026-12-23
+- **Branch:** `step-9b` (committed on top of `5ce419f`; **`main` untouched at `5e82e8f`, nothing pushed**).
+- **Migrations applied:** None.
+- **Summary:**
+  - **Backend (`backend/src/modules/phase-crud/`):**
+    - `schemas.ts` / `service.ts` / `routes.ts`: `POST /phases/:id/tasks`, `PATCH /tasks/:id` (edit/archive; status stays in 7A), `POST /phases/:id/criteria`, `PATCH /criteria/:id`, `PUT /phases/:id/criteria/order` (two-phase position update avoiding `UNIQUE (phase_instance_id, position)` collisions), `DELETE /criteria/:id` (hard delete + position compaction, templates untouched), `GET /projects/:id/artifacts/options?types=design_element,test_case`, `POST /phases/:id/requirements` (auto `REQ-n` key per project + KB-oriented links), `PATCH /artifacts/:id` (requirement-only edit + link sync), `POST /projects/:id/milestones`, `PATCH /milestones/:id`. OpenAPI regenerated (**`87` paths**). Zero Prisma imports in `routes.ts`.
+    - Enforces 7A write infrastructure (single tx, RBAC policy, `version` -> `409 version_conflict`, `app_demo_date()`, `task_events`/`phase_events`/`activity_events`/`audit_log`, write rate limit). Visibility (`Share with client`) toggles require `alert.share` (PM or Admin); exit criteria customization requires `criteria.customize` (PM or Admin); `assigneeId`/`reviewerId` must be active project members; non-`requirement` artifacts refused on `PATCH /artifacts/:id` (`422 unsupported_artifact_type`).
+    - Link orientation matches live KB & coverage/alerts queries: `design_element --satisfied_by--> requirement`, `test_case --verifies--> requirement`.
+    - Added optional edit-form fields (`description`, `assigneeId`, `reviewerId` on `taskItemDto`; `phaseInstanceId`, `version` on `phaseMilestonesResponseDto`) without adding queries or breaking `serializer-strip.test.ts` / `leakage.test.ts`. Added 12 audit action labels in `audit-labels.ts`.
+    - Fixed 3 pre-existing mock `PersonaSummary` TypeScript errors in `backend/src/__tests__/orgStructure9b.test.ts` uncovered by `tsc --noEmit`.
+  - **Frontend:**
+    - `PhaseCrudDialogs.tsx` (remount-keyed `*DialogInner` pattern, zero `useEffect`, zero raw hex): `TaskDialog`, `CriterionDialog`, `RequirementDialog`, `RequirementEditForm`, `MilestoneDialog`.
+    - Wired live controls & removed `"Coming soon"` tooltips on newly live actions across `CommonTabs.tsx` (`TasksTab` Add/Edit/Archive + empty state action; `ExitCriteriaTab` Add/Edit/Required/Move up/Move down/Remove + empty state action), `ArtifactTabs.tsx` (`ArtifactRegisterTab` for `requirement` Add + editable detail `SlideOver` + `Save` + empty state action; `TimelineTab` Add/Edit milestone + empty state action), `PhaseWorkspacePage.tsx`, `ModuleOverviewPage.tsx` (live `Add task` button on `Pending activities` card), `WorkItems.tsx` (optional `action` slot on `MilestoneRow`), and `StructureDialogs.tsx` (optional `note` prop on `ArchiveConfirmDialog` so criterion deletion omits archive copy). Client roles never see write or share controls.
+- **Verification:**
+  - `backend`: `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (**`87` paths**), `vitest run`: `11/11` existing suites passed (`61/61`, `leakage.test.ts` exact `11/11/10`), then `phaseCrud9b2.test.ts` passed **`3/3`** (`12/12` files, **`64/64` tests green**).
+  - `frontend`: `api:types` (`629.8ms`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `46.40 kB` / gzip `13.48 kB`).
+  - Playwright + axe (`1440x900`, `verify_9b2_playwright.mjs`): **`11/11` views `0` total / `0` critical / `0` serious violations, `0` overflow** (`S09-Module-Overview-AddTask`, `S09-Add-Task-Dialog`, `S10-Tasks-Tab-Expanded`, `S10-Exit-Criteria-Tab-PM`, `S10-Add-Criterion-Dialog`, `S10-Requirements-Tab`, `S10-Add-Requirement-Dialog`, `S10-Requirement-SlideOver-Edit`, `S10-Timeline-Tab`, `S10-Add-Milestone-Dialog`, `S10-Client-View-No-CRUD`).
+  - Live tagged E2E + D-129 Reset (`verify_9b2_e2e.mjs`): created/edited/archived `PCW-T098`, added/reordered/removed criterion (`templatesBefore=28 / templatesAfterOps=28 / templatesAfterReset=28`), created/edited/shared `REQ-1` (`linksIn: 2`), created/edited `M15` (`status: done`), Reset → **`92/92` reconcile PASS**, `leftovers: { tasks: 0, criteria: 0, requirements: 0, milestones: 0 }`, `invitesBefore: 1 / invitesAfter: 1`, `invitedExtras: people=1, projectMembers=1, invitations=1`, `auditBefore: 64 / auditAfter: 74`.
+  - Hygiene scan: `0` raw hex colors in modified UI files; `hygiene_scan.mjs` reported `nonExampleEmails: []`, `secretHits` only the pre-existing `backend/.env.example` placeholder.
+- **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` remains flagged for Claude to schedule in **9D/9F**.

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Clock, MoreVertical } from 'lucide-react';
+import { Clock, MoreVertical, Plus } from 'lucide-react';
 import {
   useModuleOverviewQuery,
   usePhaseMilestonesQuery,
@@ -10,6 +10,7 @@ import {
 } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import { TaskDialog } from '../components/structure/PhaseCrudDialogs';
 import {
   ArchiveConfirmDialog,
   ModuleDependenciesDialog,
@@ -65,6 +66,7 @@ export function ModuleOverviewPage() {
   const [depsOpen, setDepsOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveErr, setArchiveErr] = useState<string | null>(null);
+  const [addTaskOpen, setAddTaskOpen] = useState(false);
 
   const query = useModuleOverviewQuery(moduleId);
   const updateModMut = useUpdateModuleMutation();
@@ -364,14 +366,26 @@ export function ModuleOverviewPage() {
               title={`Pending ${LABELS.tasksTab.toLowerCase()}`}
               padding="md"
               action={
-                currentPhaseObj && (
-                  <Link
-                    to={`${projectBase}/modules/${modParam}/phases/${currentPhaseObj.phase}`}
-                    className="font-ui-14 text-ink hover:underline"
-                  >
-                    View all
-                  </Link>
-                )
+                <div className="flex items-center gap-[12px]">
+                  {canEdit && !isArchived && currentPhaseObj && (
+                    <Button
+                      variant="secondary"
+                      size="s"
+                      leadingIcon={<Plus size={14} strokeWidth={1.5} aria-hidden="true" />}
+                      onClick={() => setAddTaskOpen(true)}
+                    >
+                      Add task
+                    </Button>
+                  )}
+                  {currentPhaseObj && (
+                    <Link
+                      to={`${projectBase}/modules/${modParam}/phases/${currentPhaseObj.phase}`}
+                      className="font-ui-14 text-ink hover:underline"
+                    >
+                      View all
+                    </Link>
+                  )}
+                </div>
               }
             >
               {pendingTasks.length === 0 ? (
@@ -591,6 +605,15 @@ export function ModuleOverviewPage() {
             error={archiveErr}
             onConfirm={handleArchiveModule}
           />
+          {!isArchived && currentPhaseObj && (
+            <TaskDialog
+              open={addTaskOpen}
+              onOpenChange={setAddTaskOpen}
+              projectId={projectCode}
+              phaseId={currentPhaseObj.id}
+              canShare={data.permissions.canShare}
+            />
+          )}
         </>
       )}
     </WorkspaceLayout>

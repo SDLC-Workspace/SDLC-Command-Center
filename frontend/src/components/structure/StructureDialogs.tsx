@@ -1114,6 +1114,7 @@ export function ArchiveConfirmDialog({
   title,
   description,
   confirmLabel = 'Archive',
+  note = 'Archived items leave default views, progress roll-ups, and alert evaluation, and can be restored later.',
   pending,
   error,
   onConfirm,
@@ -1123,6 +1124,7 @@ export function ArchiveConfirmDialog({
   title: string;
   description: string;
   confirmLabel?: string;
+  note?: string | null;
   pending: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -1145,9 +1147,7 @@ export function ArchiveConfirmDialog({
       }
     >
       {error && <Banner tone="danger" message={error} focusOnMount />}
-      <p className="font-ui-14 text-secondary">
-        Archived items leave default views, progress roll-ups, and alert evaluation, and can be restored later.
-      </p>
+      {note && <p className="font-ui-14 text-secondary">{note}</p>}
     </ModalDialog>
   );
 }

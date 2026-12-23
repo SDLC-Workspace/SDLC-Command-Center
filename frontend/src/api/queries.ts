@@ -14,6 +14,7 @@ import type {
   ApprovalMutationResponse,
   ArtifactCommentsResponse,
   ArtifactDetailResponse,
+  ArtifactOptionsResponse,
   ArtifactVersionResponse,
   AuditListResponse,
   CategoryDashboardResponse,
@@ -28,15 +29,21 @@ import type {
   CreateClientRequest,
   CreateCommentRequest,
   CreateCommentResponse,
+  CreateCriterionRequest,
   CreateInvitationRequest,
   CreateInvitationResponse,
+  CreateMilestoneRequest,
   CreateModuleDependencyRequest,
   CreateModuleDependencyResponse,
   CreateModuleRequest,
   CreateProjectRequest,
+  CreateRequirementRequest,
+  CreateTaskRequest,
+  CriterionMutation9b2Response,
   CriterionToggleRequest,
   CriterionToggleResponse,
   DecideApprovalRequest,
+  DeleteCriterionResponse,
   DeleteModuleDependencyResponse,
   EvaluateAlertsResponse,
   HomeResponse,
@@ -44,6 +51,7 @@ import type {
   MarkAllReadResponse,
   MarkReadResponse,
   MentionablesResponse,
+  MilestoneMutationResponse,
   ModuleCoverageResponse,
   ModuleMutationResponse,
   ModuleOverviewResponse,
@@ -71,14 +79,18 @@ import type {
   ProjectMutationResponse,
   ProjectStructureResponse,
   ProjectWorkspaceResponse,
+  ReorderCriteriaRequest,
+  ReorderCriteriaResponse,
   ReorderStructureRequest,
   ReorderStructureResponse,
   RequestApprovalRequest,
+  RequirementMutationResponse,
   ResendInvitationResponse,
   ResetDemoStartResponse,
   ResetDemoStatusResponse,
   RevokeInvitationResponse,
   SearchResponse,
+  TaskMutation9b2Response,
   TaskStatusRequest,
   TaskStatusResponse,
   UnreadCountResponse,
@@ -86,12 +98,16 @@ import type {
   UpdateClientRequest,
   UpdateCommentRequest,
   UpdateCommentResponse,
+  UpdateCriterionRequest,
+  UpdateMilestoneRequest,
   UpdateModuleRequest,
   UpdateNotificationPreferencesRequest,
   UpdateNotificationPreferencesResponse,
   UpdateProfileRequest,
   UpdateProfileResponse,
   UpdateProjectRequest,
+  UpdateRequirementRequest,
+  UpdateTaskRequest,
 } from './types';
 
 const POLL_MS = 15_000;
@@ -1175,5 +1191,172 @@ export function useDeleteModuleDependencyMutation() {
         { method: 'DELETE', token }
       ),
     onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+// Step 9B Part 2: Phase-tab CRUD
+function invalidatePhaseCrud(qc: ReturnType<typeof useQueryClient>) {
+  invalidatePhaseAndAlerts(qc);
+  void qc.invalidateQueries({ queryKey: ['phase-milestones'] });
+  void qc.invalidateQueries({ queryKey: ['phase-artifacts'] });
+  void qc.invalidateQueries({ queryKey: ['artifact-detail'] });
+  void qc.invalidateQueries({ queryKey: ['artifact-options'] });
+  void qc.invalidateQueries({ queryKey: ['module-coverage'] });
+  void qc.invalidateQueries({ queryKey: ['audit-log'] });
+}
+
+export function useCreateTaskMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<TaskMutation9b2Response, ApiError, { phaseId: string; body: CreateTaskRequest }>({
+    mutationFn: ({ phaseId, body }) =>
+      apiFetch<TaskMutation9b2Response>(`/phases/${encodeURIComponent(phaseId)}/tasks`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useUpdateTaskMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<TaskMutation9b2Response, ApiError, { taskId: string; body: UpdateTaskRequest }>({
+    mutationFn: ({ taskId, body }) =>
+      apiFetch<TaskMutation9b2Response>(`/tasks/${encodeURIComponent(taskId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useCreateCriterionMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CriterionMutation9b2Response, ApiError, { phaseId: string; body: CreateCriterionRequest }>({
+    mutationFn: ({ phaseId, body }) =>
+      apiFetch<CriterionMutation9b2Response>(`/phases/${encodeURIComponent(phaseId)}/criteria`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useUpdateCriterionMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CriterionMutation9b2Response, ApiError, { criterionId: string; body: UpdateCriterionRequest }>({
+    mutationFn: ({ criterionId, body }) =>
+      apiFetch<CriterionMutation9b2Response>(`/criteria/${encodeURIComponent(criterionId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useReorderCriteriaMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ReorderCriteriaResponse, ApiError, { phaseId: string; body: ReorderCriteriaRequest }>({
+    mutationFn: ({ phaseId, body }) =>
+      apiFetch<ReorderCriteriaResponse>(`/phases/${encodeURIComponent(phaseId)}/criteria/order`, {
+        method: 'PUT',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useDeleteCriterionMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<DeleteCriterionResponse, ApiError, { criterionId: string }>({
+    mutationFn: ({ criterionId }) =>
+      apiFetch<DeleteCriterionResponse>(`/criteria/${encodeURIComponent(criterionId)}`, {
+        method: 'DELETE',
+        token,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useArtifactOptionsQuery(
+  projectId: string | undefined,
+  types = 'design_element,test_case',
+  enabled = true
+) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ArtifactOptionsResponse, ApiError>({
+    queryKey: ['artifact-options', scopeKey, projectId, types],
+    enabled: Boolean(token && projectId && enabled),
+    queryFn: () =>
+      apiFetch<ArtifactOptionsResponse>(
+        `/projects/${encodeURIComponent(projectId!)}/artifacts/options?types=${encodeURIComponent(types)}`,
+        { token }
+      ),
+  });
+}
+
+export function useCreateRequirementMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<RequirementMutationResponse, ApiError, { phaseId: string; body: CreateRequirementRequest }>({
+    mutationFn: ({ phaseId, body }) =>
+      apiFetch<RequirementMutationResponse>(`/phases/${encodeURIComponent(phaseId)}/requirements`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useUpdateRequirementMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<RequirementMutationResponse, ApiError, { artifactId: string; body: UpdateRequirementRequest }>({
+    mutationFn: ({ artifactId, body }) =>
+      apiFetch<RequirementMutationResponse>(`/artifacts/${encodeURIComponent(artifactId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useCreateMilestoneMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<MilestoneMutationResponse, ApiError, { projectId: string; body: CreateMilestoneRequest }>({
+    mutationFn: ({ projectId, body }) =>
+      apiFetch<MilestoneMutationResponse>(`/projects/${encodeURIComponent(projectId)}/milestones`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+export function useUpdateMilestoneMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<MilestoneMutationResponse, ApiError, { milestoneId: string; body: UpdateMilestoneRequest }>({
+    mutationFn: ({ milestoneId, body }) =>
+      apiFetch<MilestoneMutationResponse>(`/milestones/${encodeURIComponent(milestoneId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidatePhaseCrud(qc),
   });
 }

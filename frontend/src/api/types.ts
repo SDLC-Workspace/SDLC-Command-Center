@@ -175,3 +175,22 @@ export type ReorderStructureResponse = Put200<'/api/v1/projects/{id}/structure/o
 export type CreateModuleDependencyRequest = PostJsonBody<'/api/v1/modules/{id}/dependencies'>;
 export type CreateModuleDependencyResponse = Post201<'/api/v1/modules/{id}/dependencies'>;
 export type DeleteModuleDependencyResponse = Delete200<'/api/v1/modules/{id}/dependencies'>;
+
+// Step 9B Part 2: Phase-tab CRUD
+export type CreateTaskRequest = PostJsonBody<'/api/v1/phases/{id}/tasks'>;
+export type TaskMutation9b2Response = Post201<'/api/v1/phases/{id}/tasks'>;
+export type UpdateTaskRequest = PatchJsonBody<'/api/v1/tasks/{id}'>;
+export type CreateCriterionRequest = PostJsonBody<'/api/v1/phases/{id}/criteria'>;
+export type CriterionMutation9b2Response = Post201<'/api/v1/phases/{id}/criteria'>;
+export type UpdateCriterionRequest = PatchJsonBody<'/api/v1/criteria/{id}'>;
+export type ReorderCriteriaRequest = PutJsonBody<'/api/v1/phases/{id}/criteria/order'>;
+export type ReorderCriteriaResponse = Put200<'/api/v1/phases/{id}/criteria/order'>;
+export type DeleteCriterionResponse = Delete200<'/api/v1/criteria/{id}'>;
+export type ArtifactOptionsResponse = Json200<'/api/v1/projects/{id}/artifacts/options'>;
+export type CreateRequirementRequest = PostJsonBody<'/api/v1/phases/{id}/requirements'>;
+export type RequirementMutationResponse = Post201<'/api/v1/phases/{id}/requirements'>;
+export type UpdateRequirementRequest = PatchJsonBody<'/api/v1/artifacts/{id}'>;
+export type CreateMilestoneRequest = PostJsonBody<'/api/v1/projects/{id}/milestones'>;
+export type MilestoneMutationResponse = Post201<'/api/v1/projects/{id}/milestones'>;
+export type UpdateMilestoneRequest = PatchJsonBody<'/api/v1/milestones/{id}'>;
+export type MilestoneItem = PhaseMilestonesResponse['items'][number];

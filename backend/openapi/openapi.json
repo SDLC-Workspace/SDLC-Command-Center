@@ -3543,6 +3543,10 @@
                           "title": {
                             "type": "string"
                           },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -3565,6 +3569,14 @@
                               "internal",
                               "shared"
                             ]
+                          },
+                          "assigneeId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "reviewerId": {
+                            "type": "string",
+                            "nullable": true
                           },
                           "assigneeName": {
                             "type": "string",
@@ -3704,6 +3716,266 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Create a task in a phase (status starts at to_do; visibility defaults internal)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "assigneeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "reviewerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "estHours": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000,
+                    "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "assigneeId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "completedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blockedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blocker": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "holdReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "estHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "actHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "to_do",
+                              "in_progress",
+                              "under_review",
+                              "blocked",
+                              "completed",
+                              "on_hold"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "status",
+                    "priority",
+                    "visibility",
+                    "assigneeName",
+                    "reviewerName",
+                    "startDate",
+                    "dueDate",
+                    "completedAt",
+                    "reviewOn",
+                    "blockedOn",
+                    "note",
+                    "blocker",
+                    "holdReason",
+                    "estHours",
+                    "actHours",
+                    "version",
+                    "dependencies",
+                    "isArchived"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/phases/{id}/criteria": {
@@ -3824,6 +4096,127 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Add an exit criterion to a phase (Admin or PM only; templates untouched)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "required": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "isMet": {
+                      "type": "boolean"
+                    },
+                    "metSource": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ],
+                      "nullable": true
+                    },
+                    "metByName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "metAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "evidenceNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "position",
+                    "text",
+                    "kind",
+                    "required",
+                    "isMet",
+                    "metSource",
+                    "metByName",
+                    "metAt",
+                    "evidenceNote",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/phases/{id}/milestones": {
@@ -3890,6 +4283,13 @@
                               "phase",
                               "project"
                             ]
+                          },
+                          "phaseInstanceId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
                           }
                         },
                         "required": [
@@ -5991,6 +6391,487 @@
             }
           }
         }
+      },
+      "patch": {
+        "summary": "Update a requirement artifact and its design element / test case links",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Must",
+                      "Should",
+                      "Could",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "acceptanceCriteria": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Active",
+                      "Draft",
+                      "Proposed",
+                      "Approved",
+                      "Deferred",
+                      "Deprecated"
+                    ],
+                    "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "designElementIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 50
+                  },
+                  "testCaseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 50
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "business_requirement",
+                        "nonfunctional_requirement",
+                        "requirement",
+                        "user_story",
+                        "stakeholder_input",
+                        "design_element",
+                        "implementation_item",
+                        "test_case",
+                        "test_run",
+                        "defect",
+                        "build",
+                        "pull_request",
+                        "release",
+                        "incident",
+                        "change_request",
+                        "document",
+                        "file",
+                        "link",
+                        "design_file"
+                      ]
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "uploaded",
+                        "generated",
+                        "integration"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "ownerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "phaseInstance": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "planning",
+                            "analysis",
+                            "design",
+                            "development",
+                            "testing",
+                            "deployment",
+                            "maintenance"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "phase"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "linksOut": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linkType": {
+                            "type": "string"
+                          },
+                          "artifact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "business_requirement",
+                                  "nonfunctional_requirement",
+                                  "requirement",
+                                  "user_story",
+                                  "stakeholder_input",
+                                  "design_element",
+                                  "implementation_item",
+                                  "test_case",
+                                  "test_run",
+                                  "defect",
+                                  "build",
+                                  "pull_request",
+                                  "release",
+                                  "incident",
+                                  "change_request",
+                                  "document",
+                                  "file",
+                                  "link",
+                                  "design_file"
+                                ]
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code",
+                              "type",
+                              "key",
+                              "title"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "linkType",
+                          "artifact"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "linksIn": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linkType": {
+                            "type": "string"
+                          },
+                          "artifact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "business_requirement",
+                                  "nonfunctional_requirement",
+                                  "requirement",
+                                  "user_story",
+                                  "stakeholder_input",
+                                  "design_element",
+                                  "implementation_item",
+                                  "test_case",
+                                  "test_run",
+                                  "defect",
+                                  "build",
+                                  "pull_request",
+                                  "release",
+                                  "incident",
+                                  "change_request",
+                                  "document",
+                                  "file",
+                                  "link",
+                                  "design_file"
+                                ]
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code",
+                              "type",
+                              "key",
+                              "title"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "linkType",
+                          "artifact"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "versions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "versionNo": {
+                            "type": "integer"
+                          },
+                          "versionLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "changeNote": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "effectiveDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionNo",
+                          "versionLabel",
+                          "kind",
+                          "changeNote",
+                          "effectiveDate",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "commentCount": {
+                      "type": "integer"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "type",
+                    "key",
+                    "title",
+                    "status",
+                    "priority",
+                    "severity",
+                    "visibility",
+                    "origin",
+                    "data",
+                    "ownerName",
+                    "module",
+                    "phaseInstance",
+                    "linksOut",
+                    "linksIn",
+                    "versions",
+                    "commentCount",
+                    "version",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/artifacts/{id}/versions/{n}": {
@@ -6866,6 +7747,10 @@
                     "title": {
                       "type": "string"
                     },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
                     "status": {
                       "type": "string",
                       "enum": [
@@ -6888,6 +7773,14 @@
                         "internal",
                         "shared"
                       ]
+                    },
+                    "assigneeId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerId": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "assigneeName": {
                       "type": "string",
@@ -14275,6 +15168,1470 @@
                     "deleted",
                     "fromModuleId",
                     "toModuleId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/{id}": {
+      "patch": {
+        "summary": "Edit or archive a task (status changes stay in PATCH /tasks/:id/status)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "assigneeId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "reviewerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "estHours": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10000,
+                    "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "to_do",
+                        "in_progress",
+                        "under_review",
+                        "blocked",
+                        "completed",
+                        "on_hold"
+                      ]
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "assigneeId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "assigneeName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "startDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "completedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "reviewOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blockedOn": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "blocker": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "holdReason": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "estHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "actHours": {
+                      "type": "number",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "dependencies": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "to_do",
+                              "in_progress",
+                              "under_review",
+                              "blocked",
+                              "completed",
+                              "on_hold"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "title",
+                          "status"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "title",
+                    "status",
+                    "priority",
+                    "visibility",
+                    "assigneeName",
+                    "reviewerName",
+                    "startDate",
+                    "dueDate",
+                    "completedAt",
+                    "reviewOn",
+                    "blockedOn",
+                    "note",
+                    "blocker",
+                    "holdReason",
+                    "estHours",
+                    "actHours",
+                    "version",
+                    "dependencies",
+                    "isArchived"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/criteria/{id}": {
+      "patch": {
+        "summary": "Update exit criterion text or required flag (Admin or PM only)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  "required": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "position": {
+                      "type": "integer"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ]
+                    },
+                    "required": {
+                      "type": "boolean"
+                    },
+                    "isMet": {
+                      "type": "boolean"
+                    },
+                    "metSource": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "approval",
+                        "derived"
+                      ],
+                      "nullable": true
+                    },
+                    "metByName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "metAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "evidenceNote": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "position",
+                    "text",
+                    "kind",
+                    "required",
+                    "isMet",
+                    "metSource",
+                    "metByName",
+                    "metAt",
+                    "evidenceNote",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove an exit criterion from a phase (Admin or PM only; templates untouched)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deletedId": {
+                      "type": "string"
+                    },
+                    "phaseInstanceId": {
+                      "type": "string"
+                    },
+                    "criteriaMet": {
+                      "type": "integer"
+                    },
+                    "criteriaTotal": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "deletedId",
+                    "phaseInstanceId",
+                    "criteriaMet",
+                    "criteriaTotal"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/phases/{id}/criteria/order": {
+      "put": {
+        "summary": "Reorder exit criteria on a phase (Admin or PM only)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "criterionIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "criterionIds"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "position": {
+                            "type": "integer"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "approval",
+                              "derived"
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "isMet": {
+                            "type": "boolean"
+                          },
+                          "metSource": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "approval",
+                              "derived"
+                            ],
+                            "nullable": true
+                          },
+                          "metByName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "metAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "evidenceNote": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "position",
+                          "text",
+                          "kind",
+                          "required",
+                          "isMet",
+                          "metSource",
+                          "metByName",
+                          "metAt",
+                          "evidenceNote",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "no_data",
+                        "no_shared_items"
+                      ],
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/artifacts/options": {
+      "get": {
+        "summary": "List scoped design elements and test cases for requirement linking",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "types",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "key": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "business_requirement",
+                              "nonfunctional_requirement",
+                              "requirement",
+                              "user_story",
+                              "stakeholder_input",
+                              "design_element",
+                              "implementation_item",
+                              "test_case",
+                              "test_run",
+                              "defect",
+                              "build",
+                              "pull_request",
+                              "release",
+                              "incident",
+                              "change_request",
+                              "document",
+                              "file",
+                              "link",
+                              "design_file"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "internal",
+                              "shared"
+                            ]
+                          },
+                          "moduleId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "moduleName": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "key",
+                          "type",
+                          "title",
+                          "visibility",
+                          "moduleId",
+                          "moduleName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/phases/{id}/requirements": {
+      "post": {
+        "summary": "Create a requirement artifact with auto REQ-n key and optional links",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Must",
+                      "Should",
+                      "Could",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "acceptanceCriteria": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "nullable": true
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "Active",
+                      "Draft",
+                      "Proposed",
+                      "Approved",
+                      "Deferred",
+                      "Deprecated"
+                    ],
+                    "nullable": true
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "designElementIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 50
+                  },
+                  "testCaseIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "title"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "business_requirement",
+                        "nonfunctional_requirement",
+                        "requirement",
+                        "user_story",
+                        "stakeholder_input",
+                        "design_element",
+                        "implementation_item",
+                        "test_case",
+                        "test_run",
+                        "defect",
+                        "build",
+                        "pull_request",
+                        "release",
+                        "incident",
+                        "change_request",
+                        "document",
+                        "file",
+                        "link",
+                        "design_file"
+                      ]
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "severity": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "origin": {
+                      "type": "string",
+                      "enum": [
+                        "manual",
+                        "uploaded",
+                        "generated",
+                        "integration"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "ownerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "module": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "name"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "phaseInstance": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "code": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "planning",
+                            "analysis",
+                            "design",
+                            "development",
+                            "testing",
+                            "deployment",
+                            "maintenance"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "code",
+                        "phase"
+                      ],
+                      "additionalProperties": false,
+                      "nullable": true
+                    },
+                    "linksOut": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linkType": {
+                            "type": "string"
+                          },
+                          "artifact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "business_requirement",
+                                  "nonfunctional_requirement",
+                                  "requirement",
+                                  "user_story",
+                                  "stakeholder_input",
+                                  "design_element",
+                                  "implementation_item",
+                                  "test_case",
+                                  "test_run",
+                                  "defect",
+                                  "build",
+                                  "pull_request",
+                                  "release",
+                                  "incident",
+                                  "change_request",
+                                  "document",
+                                  "file",
+                                  "link",
+                                  "design_file"
+                                ]
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code",
+                              "type",
+                              "key",
+                              "title"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "linkType",
+                          "artifact"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "linksIn": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "linkType": {
+                            "type": "string"
+                          },
+                          "artifact": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "code": {
+                                "type": "string",
+                                "nullable": true
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "business_requirement",
+                                  "nonfunctional_requirement",
+                                  "requirement",
+                                  "user_story",
+                                  "stakeholder_input",
+                                  "design_element",
+                                  "implementation_item",
+                                  "test_case",
+                                  "test_run",
+                                  "defect",
+                                  "build",
+                                  "pull_request",
+                                  "release",
+                                  "incident",
+                                  "change_request",
+                                  "document",
+                                  "file",
+                                  "link",
+                                  "design_file"
+                                ]
+                              },
+                              "key": {
+                                "type": "string"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "code",
+                              "type",
+                              "key",
+                              "title"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "linkType",
+                          "artifact"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "versions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "versionNo": {
+                            "type": "integer"
+                          },
+                          "versionLabel": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "changeNote": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "effectiveDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "versionNo",
+                          "versionLabel",
+                          "kind",
+                          "changeNote",
+                          "effectiveDate",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "commentCount": {
+                      "type": "integer"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "permissions": {
+                      "type": "object",
+                      "properties": {
+                        "canEdit": {
+                          "type": "boolean"
+                        },
+                        "canApprove": {
+                          "type": "boolean"
+                        },
+                        "canComment": {
+                          "type": "boolean"
+                        },
+                        "canCommentInternal": {
+                          "type": "boolean"
+                        },
+                        "canShare": {
+                          "type": "boolean"
+                        },
+                        "canViewInternal": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "canEdit",
+                        "canApprove",
+                        "canComment",
+                        "canCommentInternal",
+                        "canShare",
+                        "canViewInternal"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "type",
+                    "key",
+                    "title",
+                    "status",
+                    "priority",
+                    "severity",
+                    "visibility",
+                    "origin",
+                    "data",
+                    "ownerName",
+                    "module",
+                    "phaseInstance",
+                    "linksOut",
+                    "linksIn",
+                    "versions",
+                    "commentCount",
+                    "version",
+                    "permissions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/milestones": {
+      "post": {
+        "summary": "Add a milestone (project-level or linked to a phase)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "phaseInstanceId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "done",
+                      "missed"
+                    ]
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "dueDate"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "phaseInstanceId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "dueDate": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "missed"
+                      ]
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "phase",
+                        "project"
+                      ]
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "phaseInstanceId",
+                    "code",
+                    "title",
+                    "dueDate",
+                    "status",
+                    "visibility",
+                    "scope",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/milestones/{id}": {
+      "patch": {
+        "summary": "Edit a milestone (title, due date, optional phase, status, visibility)",
+        "tags": [
+          "Phase CRUD"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "dueDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  "phaseInstanceId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "done",
+                      "missed"
+                    ]
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "internal",
+                      "shared"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "phaseInstanceId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "dueDate": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "done",
+                        "missed"
+                      ]
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "internal",
+                        "shared"
+                      ]
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "phase",
+                        "project"
+                      ]
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "phaseInstanceId",
+                    "code",
+                    "title",
+                    "dueDate",
+                    "status",
+                    "visibility",
+                    "scope",
+                    "version"
                   ],
                   "additionalProperties": false
                 }

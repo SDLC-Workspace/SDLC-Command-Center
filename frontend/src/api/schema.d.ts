@@ -1293,11 +1293,14 @@ export interface paths {
                                 id: string;
                                 code: string | null;
                                 title: string;
+                                description?: string | null;
                                 /** @enum {string} */
                                 status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
                                 priority: string | null;
                                 /** @enum {string} */
                                 visibility: "internal" | "shared";
+                                assigneeId?: string | null;
+                                reviewerId?: string | null;
                                 assigneeName: string | null;
                                 reviewerName: string | null;
                                 startDate: string | null;
@@ -1328,7 +1331,80 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Create a task in a phase (status starts at to_do; visibility defaults internal) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        description?: string | null;
+                        /** Format: uuid */
+                        assigneeId?: string | null;
+                        /** Format: uuid */
+                        reviewerId?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                        startDate?: string | null;
+                        dueDate?: string | null;
+                        estHours?: number | null;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            title: string;
+                            description?: string | null;
+                            /** @enum {string} */
+                            status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            priority: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            assigneeId?: string | null;
+                            reviewerId?: string | null;
+                            assigneeName: string | null;
+                            reviewerName: string | null;
+                            startDate: string | null;
+                            dueDate: string | null;
+                            completedAt: string | null;
+                            reviewOn: string | null;
+                            blockedOn: string | null;
+                            note: string | null;
+                            blocker: string | null;
+                            holdReason: string | null;
+                            estHours: number | null;
+                            actHours: number | null;
+                            version: number;
+                            dependencies: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            }[];
+                            isArchived: boolean;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1385,7 +1461,51 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Add an exit criterion to a phase (Admin or PM only; templates untouched) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text: string;
+                        required?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            position: number;
+                            text: string;
+                            /** @enum {string} */
+                            kind: "manual" | "approval" | "derived";
+                            required: boolean;
+                            isMet: boolean;
+                            /** @enum {string|null} */
+                            metSource: "manual" | "approval" | "derived" | null;
+                            metByName: string | null;
+                            metAt: string | null;
+                            evidenceNote: string | null;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1429,6 +1549,8 @@ export interface paths {
                                 visibility: "internal" | "shared";
                                 /** @enum {string} */
                                 scope: "phase" | "project";
+                                phaseInstanceId?: string | null;
+                                version?: number;
                             }[];
                             timeline: {
                                 /** @enum {string} */
@@ -2281,7 +2403,117 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update a requirement artifact and its design element / test case links */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        description?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Must" | "Should" | "Could" | "High" | "Medium" | "Low" | null;
+                        acceptanceCriteria?: string | null;
+                        source?: string | null;
+                        /** @enum {string|null} */
+                        status?: "Active" | "Draft" | "Proposed" | "Approved" | "Deferred" | "Deprecated" | null;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        designElementIds?: string[];
+                        testCaseIds?: string[];
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                            key: string;
+                            title: string;
+                            status: string | null;
+                            priority: string | null;
+                            severity: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            /** @enum {string} */
+                            origin: "manual" | "uploaded" | "generated" | "integration";
+                            data: {
+                                [key: string]: unknown;
+                            };
+                            ownerName: string | null;
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                            } | null;
+                            phaseInstance: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            } | null;
+                            linksOut: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            linksIn: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            versions: {
+                                id: string;
+                                versionNo: number;
+                                versionLabel: string | null;
+                                kind: string;
+                                changeNote: string | null;
+                                effectiveDate: string | null;
+                                createdAt: string | null;
+                            }[];
+                            commentCount: number;
+                            version: number;
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/v1/artifacts/{id}/versions/{n}": {
@@ -2603,11 +2835,14 @@ export interface paths {
                             id: string;
                             code: string | null;
                             title: string;
+                            description?: string | null;
                             /** @enum {string} */
                             status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
                             priority: string | null;
                             /** @enum {string} */
                             visibility: "internal" | "shared";
+                            assigneeId?: string | null;
+                            reviewerId?: string | null;
                             assigneeName: string | null;
                             reviewerName: string | null;
                             startDate: string | null;
@@ -5724,6 +5959,557 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit or archive a task (status changes stay in PATCH /tasks/:id/status) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        description?: string | null;
+                        /** Format: uuid */
+                        assigneeId?: string | null;
+                        /** Format: uuid */
+                        reviewerId?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                        startDate?: string | null;
+                        dueDate?: string | null;
+                        estHours?: number | null;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        archived?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            title: string;
+                            description?: string | null;
+                            /** @enum {string} */
+                            status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            priority: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            assigneeId?: string | null;
+                            reviewerId?: string | null;
+                            assigneeName: string | null;
+                            reviewerName: string | null;
+                            startDate: string | null;
+                            dueDate: string | null;
+                            completedAt: string | null;
+                            reviewOn: string | null;
+                            blockedOn: string | null;
+                            note: string | null;
+                            blocker: string | null;
+                            holdReason: string | null;
+                            estHours: number | null;
+                            actHours: number | null;
+                            version: number;
+                            dependencies: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                /** @enum {string} */
+                                status: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                            }[];
+                            isArchived: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/criteria/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove an exit criterion from a phase (Admin or PM only; templates untouched) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            deletedId: string;
+                            phaseInstanceId: string;
+                            criteriaMet: number;
+                            criteriaTotal: number;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Update exit criterion text or required flag (Admin or PM only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        text?: string;
+                        required?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            position: number;
+                            text: string;
+                            /** @enum {string} */
+                            kind: "manual" | "approval" | "derived";
+                            required: boolean;
+                            isMet: boolean;
+                            /** @enum {string|null} */
+                            metSource: "manual" | "approval" | "derived" | null;
+                            metByName: string | null;
+                            metAt: string | null;
+                            evidenceNote: string | null;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/phases/{id}/criteria/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder exit criteria on a phase (Admin or PM only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        criterionIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                position: number;
+                                text: string;
+                                /** @enum {string} */
+                                kind: "manual" | "approval" | "derived";
+                                required: boolean;
+                                isMet: boolean;
+                                /** @enum {string|null} */
+                                metSource: "manual" | "approval" | "derived" | null;
+                                metByName: string | null;
+                                metAt: string | null;
+                                evidenceNote: string | null;
+                                version: number;
+                            }[];
+                            /** @enum {string|null} */
+                            reason: "no_data" | "no_shared_items" | null;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/artifacts/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List scoped design elements and test cases for requirement linking */
+        get: {
+            parameters: {
+                query?: {
+                    types?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                key: string;
+                                /** @enum {string} */
+                                type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                title: string;
+                                /** @enum {string} */
+                                visibility: "internal" | "shared";
+                                moduleId: string | null;
+                                moduleName: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/phases/{id}/requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a requirement artifact with auto REQ-n key and optional links */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        description?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Must" | "Should" | "Could" | "High" | "Medium" | "Low" | null;
+                        acceptanceCriteria?: string | null;
+                        source?: string | null;
+                        /** @enum {string|null} */
+                        status?: "Active" | "Draft" | "Proposed" | "Approved" | "Deferred" | "Deprecated" | null;
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        designElementIds?: string[];
+                        testCaseIds?: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            /** @enum {string} */
+                            type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                            key: string;
+                            title: string;
+                            status: string | null;
+                            priority: string | null;
+                            severity: string | null;
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            /** @enum {string} */
+                            origin: "manual" | "uploaded" | "generated" | "integration";
+                            data: {
+                                [key: string]: unknown;
+                            };
+                            ownerName: string | null;
+                            module: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                            } | null;
+                            phaseInstance: {
+                                id: string;
+                                code: string | null;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            } | null;
+                            linksOut: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            linksIn: {
+                                linkType: string;
+                                artifact: {
+                                    id: string;
+                                    code: string | null;
+                                    /** @enum {string} */
+                                    type: "business_requirement" | "nonfunctional_requirement" | "requirement" | "user_story" | "stakeholder_input" | "design_element" | "implementation_item" | "test_case" | "test_run" | "defect" | "build" | "pull_request" | "release" | "incident" | "change_request" | "document" | "file" | "link" | "design_file";
+                                    key: string;
+                                    title: string;
+                                };
+                            }[];
+                            versions: {
+                                id: string;
+                                versionNo: number;
+                                versionLabel: string | null;
+                                kind: string;
+                                changeNote: string | null;
+                                effectiveDate: string | null;
+                                createdAt: string | null;
+                            }[];
+                            commentCount: number;
+                            version: number;
+                            permissions: {
+                                canEdit: boolean;
+                                canApprove: boolean;
+                                canComment: boolean;
+                                canCommentInternal: boolean;
+                                canShare: boolean;
+                                canViewInternal: boolean;
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a milestone (project-level or linked to a phase) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title: string;
+                        dueDate: string;
+                        /** Format: uuid */
+                        phaseInstanceId?: string | null;
+                        /** @enum {string} */
+                        status?: "open" | "done" | "missed";
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            phaseInstanceId: string | null;
+                            code: string | null;
+                            title: string;
+                            dueDate: string;
+                            /** @enum {string} */
+                            status: "open" | "done" | "missed";
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            /** @enum {string} */
+                            scope: "phase" | "project";
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/milestones/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a milestone (title, due date, optional phase, status, visibility) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        title?: string;
+                        dueDate?: string;
+                        /** Format: uuid */
+                        phaseInstanceId?: string | null;
+                        /** @enum {string} */
+                        status?: "open" | "done" | "missed";
+                        /** @enum {string} */
+                        visibility?: "internal" | "shared";
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            phaseInstanceId: string | null;
+                            code: string | null;
+                            title: string;
+                            dueDate: string;
+                            /** @enum {string} */
+                            status: "open" | "done" | "missed";
+                            /** @enum {string} */
+                            visibility: "internal" | "shared";
+                            /** @enum {string} */
+                            scope: "phase" | "project";
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
         trace?: never;
     };
 }

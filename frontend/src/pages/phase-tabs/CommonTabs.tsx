@@ -1,23 +1,28 @@
 import { Fragment, useState } from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { Check, ChevronDown, ChevronRight, Clock, Lock, Plus, TriangleAlert } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, ChevronDown, ChevronRight, Clock, Lock, Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import {
   useArtifactDetailQuery,
   useArtifactVersionQuery,
   useCreateArtifactVersionMutation,
   useDecideApprovalMutation,
+  useDeleteCriterionMutation,
   usePhaseApprovalsQuery,
   usePhaseCriteriaQuery,
   usePhaseDocumentsQuery,
   usePhaseHistoryQuery,
   usePhaseTasksQuery,
+  useReorderCriteriaMutation,
   useRequestApprovalMutation,
   useToggleCriterionMutation,
+  useUpdateTaskMutation,
   useUpdateTaskStatusMutation,
   useWithdrawApprovalMutation,
 } from '../../api/queries';
 import type { ApprovalItemDto, CriterionItem, ModuleOverviewResponse, PhaseDetailResponse, TaskItem } from '../../api/types';
 import { CommentThreadPanel } from '../../components/CommentThreadPanel';
+import { CriterionDialog, TaskDialog } from '../../components/structure/PhaseCrudDialogs';
+import { ArchiveConfirmDialog } from '../../components/structure/StructureDialogs';
 import {
   Button,
   CompactDocumentCard,
@@ -183,21 +188,30 @@ export function PhaseOverviewTab({
 }
 
 export function TasksTab({
+  projectId,
   phaseId,
   demoDate,
   canEdit,
+  canShare = false,
 }: {
+  projectId: string;
   phaseId: string;
   demoDate: string;
   canEdit: boolean;
+  canShare?: boolean;
 }) {
   const query = usePhaseTasksQuery(phaseId);
   const updateTask = useUpdateTaskStatusMutation(phaseId);
+  const updateTaskDetails = useUpdateTaskMutation();
   const { showToast } = useToast();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<TaskItem | null>(null);
+  const [archiveTarget, setArchiveTarget] = useState<TaskItem | null>(null);
+  const [archiveErr, setArchiveErr] = useState<string | null>(null);
   const [pendingDialog, setPendingDialog] = useState<{
     task: TaskItem;
     toStatus: WorkStatus;
@@ -316,20 +330,55 @@ export function TasksTab({
     void submitStatus(task, next);
   };
 
+  const handleConfirmArchiveTask = () => {
+    if (!archiveTarget) return;
+    setArchiveErr(null);
+    updateTaskDetails.mutate(
+      { taskId: archiveTarget.id, body: { archived: true, version: archiveTarget.version } },
+      {
+        onSuccess: () => {
+          showToast(`Archived ${archiveTarget.code ?? archiveTarget.title}.`, 'success');
+          setArchiveTarget(null);
+        },
+        onError: (err) => {
+          if (err.status === 409) {
+            setArchiveTarget(null);
+            setConflictOpen(true);
+            return;
+          }
+          setArchiveErr(err.message);
+        },
+      }
+    );
+  };
+
   if (query.isLoading && !query.data) return <SkeletonCard rows={5} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
 
   const items = query.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <EmptyState
-        title={`No ${LABELS.tasksTab.toLowerCase()} visible.`}
-        description={
-          query.data?.reason === 'no_shared_items'
-            ? LABELS.noSharedItemsReason
-            : `No ${LABELS.tasksTab.toLowerCase()} have been recorded for this phase yet.`
-        }
-      />
+      <>
+        <EmptyState
+          title={`No ${LABELS.tasksTab.toLowerCase()} visible.`}
+          description={
+            query.data?.reason === 'no_shared_items'
+              ? LABELS.noSharedItemsReason
+              : `No ${LABELS.tasksTab.toLowerCase()} have been recorded for this phase yet.`
+          }
+          actionLabel={canEdit ? 'Add task' : undefined}
+          onAction={canEdit ? () => setCreateOpen(true) : undefined}
+        />
+        {canEdit && (
+          <TaskDialog
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+            projectId={projectId}
+            phaseId={phaseId}
+            canShare={canShare}
+          />
+        )}
+      </>
     );
   }
 
@@ -373,8 +422,7 @@ export function TasksTab({
             <Button
               variant="primary"
               leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
-              tooltip={LABELS.writeDisabledTooltip}
-              aria-disabled="true"
+              onClick={() => setCreateOpen(true)}
             >
               Add task
             </Button>
@@ -462,6 +510,7 @@ export function TasksTab({
                             {t.blockedOn && <span>Blocked on: <strong className="text-ink">{formatShortDate(t.blockedOn)}</strong></span>}
                             <VisibilityChip visibility={t.visibility} />
                           </div>
+                          {t.description && <p className="text-ink">{t.description}</p>}
                           {t.note && <p className="text-ink"><strong>Note:</strong> {t.note}</p>}
                           {t.blocker && <p className="text-danger-text"><strong>Blocker:</strong> {t.blocker}</p>}
                           {t.holdReason && <p className="text-warning-text"><strong>Hold reason:</strong> {t.holdReason}</p>}
@@ -475,6 +524,29 @@ export function TasksTab({
                                   tone={d.status === 'completed' ? 'neutral' : 'warning'}
                                 />
                               ))}
+                            </div>
+                          )}
+                          {canEdit && (
+                            <div className="flex flex-wrap items-center gap-[8px] pt-[4px]">
+                              <Button
+                                variant="secondary"
+                                size="s"
+                                leadingIcon={<Pencil size={14} strokeWidth={1.5} aria-hidden="true" />}
+                                onClick={() => setEditTarget(t)}
+                              >
+                                Edit task
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="s"
+                                leadingIcon={<Trash2 size={14} strokeWidth={1.5} aria-hidden="true" />}
+                                onClick={() => {
+                                  setArchiveErr(null);
+                                  setArchiveTarget(t);
+                                }}
+                              >
+                                Archive task
+                              </Button>
                             </div>
                           )}
                         </div>
@@ -572,6 +644,44 @@ export function TasksTab({
         </ul>
       </ModalDialog>
 
+      {canEdit && (
+        <>
+          <TaskDialog
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+            projectId={projectId}
+            phaseId={phaseId}
+            canShare={canShare}
+            onConflict={() => setConflictOpen(true)}
+          />
+          <TaskDialog
+            open={Boolean(editTarget)}
+            onOpenChange={(open) => {
+              if (!open) setEditTarget(null);
+            }}
+            projectId={projectId}
+            phaseId={phaseId}
+            canShare={canShare}
+            target={editTarget}
+            onConflict={() => setConflictOpen(true)}
+          />
+          <ArchiveConfirmDialog
+            open={Boolean(archiveTarget)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setArchiveTarget(null);
+                setArchiveErr(null);
+              }
+            }}
+            title={`Archive "${archiveTarget?.title ?? 'task'}"?`}
+            description="Archived tasks leave default task lists, roll-ups, and overdue counts."
+            pending={updateTaskDetails.isPending}
+            error={archiveErr}
+            onConfirm={handleConfirmArchiveTask}
+          />
+        </>
+      )}
+
       <ConflictDialog
         open={conflictOpen}
         onOpenChange={setConflictOpen}
@@ -588,15 +698,23 @@ export function ExitCriteriaTab({
   phaseId,
   phaseStatus,
   canEdit,
+  canCustomize = false,
 }: {
   phaseId: string;
   phaseStatus: WorkStatus;
   canEdit: boolean;
+  canCustomize?: boolean;
 }) {
   const query = usePhaseCriteriaQuery(phaseId);
   const toggleMut = useToggleCriterionMutation(phaseId);
+  const reorderMut = useReorderCriteriaMutation();
+  const deleteMut = useDeleteCriterionMutation();
   const { showToast } = useToast();
   const [conflictOpen, setConflictOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<CriterionItem | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<CriterionItem | null>(null);
+  const [removeErr, setRemoveErr] = useState<string | null>(null);
 
   const handleToggle = async (c: CriterionItem, nextMet: boolean) => {
     try {
@@ -614,16 +732,53 @@ export function ExitCriteriaTab({
     }
   };
 
+  const handleMove = (itemsList: CriterionItem[], idx: number, dir: -1 | 1) => {
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= itemsList.length) return;
+    const ids = itemsList.map((c) => c.id);
+    const [moved] = ids.splice(idx, 1);
+    ids.splice(nextIdx, 0, moved);
+    reorderMut.mutate(
+      { phaseId, body: { criterionIds: ids } },
+      {
+        onSuccess: () => showToast('Exit criteria order updated.', 'success'),
+        onError: (err) => showToast(err.message, 'error'),
+      }
+    );
+  };
+
+  const handleConfirmRemove = () => {
+    if (!removeTarget) return;
+    setRemoveErr(null);
+    deleteMut.mutate(
+      { criterionId: removeTarget.id },
+      {
+        onSuccess: () => {
+          showToast('Exit criterion removed.', 'success');
+          setRemoveTarget(null);
+        },
+        onError: (err) => setRemoveErr(err.message),
+      }
+    );
+  };
+
   if (query.isLoading && !query.data) return <SkeletonCard rows={4} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
 
   const items = query.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <EmptyState
-        title="No exit criteria recorded."
-        description="Exit criteria define the conditions required before phase approval."
-      />
+      <>
+        <EmptyState
+          title="No exit criteria recorded."
+          description="Exit criteria define the conditions required before phase approval."
+          actionLabel={canCustomize ? 'Add criterion' : undefined}
+          onAction={canCustomize ? () => setCreateOpen(true) : undefined}
+        />
+        {canCustomize && (
+          <CriterionDialog open={createOpen} onOpenChange={setCreateOpen} phaseId={phaseId} />
+        )}
+      </>
     );
   }
 
@@ -638,8 +793,8 @@ export function ExitCriteriaTab({
           </div>
           <div className="flex shrink-0 items-center gap-[12px]">
             {!canEdit && <span className="font-ui-12 text-secondary">Only project managers and phase owners can edit.</span>}
-            {canEdit && (
-              <Button variant="secondary" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
+            {canCustomize && (
+              <Button variant="secondary" size="s" onClick={() => setCreateOpen(true)}>
                 Add criterion
               </Button>
             )}
@@ -647,7 +802,7 @@ export function ExitCriteriaTab({
         </div>
 
         <div className="flex flex-col divide-y divide-border">
-          {items.map((c) => {
+          {items.map((c, idx) => {
             const isManual = c.kind === 'manual';
             const lockedByPhase = phaseStatus === 'completed' && c.isMet;
             const disabled = !canEdit || !isManual || lockedByPhase || toggleMut.isPending;
@@ -706,16 +861,88 @@ export function ExitCriteriaTab({
                       : `Met ${formatShortDate(c.metAt)}`
                     : 'Not met'}
                 </span>
-                {canEdit && (
-                  <Button variant="ghost" size="s" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                    {isManual ? (c.isMet ? 'Update' : 'Override') : 'Override'}
-                  </Button>
+                {canCustomize && (
+                  <div className="flex shrink-0 items-center gap-[4px]">
+                    <button
+                      type="button"
+                      aria-label={`Move up: ${c.text}`}
+                      disabled={idx === 0 || reorderMut.isPending}
+                      onClick={() => handleMove(items, idx, -1)}
+                      className="inline-flex size-[32px] items-center justify-center rounded-control text-ink hover:bg-hover disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      <ArrowUp size={15} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move down: ${c.text}`}
+                      disabled={idx === items.length - 1 || reorderMut.isPending}
+                      onClick={() => handleMove(items, idx, 1)}
+                      className="inline-flex size-[32px] items-center justify-center rounded-control text-ink hover:bg-hover disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      <ArrowDown size={15} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Edit criterion: ${c.text}`}
+                      onClick={() => setEditTarget(c)}
+                      className="inline-flex size-[32px] items-center justify-center rounded-control text-ink hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      <Pencil size={15} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove criterion: ${c.text}`}
+                      onClick={() => {
+                        setRemoveErr(null);
+                        setRemoveTarget(c);
+                      }}
+                      className="inline-flex size-[32px] items-center justify-center rounded-control text-danger-text hover:bg-danger-tint focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                    >
+                      <Trash2 size={15} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
               </div>
             );
           })}
         </div>
       </SurfaceCard>
+
+      {canCustomize && (
+        <>
+          <CriterionDialog
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+            phaseId={phaseId}
+            onConflict={() => setConflictOpen(true)}
+          />
+          <CriterionDialog
+            open={Boolean(editTarget)}
+            onOpenChange={(open) => {
+              if (!open) setEditTarget(null);
+            }}
+            phaseId={phaseId}
+            target={editTarget}
+            onConflict={() => setConflictOpen(true)}
+          />
+          <ArchiveConfirmDialog
+            open={Boolean(removeTarget)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setRemoveTarget(null);
+                setRemoveErr(null);
+              }
+            }}
+            title="Remove exit criterion?"
+            description={`Remove "${removeTarget?.text ?? ''}" from this phase. Project-level default templates remain untouched.`}
+            confirmLabel="Remove"
+            note={null}
+            pending={deleteMut.isPending}
+            error={removeErr}
+            onConfirm={handleConfirmRemove}
+          />
+        </>
+      )}
 
       <ConflictDialog
         open={conflictOpen}

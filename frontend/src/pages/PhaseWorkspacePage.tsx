@@ -155,6 +155,7 @@ export function PhaseWorkspacePage() {
   }));
 
   const canEdit = !isClientView && phaseDetail.permissions.canEdit;
+  const canShare = !isClientView && phaseDetail.permissions.canShare;
   const isPmOrAdmin = Boolean(me?.isPlatformAdmin && !me.actingAs) || me?.memberships.some((m) => m.projectCode === projectCode && m.role === 'project_manager');
   const isApprovalPhase = ['planning', 'analysis', 'design', 'testing', 'deployment'].includes(activePhase);
   const unmetBeforeRequest = phaseDetail.criteriaRequiredNonApprovalUnmet;
@@ -266,10 +267,25 @@ export function PhaseWorkspacePage() {
           />
         );
       case 'tasks':
-        return <TasksTab phaseId={phaseDetail.id} demoDate={modData.demoDate} canEdit={canEdit} />;
+        return (
+          <TasksTab
+            projectId={projectCode}
+            phaseId={phaseDetail.id}
+            demoDate={modData.demoDate}
+            canEdit={canEdit}
+            canShare={canShare}
+          />
+        );
       case 'criteria':
       case 'checklist':
-        return <ExitCriteriaTab phaseId={phaseDetail.id} phaseStatus={phaseDetail.status} canEdit={canEdit} />;
+        return (
+          <ExitCriteriaTab
+            phaseId={phaseDetail.id}
+            phaseStatus={phaseDetail.status}
+            canEdit={canEdit}
+            canCustomize={canShare}
+          />
+        );
       case 'discussion':
         return (
           <DiscussionTab
@@ -295,7 +311,14 @@ export function PhaseWorkspacePage() {
       case 'scope':
         return <DocumentsTab phaseId={phaseDetail.id} title="Scope and goals documents" canEdit={canEdit} />;
       case 'timeline':
-        return <TimelineTab phaseId={phaseDetail.id} />;
+        return (
+          <TimelineTab
+            projectId={projectCode}
+            phaseId={phaseDetail.id}
+            canEdit={canEdit}
+            canShare={canShare}
+          />
+        );
       case 'budget':
         return <BudgetTab projectId={projectCode} />;
       case 'feasibility':
@@ -311,11 +334,13 @@ export function PhaseWorkspacePage() {
       case 'requirements':
         return (
           <ArtifactRegisterTab
+            projectId={projectCode}
             phaseId={phaseDetail.id}
             artifactType="requirement"
             label="Requirements"
             singularLabel="requirement"
             canEdit={canEdit}
+            canShare={canShare}
           />
         );
       case 'srs':

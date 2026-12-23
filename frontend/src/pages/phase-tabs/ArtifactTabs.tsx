@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Lock, Plus } from 'lucide-react';
+import { Lock, Pencil, Plus } from 'lucide-react';
 import {
   useArtifactDetailQuery,
   useArtifactVersionQuery,
@@ -12,10 +12,17 @@ import {
   useProjectMeetingsQuery,
   useProjectMembersQuery,
 } from '../../api/queries';
+import type { MilestoneItem } from '../../api/types';
 import { CommentThreadPanel } from '../../components/CommentThreadPanel';
+import {
+  MilestoneDialog,
+  RequirementDialog,
+  RequirementEditForm,
+} from '../../components/structure/PhaseCrudDialogs';
 import {
   AvatarGroup,
   Button,
+  ConflictDialog,
   CoverageChip,
   EmptyState,
   ErrorState,
@@ -47,19 +54,23 @@ import { formatShortDate } from '../../lib/format';
  * Design elements, PRs, Test cases, Defects, Releases, Incidents, Change requests).
  */
 export function ArtifactRegisterTab({
+  projectId,
   phaseId,
   artifactType,
   label,
   singularLabel,
   canEdit,
+  canShare = false,
   emptyTitle,
   emptyDescription,
 }: {
+  projectId?: string;
   phaseId: string;
   artifactType: string;
   label: string;
   singularLabel: string;
   canEdit: boolean;
+  canShare?: boolean;
   emptyTitle?: string;
   emptyDescription?: string;
 }) {
@@ -69,6 +80,12 @@ export function ArtifactRegisterTab({
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [drawerTab, setDrawerTab] = useState<'details' | 'comments'>('details');
+  const [createReqOpen, setCreateReqOpen] = useState(false);
+  const [reqSaving, setReqSaving] = useState(false);
+  const [conflictOpen, setConflictOpen] = useState(false);
+
+  const isReqRegister = artifactType === 'requirement' && Boolean(projectId);
+  const reqFormId = 'requirement-slideover-edit-form';
 
   const detailQuery = useArtifactDetailQuery(selectedId ?? undefined, Boolean(selectedId));
   const firstVerNo = detailQuery.data?.versions[0]?.versionNo;
@@ -80,14 +97,27 @@ export function ArtifactRegisterTab({
   const items = query.data?.items ?? [];
   if (items.length === 0) {
     return (
-      <EmptyState
-        title={emptyTitle ?? `No ${label.toLowerCase()} recorded.`}
-        description={
-          query.data?.reason === 'no_shared_items'
-            ? LABELS.noSharedItemsReason
-            : emptyDescription ?? `No ${label.toLowerCase()} have been recorded for this phase yet.`
-        }
-      />
+      <>
+        <EmptyState
+          title={emptyTitle ?? `No ${label.toLowerCase()} recorded.`}
+          description={
+            query.data?.reason === 'no_shared_items'
+              ? LABELS.noSharedItemsReason
+              : emptyDescription ?? `No ${label.toLowerCase()} have been recorded for this phase yet.`
+          }
+          actionLabel={canEdit && isReqRegister && projectId ? `Add ${singularLabel}` : undefined}
+          onAction={canEdit && isReqRegister && projectId ? () => setCreateReqOpen(true) : undefined}
+        />
+        {canEdit && isReqRegister && projectId && (
+          <RequirementDialog
+            open={createReqOpen}
+            onOpenChange={setCreateReqOpen}
+            projectId={projectId}
+            phaseId={phaseId}
+            canShare={canShare}
+          />
+        )}
+      </>
     );
   }
 
@@ -146,14 +176,24 @@ export function ArtifactRegisterTab({
             {filtered.length} {label.toLowerCase()}
           </span>
           {canEdit && (
-            <Button
-              variant="primary"
-              leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
-              tooltip={LABELS.writeDisabledTooltip}
-              aria-disabled="true"
-            >
-              Add {singularLabel}
-            </Button>
+            isReqRegister && projectId ? (
+              <Button
+                variant="primary"
+                leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+                onClick={() => setCreateReqOpen(true)}
+              >
+                Add {singularLabel}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+                tooltip={LABELS.writeDisabledTooltip}
+                aria-disabled="true"
+              >
+                Add {singularLabel}
+              </Button>
+            )
           )}
         </div>
 
@@ -230,9 +270,15 @@ export function ArtifactRegisterTab({
               Close
             </Button>
             {canEdit && drawerTab === 'details' && (
-              <Button variant="primary" disabled tooltip={LABELS.writeDisabledTooltip}>
-                Save
-              </Button>
+              isReqRegister && detail?.type === 'requirement' ? (
+                <Button variant="primary" type="submit" form={reqFormId} disabled={reqSaving}>
+                  {reqSaving ? 'Saving...' : 'Save'}
+                </Button>
+              ) : (
+                <Button variant="primary" disabled tooltip={LABELS.writeDisabledTooltip}>
+                  Save
+                </Button>
+              )
             )}
           </>
         }
@@ -264,7 +310,20 @@ export function ArtifactRegisterTab({
                   label: 'Details',
                   content: (
                     <div className="flex flex-col gap-[var(--space-24)]">
-                      {Object.keys(detail.data).length > 0 && (
+                      {canEdit && isReqRegister && projectId && detail.type === 'requirement' ? (
+                        <RequirementEditForm
+                          key={`${detail.id}:${detail.version}`}
+                          formId={reqFormId}
+                          projectId={projectId}
+                          detail={detail}
+                          canShare={canShare}
+                          onPendingChange={setReqSaving}
+                          onConflict={() => {
+                            setSelectedId(null);
+                            setConflictOpen(true);
+                          }}
+                        />
+                      ) : Object.keys(detail.data).length > 0 ? (
                         <div className="flex flex-col gap-[var(--space-8)]">
                           <span className="font-ui-12 uppercase tracking-[0.04em] text-secondary">Details</span>
                           <dl className="flex flex-col divide-y divide-border rounded-control border border-solid border-border bg-section px-[12px]">
@@ -279,7 +338,7 @@ export function ArtifactRegisterTab({
                               ))}
                           </dl>
                         </div>
-                      )}
+                      ) : null}
 
                       {verQuery.data?.contentMarkdown && (
                         <div className="flex flex-col gap-[var(--space-8)]">
@@ -348,6 +407,26 @@ export function ArtifactRegisterTab({
           </div>
         ) : null}
       </SlideOver>
+
+      {canEdit && isReqRegister && projectId && (
+        <RequirementDialog
+          open={createReqOpen}
+          onOpenChange={setCreateReqOpen}
+          projectId={projectId}
+          phaseId={phaseId}
+          canShare={canShare}
+        />
+      )}
+
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void query.refetch();
+          if (selectedId) void detailQuery.refetch();
+        }}
+      />
     </>
   );
 }
@@ -515,67 +594,170 @@ export function CoverageMatrixTab({
   );
 }
 
-export function TimelineTab({ phaseId }: { phaseId: string }) {
+export function TimelineTab({
+  projectId,
+  phaseId,
+  canEdit = false,
+  canShare = false,
+}: {
+  projectId?: string;
+  phaseId: string;
+  canEdit?: boolean;
+  canShare?: boolean;
+}) {
   const query = usePhaseMilestonesQuery(phaseId);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [editTarget, setEditTarget] = useState<MilestoneItem | null>(null);
+  const [conflictOpen, setConflictOpen] = useState(false);
 
   if (query.isLoading && !query.data) return <SkeletonCard rows={5} />;
   if (query.isError) return <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />;
 
   const items = query.data?.items ?? [];
   const timeline = query.data?.timeline ?? [];
+  const canAdd = canEdit && Boolean(projectId);
 
   if (items.length === 0 && timeline.length === 0) {
     return (
-      <EmptyState
-        title="No timeline events recorded."
-        description="Milestones, planned dates, and releases will appear here."
-      />
+      <>
+        <EmptyState
+          title="No timeline events recorded."
+          description="Milestones, planned dates, and releases will appear here."
+          actionLabel={canAdd && projectId ? 'Add milestone' : undefined}
+          onAction={canAdd && projectId ? () => setCreateOpen(true) : undefined}
+        />
+        {canAdd && projectId && (
+          <MilestoneDialog
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+            projectId={projectId}
+            defaultPhaseId={phaseId}
+            canManageProjectScope={canShare}
+            canShare={canShare}
+          />
+        )}
+      </>
     );
   }
 
   return (
-    <div className="flex flex-col gap-[var(--space-24)]">
-      {items.length > 0 && (
-        <SurfaceCard title="Milestones" padding="md">
-          <div className="flex flex-col gap-[var(--space-8)]">
-            {items.map((m) => (
-              <MilestoneRow key={m.id} date={m.dueDate} title={m.title} status={m.status} scope={m.scope} />
-            ))}
-          </div>
+    <>
+      <div className="flex flex-col gap-[var(--space-24)]">
+        <SurfaceCard
+          title="Milestones"
+          padding="md"
+          action={
+            canAdd ? (
+              <Button
+                variant="secondary"
+                size="s"
+                leadingIcon={<Plus size={14} strokeWidth={1.5} aria-hidden="true" />}
+                onClick={() => setCreateOpen(true)}
+              >
+                Add milestone
+              </Button>
+            ) : undefined
+          }
+        >
+          {items.length === 0 ? (
+            <p className="font-ui-14 text-secondary">No milestones recorded yet.</p>
+          ) : (
+            <div className="flex flex-col gap-[var(--space-8)]">
+              {items.map((m) => {
+                const canEditMs = canAdd && (m.scope === 'phase' || canShare);
+                return (
+                  <MilestoneRow
+                    key={m.id}
+                    date={m.dueDate}
+                    title={m.title}
+                    status={m.status}
+                    scope={m.scope}
+                    action={
+                      canEditMs ? (
+                        <button
+                          type="button"
+                          aria-label={`Edit milestone: ${m.title}`}
+                          onClick={() => setEditTarget(m)}
+                          className="inline-flex size-[32px] items-center justify-center rounded-control text-ink hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                        >
+                          <Pencil size={15} strokeWidth={1.5} aria-hidden="true" />
+                        </button>
+                      ) : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
         </SurfaceCard>
+
+        {timeline.length > 0 && (
+          <SurfaceCard title="Combined timeline" padding="md">
+            <TableShell caption="Timeline union">
+              <thead>
+                <TableHeadRow>
+                  <TableHeaderCell>Date</TableHeaderCell>
+                  <TableHeaderCell>Item</TableHeaderCell>
+                  <TableHeaderCell>Kind</TableHeaderCell>
+                  <TableHeaderCell>Status</TableHeaderCell>
+                </TableHeadRow>
+              </thead>
+              <tbody>
+                {timeline.map((t, idx) => (
+                  <TableBodyRow key={`${t.kind}-${t.code ?? idx}-${t.date}`}>
+                    <TableCell className="whitespace-nowrap text-secondary tabular-nums">
+                      {formatShortDate(t.date)}
+                    </TableCell>
+                    <TableCell className="font-medium text-ink">{t.title}</TableCell>
+                    <TableCell>
+                      <NeutralChip label={t.kind.replace(/_/g, ' ')} />
+                    </TableCell>
+                    <TableCell>
+                      <NeutralChip label={t.status.replace(/_/g, ' ')} />
+                    </TableCell>
+                  </TableBodyRow>
+                ))}
+              </tbody>
+            </TableShell>
+          </SurfaceCard>
+        )}
+      </div>
+
+      {canAdd && projectId && (
+        <>
+          <MilestoneDialog
+            open={createOpen}
+            onOpenChange={setCreateOpen}
+            projectId={projectId}
+            defaultPhaseId={phaseId}
+            canManageProjectScope={canShare}
+            canShare={canShare}
+            onConflict={() => setConflictOpen(true)}
+          />
+          <MilestoneDialog
+            open={Boolean(editTarget)}
+            onOpenChange={(open) => {
+              if (!open) setEditTarget(null);
+            }}
+            projectId={projectId}
+            defaultPhaseId={phaseId}
+            canManageProjectScope={canShare}
+            canShare={canShare}
+            target={editTarget}
+            onConflict={() => setConflictOpen(true)}
+          />
+        </>
       )}
 
-      {timeline.length > 0 && (
-        <SurfaceCard title="Combined timeline" padding="md">
-          <TableShell caption="Timeline union">
-            <thead>
-              <TableHeadRow>
-                <TableHeaderCell>Date</TableHeaderCell>
-                <TableHeaderCell>Item</TableHeaderCell>
-                <TableHeaderCell>Kind</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-              </TableHeadRow>
-            </thead>
-            <tbody>
-              {timeline.map((t, idx) => (
-                <TableBodyRow key={`${t.kind}-${t.code ?? idx}-${t.date}`}>
-                  <TableCell className="whitespace-nowrap text-secondary tabular-nums">
-                    {formatShortDate(t.date)}
-                  </TableCell>
-                  <TableCell className="font-medium text-ink">{t.title}</TableCell>
-                  <TableCell>
-                    <NeutralChip label={t.kind.replace(/_/g, ' ')} />
-                  </TableCell>
-                  <TableCell>
-                    <NeutralChip label={t.status.replace(/_/g, ' ')} />
-                  </TableCell>
-                </TableBodyRow>
-              ))}
-            </tbody>
-          </TableShell>
-        </SurfaceCard>
-      )}
-    </div>
+      <ConflictDialog
+        open={conflictOpen}
+        onOpenChange={setConflictOpen}
+        onReload={() => {
+          setConflictOpen(false);
+          void query.refetch();
+        }}
+      />
+    </>
   );
 }
 

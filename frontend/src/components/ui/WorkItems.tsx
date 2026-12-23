@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Clock, Info, TriangleAlert } from 'lucide-react';
 import { formatShortDate, isOverdue } from '../../lib/format';
@@ -166,11 +167,13 @@ export function MilestoneRow({
   title,
   status,
   scope,
+  action,
 }: {
   date: string;
   title: string;
   status: 'open' | 'done' | 'missed';
   scope?: 'phase' | 'project';
+  action?: ReactNode;
 }) {
   return (
     <div className="flex w-full items-center gap-[12px] rounded-control border border-solid border-border bg-page px-[12px] py-[10px]">
@@ -182,6 +185,7 @@ export function MilestoneRow({
         {scope && <span className="font-ui-12 text-secondary">{scope === 'project' ? 'Project milestone' : 'Phase milestone'}</span>}
       </div>
       <StatusChip status={status === 'done' ? 'completed' : status === 'missed' ? 'blocked' : 'in_progress'} label={status === 'done' ? 'Done' : status === 'missed' ? 'Missed' : 'Open'} />
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }

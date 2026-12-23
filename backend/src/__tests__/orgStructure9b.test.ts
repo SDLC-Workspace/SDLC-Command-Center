@@ -96,21 +96,45 @@ describe('Step 9B-1 OrgStructureService invariants (rolled-back transactions)', 
     };
     pmId = {
       userId: adminUser.id,
-      persona: { id: pmPerson.id, code: pmPerson.code, displayName: pmPerson.displayName },
+      persona: {
+        id: pmPerson.id,
+        code: pmPerson.code,
+        displayName: pmPerson.displayName,
+        organisationName: null,
+        jobTitle: null,
+        platformSide: 'vendor',
+        defaultRoleLabel: 'Project Manager',
+      },
       isPlatformAdmin: false,
       actingAs: true,
       uiMode: 'team',
     };
     devId = {
       userId: adminUser.id,
-      persona: { id: devPerson.id, code: devPerson.code, displayName: devPerson.displayName },
+      persona: {
+        id: devPerson.id,
+        code: devPerson.code,
+        displayName: devPerson.displayName,
+        organisationName: null,
+        jobTitle: null,
+        platformSide: 'vendor',
+        defaultRoleLabel: 'Developer',
+      },
       isPlatformAdmin: false,
       actingAs: true,
       uiMode: 'team',
     };
     clientId = {
       userId: adminUser.id,
-      persona: { id: clientPerson.id, code: clientPerson.code, displayName: clientPerson.displayName },
+      persona: {
+        id: clientPerson.id,
+        code: clientPerson.code,
+        displayName: clientPerson.displayName,
+        organisationName: null,
+        jobTitle: null,
+        platformSide: 'client',
+        defaultRoleLabel: 'Client Approver',
+      },
       isPlatformAdmin: false,
       actingAs: true,
       uiMode: 'client',

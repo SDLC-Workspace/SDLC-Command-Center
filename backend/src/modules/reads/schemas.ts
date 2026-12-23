@@ -650,9 +650,12 @@ export const taskItemDto = z.object({
   id: z.string(),
   code: z.string().nullable(),
   title: z.string(),
+  description: z.string().nullable().optional(),
   status: workStatusSchema,
   priority: z.string().nullable(),
   visibility: visibilitySchema,
+  assigneeId: z.string().nullable().optional(),
+  reviewerId: z.string().nullable().optional(),
   assigneeName: z.string().nullable(),
   reviewerName: z.string().nullable(),
   startDate: z.string().nullable(),
@@ -707,6 +710,8 @@ export const phaseMilestonesResponseDto = z.object({
       status: milestoneStatusSchema,
       visibility: visibilitySchema,
       scope: z.enum(['phase', 'project']),
+      phaseInstanceId: z.string().nullable().optional(),
+      version: z.number().int().optional(),
     })
   ),
   timeline: z.array(

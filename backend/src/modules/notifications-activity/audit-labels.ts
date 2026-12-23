@@ -54,6 +54,18 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'structure.reorder': 'Reordered project structure',
   'module_dependency.create': 'Added module dependency',
   'module_dependency.delete': 'Removed module dependency',
+  'task.create': 'Created task',
+  'task.update': 'Updated task',
+  'task.archive': 'Archived task',
+  'task.restore': 'Restored task',
+  'criterion.create': 'Added exit criterion',
+  'criterion.update': 'Updated exit criterion',
+  'criterion.reorder': 'Reordered exit criteria',
+  'criterion.delete': 'Removed exit criterion',
+  'requirement.create': 'Created requirement',
+  'requirement.update': 'Updated requirement',
+  'milestone.create': 'Added milestone',
+  'milestone.update': 'Updated milestone',
   'demo.reset': 'Reset demo data',
 };
 

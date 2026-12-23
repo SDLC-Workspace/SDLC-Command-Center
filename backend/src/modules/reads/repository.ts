@@ -1512,9 +1512,12 @@ export class ReadsRepository {
       id: t.id,
       code: t.code,
       title: t.title,
+      description: t.description,
       status: t.status,
       priority: t.priority,
       visibility: t.visibility,
+      assigneeId: t.assigneeId,
+      reviewerId: t.reviewerId,
       assigneeName: t.assignee?.displayName ?? null,
       reviewerName: t.reviewer?.displayName ?? null,
       startDate: toIsoDate(t.startDate),
@@ -1618,6 +1621,8 @@ export class ReadsRepository {
       status: m.status,
       visibility: m.visibility,
       scope: m.phaseInstanceId === ph.id ? ('phase' as const) : ('project' as const),
+      phaseInstanceId: m.phaseInstanceId,
+      version: m.version,
     }));
 
     const timeline: Array<{ kind: 'milestone' | 'phase_date' | 'release'; code: string | null; title: string; date: string; status: string }> = [];

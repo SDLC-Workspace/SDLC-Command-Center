@@ -14,6 +14,8 @@ import { registerInvitationRoutes } from './modules/invitations/routes.js';
 import { InvitationsService } from './modules/invitations/service.js';
 import { registerOrgStructureRoutes } from './modules/org-structure/routes.js';
 import { OrgStructureService } from './modules/org-structure/service.js';
+import { registerPhaseCrudRoutes } from './modules/phase-crud/routes.js';
+import { PhaseCrudService } from './modules/phase-crud/service.js';
 import { register7cRoutes } from './modules/notifications-activity/routes7c.js';
 import {
   AuditService,
@@ -79,6 +81,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   });
   const invitations = new InvitationsService(prisma, adminAuth, allowlistCache, origins);
   const org = new OrgStructureService(prisma);
+  const phaseCrud = new PhaseCrudService(prisma);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -299,6 +302,12 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
 
   await registerOrgStructureRoutes(app, {
     org,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
+  });
+
+  await registerPhaseCrudRoutes(app, {
+    phaseCrud,
     authenticate,
     writeRateLimitMax: deps.writeRateLimitMax,
   });
