@@ -34,6 +34,7 @@ export type PolicyAction =
   | 'alert.share'
   | 'audit.view'
   | 'members.view'
+  | 'invitations.manage'
   | 'document.view'
   | 'clients.manage'
   | 'structure.edit'
@@ -136,6 +137,7 @@ export function can(
     case 'structure.edit':
     case 'criteria.customize':
     case 'approval.request':
+    case 'invitations.manage':
       return role === 'platform_admin' || role === 'project_manager';
 
     case 'project.view':

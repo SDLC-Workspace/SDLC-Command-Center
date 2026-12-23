@@ -9,6 +9,9 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fast
 import { env } from './config/env.js';
 import { AppError, buildErrorEnvelope } from './lib/errors.js';
 import { registerMeRoutes, type MeRouteDb } from './modules/identity/me.routes.js';
+import { createSupabaseAdminAuth, type AdminAuthProvider } from './modules/invitations/adminAuth.js';
+import { registerInvitationRoutes } from './modules/invitations/routes.js';
+import { InvitationsService } from './modules/invitations/service.js';
 import { register7cRoutes } from './modules/notifications-activity/routes7c.js';
 import {
   AuditService,
@@ -42,6 +45,9 @@ export interface BuildAppDeps {
   getDemoDate?: () => Promise<string>;
   rateLimitMax?: number;
   writeRateLimitMax?: number;
+  inviteLookupRateLimitMax?: number;
+  inviteAcceptRateLimitMax?: number;
+  adminAuth?: AdminAuthProvider;
   logger?: boolean;
   /** Test-only identity injector; strictly forbidden when NODE_ENV === 'production'. */
   testIdentityResolver?: (req: FastifyRequest) => Promise<{ realIdentity: RealIdentity; effectiveIdentity: EffectiveIdentity } | null>;
@@ -65,6 +71,11 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const search = new SearchService(prisma);
   const audit = new AuditService(prisma);
   const profile = new ProfileService(prisma);
+  const adminAuth = deps.adminAuth ?? createSupabaseAdminAuth({
+    supabaseUrl: env.SUPABASE_URL,
+    serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+  });
+  const invitations = new InvitationsService(prisma, adminAuth, allowlistCache, origins);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -234,6 +245,14 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
       payload,
       cache: allowlistCache,
       logWarn: (msg) => req.log.warn(msg),
+      onNoAllowlist: ({ userId, email }) =>
+        invitations.tryAutoAcceptForVerifiedUser({
+          userId,
+          email,
+          requestId: String(req.id),
+          ip: req.ip ?? null,
+          userAgent: typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : null,
+        }),
     });
     req.realIdentity = realIdentity;
     req.effectiveIdentity = effectiveIdentity;
@@ -265,6 +284,14 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     audit,
     profile,
     authenticate,
+  });
+
+  await registerInvitationRoutes(app, {
+    invitations,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
+    lookupRateLimitMax: deps.inviteLookupRateLimitMax,
+    acceptRateLimitMax: deps.inviteAcceptRateLimitMax,
   });
 
   app.setNotFoundHandler((req, reply) => {

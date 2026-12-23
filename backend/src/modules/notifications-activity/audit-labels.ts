@@ -31,6 +31,10 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'persona.clear': 'Returned to own account',
   'profile.update': 'Updated profile',
   'notification.preferences_update': 'Updated notification preferences',
+  'invitation.create': 'Created invitation',
+  'invitation.resend': 'Resent invitation',
+  'invitation.revoke': 'Revoked invitation',
+  'invitation.accept': 'Accepted invitation',
   'demo.reset': 'Reset demo data',
 };
 

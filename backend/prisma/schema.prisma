@@ -30,6 +30,7 @@ model User {
   linkedPerson         Person?               @relation("PersonAuthUser")
   auditLogsAsActor     AuditLog[]            @relation("AuditActorUser")
   copilotConversations CopilotConversation[]
+  invitationsAccepted  Invitation[]          @relation("InvitationAcceptedBy")
 
   @@map("users")
 }
@@ -60,6 +61,7 @@ model Person {
   memberships              ProjectMember[]          @relation("MemberPerson")
   membershipsInvited       ProjectMember[]          @relation("MemberInvitedBy")
   invitationsSent          Invitation[]             @relation("InvitationInvitedBy")
+  invitationsForPerson     Invitation[]             @relation("InvitationPerson")
   categoriesCreated        Category[]               @relation("CategoryCreatedBy")
   modulesOwned             Module[]                 @relation("ModuleOwner")
   modulesCreated           Module[]                 @relation("ModuleCreatedBy")
@@ -315,22 +317,27 @@ model MemberModuleAccess {
 }
 
 model Invitation {
-  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  projectId  String    @map("project_id") @db.Uuid
-  email      String
-  role       String
-  moduleIds  Json      @default("[]") @map("module_ids")
-  tokenHash  String    @unique @map("token_hash")
-  expiresAt  DateTime  @map("expires_at") @db.Timestamptz
-  invitedBy  String?   @map("invited_by") @db.Uuid
-  acceptedAt DateTime? @map("accepted_at") @db.Timestamptz
-  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz
-  createdAt  DateTime  @default(dbgenerated("timezone('utc', now())")) @map("created_at") @db.Timestamptz
-  updatedAt  DateTime  @default(dbgenerated("timezone('utc', now())")) @map("updated_at") @db.Timestamptz
-  version    Int       @default(1)
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  projectId        String    @map("project_id") @db.Uuid
+  email            String
+  inviteeName      String?   @map("invitee_name")
+  role             String
+  moduleIds        Json      @default("[]") @map("module_ids")
+  personId         String?   @map("person_id") @db.Uuid
+  tokenHash        String    @unique @map("token_hash")
+  expiresAt        DateTime  @map("expires_at") @db.Timestamptz
+  invitedBy        String?   @map("invited_by") @db.Uuid
+  acceptedAt       DateTime? @map("accepted_at") @db.Timestamptz
+  acceptedByUserId String?   @map("accepted_by_user_id") @db.Uuid
+  revokedAt        DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("updated_at") @db.Timestamptz
+  version          Int       @default(1)
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
-  inviter Person? @relation("InvitationInvitedBy", fields: [invitedBy], references: [id], onDelete: SetNull)
+  project        Project @relation(fields: [projectId], references: [id], onDelete: Restrict)
+  inviter        Person? @relation("InvitationInvitedBy", fields: [invitedBy], references: [id], onDelete: SetNull)
+  person         Person? @relation("InvitationPerson", fields: [personId], references: [id], onDelete: SetNull)
+  acceptedByUser User?   @relation("InvitationAcceptedBy", fields: [acceptedByUserId], references: [id], onDelete: SetNull)
 
   @@map("invitations")
 }

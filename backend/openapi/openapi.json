@@ -11806,6 +11806,775 @@
           }
         }
       }
+    },
+    "/api/v1/invitations/lookup": {
+      "get": {
+        "summary": "Look up invitation status and masked summary by token (public, 20/min/IP)",
+        "tags": [
+          "Invitations"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "in": "query",
+            "name": "token",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "valid",
+                        "expired",
+                        "revoked",
+                        "used",
+                        "invalid"
+                      ]
+                    },
+                    "projectName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "project_manager",
+                        "developer",
+                        "tester",
+                        "designer",
+                        "client_approver",
+                        "client_viewer"
+                      ],
+                      "nullable": true
+                    },
+                    "invitedByName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "inviteeName": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "projectName",
+                    "projectCode",
+                    "role",
+                    "invitedByName",
+                    "expiresAt",
+                    "maskedEmail",
+                    "inviteeName"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitations/accept": {
+      "post": {
+        "summary": "Accept invitation and set password (public, 10/min/IP)",
+        "tags": [
+          "Invitations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "token",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accepted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "project_manager",
+                        "developer",
+                        "tester",
+                        "designer",
+                        "client_approver",
+                        "client_viewer"
+                      ]
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "accepted",
+                    "email",
+                    "projectCode",
+                    "role",
+                    "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/invitations": {
+      "post": {
+        "summary": "Create a project invitation and return its one-time copyable link (Admin or PM)",
+        "tags": [
+          "Invitations"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "inviteeName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "project_manager",
+                      "developer",
+                      "tester",
+                      "designer",
+                      "client_approver",
+                      "client_viewer"
+                    ]
+                  },
+                  "personId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "moduleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 100
+                  }
+                },
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invitation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "inviteeName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "project_manager",
+                            "developer",
+                            "tester",
+                            "designer",
+                            "client_approver",
+                            "client_viewer"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "expired",
+                            "accepted",
+                            "revoked"
+                          ]
+                        },
+                        "moduleIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "moduleNames": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "restricted": {
+                          "type": "boolean"
+                        },
+                        "personId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "invitedByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        },
+                        "acceptedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "revokedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "email",
+                        "inviteeName",
+                        "role",
+                        "status",
+                        "moduleIds",
+                        "moduleNames",
+                        "restricted",
+                        "personId",
+                        "invitedByName",
+                        "expiresAt",
+                        "acceptedAt",
+                        "revokedAt",
+                        "createdAt",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "inviteUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "invitation",
+                    "inviteUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "List invitations for a project (Admin or PM)",
+        "tags": [
+          "Invitations"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "projectId": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "inviteeName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "project_manager",
+                              "developer",
+                              "tester",
+                              "designer",
+                              "client_approver",
+                              "client_viewer"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "expired",
+                              "accepted",
+                              "revoked"
+                            ]
+                          },
+                          "moduleIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "moduleNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "restricted": {
+                            "type": "boolean"
+                          },
+                          "personId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "invitedByName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "expiresAt": {
+                            "type": "string"
+                          },
+                          "acceptedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "revokedAt": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "projectId",
+                          "email",
+                          "inviteeName",
+                          "role",
+                          "status",
+                          "moduleIds",
+                          "moduleNames",
+                          "restricted",
+                          "personId",
+                          "invitedByName",
+                          "expiresAt",
+                          "acceptedAt",
+                          "revokedAt",
+                          "createdAt",
+                          "version"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitations/{id}/resend": {
+      "post": {
+        "summary": "Rotate invitation token and expiry, returning a new one-time copyable link (Admin or PM)",
+        "tags": [
+          "Invitations"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invitation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "inviteeName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "project_manager",
+                            "developer",
+                            "tester",
+                            "designer",
+                            "client_approver",
+                            "client_viewer"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "expired",
+                            "accepted",
+                            "revoked"
+                          ]
+                        },
+                        "moduleIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "moduleNames": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "restricted": {
+                          "type": "boolean"
+                        },
+                        "personId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "invitedByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        },
+                        "acceptedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "revokedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "email",
+                        "inviteeName",
+                        "role",
+                        "status",
+                        "moduleIds",
+                        "moduleNames",
+                        "restricted",
+                        "personId",
+                        "invitedByName",
+                        "expiresAt",
+                        "acceptedAt",
+                        "revokedAt",
+                        "createdAt",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "inviteUrl": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "invitation",
+                    "inviteUrl"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitations/{id}/revoke": {
+      "post": {
+        "summary": "Revoke an unaccepted invitation and invalidate its token (Admin or PM)",
+        "tags": [
+          "Invitations"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invitation": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "inviteeName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "project_manager",
+                            "developer",
+                            "tester",
+                            "designer",
+                            "client_approver",
+                            "client_viewer"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "expired",
+                            "accepted",
+                            "revoked"
+                          ]
+                        },
+                        "moduleIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "moduleNames": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "restricted": {
+                          "type": "boolean"
+                        },
+                        "personId": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "invitedByName": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "expiresAt": {
+                          "type": "string"
+                        },
+                        "acceptedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "revokedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "email",
+                        "inviteeName",
+                        "role",
+                        "status",
+                        "moduleIds",
+                        "moduleNames",
+                        "restricted",
+                        "personId",
+                        "invitedByName",
+                        "expiresAt",
+                        "acceptedAt",
+                        "revokedAt",
+                        "createdAt",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "invitation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

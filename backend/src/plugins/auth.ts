@@ -215,8 +215,9 @@ export async function resolveIdentity(args: {
   payload: VerifiedTokenPayload;
   cache: AllowlistCache;
   logWarn?: (msg: string) => void;
+  onNoAllowlist?: (input: { userId: string; email: string }) => Promise<AllowlistRecord | null>;
 }): Promise<{ realIdentity: RealIdentity; effectiveIdentity: EffectiveIdentity }> {
-  const { prisma, payload, cache, logWarn } = args;
+  const { prisma, payload, cache, logWarn, onNoAllowlist } = args;
 
   const rawEmail = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
   if (!rawEmail || !isTokenEmailConfirmed(payload)) {
@@ -245,7 +246,14 @@ export async function resolveIdentity(args: {
     cache.set(rawEmail, allowlist);
   }
 
-  // Non-allow-listed or disabled account: refuse WITHOUT creating any users row
+  // Non-allow-listed or disabled account: check pending invitation for auto-accept (Google path), else refuse WITHOUT creating any users row
+  if (!allowlist && onNoAllowlist) {
+    const autoAccepted = await onNoAllowlist({ userId: payload.sub, email: rawEmail });
+    if (autoAccepted) {
+      allowlist = autoAccepted;
+      cache.set(rawEmail, allowlist);
+    }
+  }
   if (!allowlist || allowlist.disabledAt !== null) {
     throw new AppError(403, 'account_not_allowed', 'This account has not been given access.');
   }

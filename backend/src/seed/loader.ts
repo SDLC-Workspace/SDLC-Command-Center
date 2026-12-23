@@ -1061,7 +1061,6 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           await tx.$executeRaw`DELETE FROM public.maintenance_requests`;
           await tx.$executeRaw`DELETE FROM public.environments`;
           await tx.$executeRaw`DELETE FROM public.phase_instances`;
-          await tx.$executeRaw`DELETE FROM public.invitations`;
           await tx.$executeRaw`DELETE FROM public.document_templates`;
           await tx.$executeRaw`DELETE FROM public.exit_criteria_templates`;
           await tx.$executeRaw`

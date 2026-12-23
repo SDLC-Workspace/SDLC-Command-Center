@@ -13,7 +13,8 @@ export type NotificationType =
   | 'phase_status_changed'
   | 'alert_created'
   | 'alert_escalated'
-  | 'task_due_soon';
+  | 'task_due_soon'
+  | 'invitation_accepted';
 
 export type PrefCategory = 'approvals' | 'mentions' | 'assigned_tasks' | 'alerts' | 'replies';
 
@@ -41,6 +42,7 @@ export const NOTIFICATION_TYPE_TO_CATEGORY: Record<NotificationType, PrefCategor
   task_due_soon: 'assigned_tasks',
   alert_created: 'alerts',
   alert_escalated: 'alerts',
+  invitation_accepted: 'approvals',
 };
 
 export interface NotifyInput {

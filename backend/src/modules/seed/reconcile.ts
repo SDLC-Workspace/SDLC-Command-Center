@@ -30,6 +30,11 @@ export interface ReconcileResult {
   totalChecks: number;
   passed: number;
   failed: number;
+  invitedExtras: {
+    people: number;
+    projectMembers: number;
+    invitations: number;
+  };
   atRiskModules: string[];
   ftsTop5: Array<{ heading_path: string; rank: number }>;
   visibilityBreakdown: Array<{ tbl: string; visibility: string; cnt: number }>;
@@ -262,8 +267,8 @@ export async function reconcileSeededData(
     categories: await prisma.category.count(),
     modules: await prisma.module.count(),
     module_dependencies: await prisma.moduleDependency.count(),
-    people: await prisma.person.count(),
-    project_members: await prisma.projectMember.count(),
+    people: await prisma.person.count({ where: { code: { not: null } } }),
+    project_members: await prisma.projectMember.count({ where: { person: { code: { not: null } } } }),
     phase_instances: await prisma.phaseInstance.count(),
     exit_criteria: await prisma.exitCriterion.count(),
     exit_criteria_templates: await prisma.exitCriteriaTemplate.count(),
@@ -338,11 +343,22 @@ export async function reconcileSeededData(
     ORDER BY tbl, visibility
   `;
 
+  const [extraPeople, extraMembers, totalInvitations] = await Promise.all([
+    prisma.person.count({ where: { code: null, deletedAt: null } }),
+    prisma.projectMember.count({ where: { person: { code: null }, status: 'active' } }),
+    prisma.invitation.count(),
+  ]);
+
   const failed = checks.filter((c) => !c.pass);
   return {
     totalChecks: checks.length,
     passed: checks.length - failed.length,
     failed: failed.length,
+    invitedExtras: {
+      people: extraPeople,
+      projectMembers: extraMembers,
+      invitations: totalInvitations,
+    },
     atRiskModules: atRiskModules.sort(),
     ftsTop5: ftsRows,
     visibilityBreakdown: visSummary,
