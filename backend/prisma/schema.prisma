@@ -196,7 +196,6 @@ model Project {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   activityEvents          ActivityEvent[]
-  auditLogs               AuditLog[]
   alertRuleConfigs        AlertRuleConfig[]
   alerts                  Alert[]
   alertEvents             AlertEvent[]
@@ -936,7 +935,6 @@ model AuditLog {
   userAgent      String?  @map("user_agent")
   createdAt      DateTime @default(dbgenerated("timezone('utc', now())")) @map("created_at") @db.Timestamptz
 
-  project      Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
   actorUser    User?    @relation("AuditActorUser", fields: [actorUserId], references: [id], onDelete: SetNull)
   actingPerson Person?  @relation("AuditActingPerson", fields: [actingPersonId], references: [id], onDelete: SetNull)
 

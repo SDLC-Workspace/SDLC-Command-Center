@@ -1,10 +1,14 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Clock } from 'lucide-react';
-import { useCategoryDashboardQuery, useProjectDashboardQuery } from '../api/queries';
+import { Clock, Plus } from 'lucide-react';
+import { useCategoryDashboardQuery, useProjectDashboardQuery, useUpdateCategoryMutation } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { CountBadge } from '../components/shell/CountBadge';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import { ArchiveConfirmDialog, CategoryDialog, ModuleDialog } from '../components/structure/StructureDialogs';
 import {
+  AddTile,
+  Button,
   DeadlineRow,
   ErrorState,
   MiniPhaseBar,
@@ -20,7 +24,9 @@ import {
   TableHeadRow,
   TableShell,
   UserAvatar,
+  useToast,
 } from '../components/ui';
+import { ApiError } from '../lib/api';
 import { formatPct, formatShortDate, isOverdue, pluralize } from '../lib/format';
 
 /**
@@ -31,10 +37,16 @@ export function CategoryDashboardPage() {
   const { projectId, categoryId } = useParams<{ projectId: string; categoryId: string }>();
   const navigate = useNavigate();
   const { me } = useAuth();
+  const { showToast } = useToast();
   const isClientView = me?.uiMode === 'client';
+  const [addModuleOpen, setAddModuleOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveErr, setArchiveErr] = useState<string | null>(null);
 
   const catQuery = useCategoryDashboardQuery(categoryId);
   const projQuery = useProjectDashboardQuery(projectId);
+  const updateCatMut = useUpdateCategoryMutation();
 
   if (catQuery.isLoading && !catQuery.data) {
     return (
@@ -64,6 +76,7 @@ export function CategoryDashboardPage() {
   if (!data) return null;
 
   const projectCode = data.project.code;
+  const canEdit = !isClientView && Boolean(projQuery.data?.permissions.canEdit);
   const demoDate = projQuery.data?.demoDate ?? me?.demoDate;
   const blockedModules = data.modules.filter((m) => m.blocked);
   const delayedModules = data.modules.filter((m) => m.delayed);
@@ -73,6 +86,21 @@ export function CategoryDashboardPage() {
   const categoryDeadlines = (projQuery.data?.deadlines ?? []).filter(
     (d) => d.moduleName && moduleNameSet.has(d.moduleName)
   );
+
+  const handleArchiveCategory = () => {
+    setArchiveErr(null);
+    updateCatMut.mutate(
+      { id: data.category.id, body: { archived: true, version: data.category.version ?? 1 } },
+      {
+        onSuccess: () => {
+          setArchiveOpen(false);
+          showToast('Category archived.', 'success');
+          navigate(`/projects/${encodeURIComponent(projectCode)}`);
+        },
+        onError: (err) => setArchiveErr(err instanceof ApiError ? err.message : 'Could not archive category.'),
+      }
+    );
+  };
 
   return (
     <WorkspaceLayout
@@ -86,12 +114,37 @@ export function CategoryDashboardPage() {
       ]}
     >
       <div className="flex w-full flex-col gap-[var(--space-24)]">
-        <div className="flex flex-col gap-[var(--space-4)]">
-          <h1 className="font-h1 text-ink">{data.category.name}</h1>
-          <p className="font-ui-16 text-secondary tabular-nums">
-            {pluralize(data.moduleCount, 'module')} · {formatPct(data.progress)} overall ·{' '}
-            {blockedModules.length} blocked · {delayedModules.length} delayed
-          </p>
+        <div className="flex flex-wrap items-start justify-between gap-[var(--space-16)]">
+          <div className="flex flex-col gap-[var(--space-4)]">
+            <h1 className="font-h1 text-ink">{data.category.name}</h1>
+            <p className="font-ui-16 text-secondary tabular-nums">
+              {pluralize(data.moduleCount, 'module')} · {formatPct(data.progress)} overall ·{' '}
+              {blockedModules.length} blocked · {delayedModules.length} delayed
+            </p>
+          </div>
+          {canEdit && (
+            <div className="flex flex-wrap items-center gap-[var(--space-8)]">
+              <Button variant="secondary" onClick={() => setRenameOpen(true)}>
+                Rename
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setArchiveErr(null);
+                  setArchiveOpen(true);
+                }}
+              >
+                Archive
+              </Button>
+              <Button
+                variant="primary"
+                leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+                onClick={() => setAddModuleOpen(true)}
+              >
+                Add module
+              </Button>
+            </div>
+          )}
         </div>
 
         <SurfaceCard title="Modules" padding="md">
@@ -170,6 +223,15 @@ export function CategoryDashboardPage() {
               })}
             </tbody>
           </TableShell>
+          {canEdit && (
+            <div className="pt-[var(--space-8)]">
+              <AddTile
+                label="Add a module"
+                subtitle={`Create a module inside ${data.category.name}.`}
+                onClick={() => setAddModuleOpen(true)}
+              />
+            </div>
+          )}
         </SurfaceCard>
 
         <div className="grid grid-cols-1 gap-[var(--space-24)] lg:grid-cols-2">
@@ -216,6 +278,41 @@ export function CategoryDashboardPage() {
           </SurfaceCard>
         </div>
       </div>
+
+      {canEdit && (
+        <>
+          <ModuleDialog
+            open={addModuleOpen}
+            onOpenChange={setAddModuleOpen}
+            projectId={projectCode}
+            defaultCategoryId={data.category.id}
+            onSaved={(code) => navigate(`/projects/${encodeURIComponent(projectCode)}/modules/${encodeURIComponent(code)}`)}
+          />
+          <CategoryDialog
+            open={renameOpen}
+            onOpenChange={setRenameOpen}
+            projectId={projectCode}
+            target={{
+              id: data.category.id,
+              name: data.category.name,
+              description: data.category.description,
+              version: data.category.version ?? 1,
+            }}
+          />
+          <ArchiveConfirmDialog
+            open={archiveOpen}
+            onOpenChange={(open) => {
+              setArchiveOpen(open);
+              if (!open) setArchiveErr(null);
+            }}
+            title={`Archive "${data.category.name}"?`}
+            description="Only empty categories (with no active modules) can be archived."
+            pending={updateCatMut.isPending}
+            error={archiveErr}
+            onConfirm={handleArchiveCategory}
+          />
+        </>
+      )}
     </WorkspaceLayout>
   );
 }

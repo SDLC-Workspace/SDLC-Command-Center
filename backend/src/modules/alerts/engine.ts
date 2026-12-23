@@ -424,6 +424,24 @@ export async function evaluateProjectAlerts(
 
       await tx.$executeRaw`SAVEPOINT alert_eval_sp`;
       try {
+        const activeProject = await tx.project.findFirst({
+          where: { id: projectId, archivedAt: null, client: { archivedAt: null } },
+          select: { id: true },
+        });
+        if (!activeProject) {
+          return {
+            projectId,
+            demoDate: '',
+            created: 0,
+            reopened: 0,
+            autoResolved: 0,
+            evaluatedRuleKeys: [],
+            candidatesFound: 0,
+            skipped: true,
+            message: 'Project or client is archived.',
+          };
+        }
+
         const [{ demo_date: demoDate }] = await tx.$queryRaw<Array<{ demo_date: string }>>`
           SELECT public.app_demo_date()::text AS demo_date
         `;
@@ -432,14 +450,14 @@ export async function evaluateProjectAlerts(
         const [ruleRows, phases, requirements, reqLinks, approvals, docs, prs, existingAlerts] = await Promise.all([
           tx.alertRuleConfig.findMany({ where: { projectId } }),
           tx.phaseInstance.findMany({
-            where: { projectId },
+            where: { projectId, OR: [{ moduleId: null }, { module: { archivedAt: null } }] },
             include: {
               module: { select: { code: true, name: true } },
               exitCriteria: { select: { isMet: true } },
             },
           }),
           tx.artifact.findMany({
-            where: { projectId, type: 'requirement', archivedAt: null },
+            where: { projectId, type: 'requirement', archivedAt: null, OR: [{ moduleId: null }, { module: { archivedAt: null } }] },
             select: { id: true, key: true, code: true, title: true, moduleId: true },
           }),
           tx.artifactLink.findMany({
@@ -447,18 +465,18 @@ export async function evaluateProjectAlerts(
             select: { toArtifactId: true },
           }),
           tx.approvalRequest.findMany({
-            where: { projectId },
+            where: { projectId, phaseInstance: { OR: [{ moduleId: null }, { module: { archivedAt: null } }] } },
             include: { phaseInstance: { select: { code: true, moduleId: true, phaseNo: true } } },
           }),
           tx.artifact.findMany({
-            where: { projectId, type: 'document', archivedAt: null },
+            where: { projectId, type: 'document', archivedAt: null, OR: [{ moduleId: null }, { module: { archivedAt: null } }] },
             include: {
               phaseInstance: { select: { phaseNo: true } },
               versions: { orderBy: { versionNo: 'desc' }, select: { effectiveDate: true } },
             },
           }),
           tx.artifact.findMany({
-            where: { projectId, type: 'pull_request', archivedAt: null },
+            where: { projectId, type: 'pull_request', archivedAt: null, OR: [{ moduleId: null }, { module: { archivedAt: null } }] },
             include: { phaseInstance: { select: { code: true } } },
           }),
           tx.alert.findMany({ where: { projectId } }),
@@ -771,7 +789,7 @@ export async function runScheduledAlertEvaluation(
 ): Promise<boolean> {
   try {
     const projects = await prisma.project.findMany({
-      where: { isStub: false, archivedAt: null },
+      where: { isStub: false, archivedAt: null, client: { archivedAt: null } },
       select: { id: true },
     });
     let ranAny = false;

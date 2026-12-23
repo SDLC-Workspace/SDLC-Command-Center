@@ -1,12 +1,21 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
 import { Clock, MoreVertical } from 'lucide-react';
 import {
   useModuleOverviewQuery,
   usePhaseMilestonesQuery,
   usePhaseTasksQuery,
+  useUpdateModuleMutation,
 } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import {
+  ArchiveConfirmDialog,
+  ModuleDependenciesDialog,
+  ModuleDialog,
+  MoveModuleDialog,
+} from '../components/structure/StructureDialogs';
 import {
   ActivityRow,
   ArchivedBanner,
@@ -14,7 +23,6 @@ import {
   Button,
   CompactDocumentCard,
   ErrorState,
-  IconButton,
   MemberRow,
   MetaPill,
   MilestoneRow,
@@ -28,8 +36,10 @@ import {
   StatusIcon,
   SurfaceCard,
   UserAvatar,
+  useToast,
 } from '../components/ui';
 import { LABELS } from '../config/labels';
+import { ApiError } from '../lib/api';
 import {
   formatPct,
   formatPlannedRange,
@@ -46,9 +56,18 @@ export function ModuleOverviewPage() {
   const { projectId, moduleId } = useParams<{ projectId: string; moduleId: string }>();
   const navigate = useNavigate();
   const { me } = useAuth();
+  const { showToast } = useToast();
   const isClientView = me?.uiMode === 'client';
 
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [depsOpen, setDepsOpen] = useState(false);
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [archiveErr, setArchiveErr] = useState<string | null>(null);
+
   const query = useModuleOverviewQuery(moduleId);
+  const updateModMut = useUpdateModuleMutation();
   const data = query.data;
 
   const currentPhaseObj = data?.module.phases.find((p) => p.phase === data.module.currentPhase);
@@ -104,8 +123,34 @@ export function ModuleOverviewPage() {
   const modParam = encodeURIComponent(mod.code ?? mod.id);
   const projectBase = `/projects/${encodeURIComponent(projectCode)}`;
   const isArchived = data.isArchived;
-  const plannedStart = mod.phases.find((p) => p.plannedStart)?.plannedStart ?? null;
-  const plannedEnd = [...mod.phases].reverse().find((p) => p.plannedEnd)?.plannedEnd ?? null;
+  const modVersion = data.version ?? 1;
+  const canEdit = !isClientView && data.permissions.canEdit;
+  const plannedStart = data.plannedStart ?? mod.phases.find((p) => p.plannedStart)?.plannedStart ?? null;
+  const plannedEnd = data.plannedEnd ?? [...mod.phases].reverse().find((p) => p.plannedEnd)?.plannedEnd ?? null;
+
+  const handleArchiveModule = () => {
+    setArchiveErr(null);
+    updateModMut.mutate(
+      { id: mod.id, body: { archived: true, version: modVersion } },
+      {
+        onSuccess: () => {
+          setArchiveOpen(false);
+          showToast(`Archived "${mod.name}".`, 'success');
+        },
+        onError: (err) => setArchiveErr(err instanceof ApiError ? err.message : 'Could not archive module.'),
+      }
+    );
+  };
+
+  const handleRestoreModule = () => {
+    updateModMut.mutate(
+      { id: mod.id, body: { archived: false, version: modVersion } },
+      {
+        onSuccess: () => showToast(`Restored "${mod.name}".`, 'success'),
+        onError: (err) => showToast(err instanceof ApiError ? err.message : 'Could not restore module.', 'error'),
+      }
+    );
+  };
 
   const stepperPhases = mod.phases.map((p) => ({
     phaseId: p.id,
@@ -138,7 +183,13 @@ export function ModuleOverviewPage() {
       breadcrumbs={breadcrumbs}
     >
       <div className="flex w-full flex-col gap-[var(--space-24)]">
-        {isArchived && <ArchivedBanner canRestore={!isClientView && data.permissions.canEdit} />}
+        {isArchived && (
+          <ArchivedBanner
+            canRestore={canEdit}
+            restorePending={updateModMut.isPending}
+            onRestore={handleRestoreModule}
+          />
+        )}
 
         {/* Module header */}
         <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)]">
@@ -169,14 +220,81 @@ export function ModuleOverviewPage() {
               <ProgressRing value={mod.progress} size={56} label={`${mod.name} progress ${formatPct(mod.progress)}`} />
               <StatusChip status={mod.blocked ? 'blocked' : mod.delayed ? 'delayed' : mod.statusRollup} />
             </div>
-            {!isClientView && data.permissions.canEdit && (
+            {canEdit && (
               <div className="flex items-center gap-[var(--space-8)]">
-                <Button variant="secondary" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  Edit module
-                </Button>
-                <IconButton label="More module actions" variant="secondary" tooltip={LABELS.writeDisabledTooltip} aria-disabled="true">
-                  <MoreVertical size={18} strokeWidth={1.5} aria-hidden="true" />
-                </IconButton>
+                {!isArchived && (
+                  <Button variant="secondary" onClick={() => setEditOpen(true)}>
+                    Edit module
+                  </Button>
+                )}
+                <PopoverPrimitive.Root open={moreOpen} onOpenChange={setMoreOpen}>
+                  <PopoverPrimitive.Trigger asChild>
+                    <button
+                      type="button"
+                      aria-label="More module actions"
+                      className="inline-flex size-[40px] shrink-0 items-center justify-center rounded-control border border-solid border-border bg-button-secondary text-ink transition-colors hover:bg-button-secondary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                    >
+                      <MoreVertical size={18} strokeWidth={1.5} aria-hidden="true" />
+                    </button>
+                  </PopoverPrimitive.Trigger>
+                  <PopoverPrimitive.Portal>
+                    <PopoverPrimitive.Content
+                      side="bottom"
+                      align="end"
+                      sideOffset={6}
+                      className="z-50 flex w-[196px] flex-col gap-[2px] rounded-card border border-solid border-border bg-page p-[var(--space-4)]"
+                    >
+                      {isArchived ? (
+                        <button
+                          type="button"
+                          disabled={updateModMut.isPending}
+                          onClick={() => {
+                            setMoreOpen(false);
+                            handleRestoreModule();
+                          }}
+                          className="flex h-[34px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                        >
+                          Restore module
+                        </button>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMoreOpen(false);
+                              setMoveOpen(true);
+                            }}
+                            className="flex h-[34px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                          >
+                            Move to category
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMoreOpen(false);
+                              setDepsOpen(true);
+                            }}
+                            className="flex h-[34px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                          >
+                            Dependencies
+                          </button>
+                          <div className="my-[2px] h-px w-full bg-border" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMoreOpen(false);
+                              setArchiveErr(null);
+                              setArchiveOpen(true);
+                            }}
+                            className="flex h-[34px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-danger-text hover:bg-danger-tint"
+                          >
+                            Archive module
+                          </button>
+                        </>
+                      )}
+                    </PopoverPrimitive.Content>
+                  </PopoverPrimitive.Portal>
+                </PopoverPrimitive.Root>
               </div>
             )}
           </div>
@@ -422,6 +540,59 @@ export function ModuleOverviewPage() {
           </div>
         </div>
       </div>
+
+      {canEdit && (
+        <>
+          <ModuleDialog
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            projectId={projectCode}
+            target={{
+              id: mod.id,
+              name: mod.name,
+              description: data.description ?? null,
+              categoryId: category?.id ?? null,
+              ownerId: data.ownerId ?? null,
+              plannedStart: data.plannedStart ?? null,
+              plannedEnd: data.plannedEnd ?? null,
+              priority: mod.priority,
+              targetReleaseCode: mod.targetReleaseCode,
+              version: modVersion,
+            }}
+          />
+          <MoveModuleDialog
+            open={moveOpen}
+            onOpenChange={setMoveOpen}
+            projectId={projectCode}
+            moduleTarget={{
+              id: mod.id,
+              name: mod.name,
+              categoryId: category?.id ?? null,
+              version: modVersion,
+            }}
+          />
+          <ModuleDependenciesDialog
+            open={depsOpen}
+            onOpenChange={setDepsOpen}
+            projectId={projectCode}
+            moduleId={mod.id}
+            moduleName={mod.name}
+            dependencies={data.dependencies}
+          />
+          <ArchiveConfirmDialog
+            open={archiveOpen}
+            onOpenChange={(open) => {
+              setArchiveOpen(open);
+              if (!open) setArchiveErr(null);
+            }}
+            title={`Archive "${mod.name}"?`}
+            description="Archived modules leave default dashboards, progress roll-ups, and alert evaluation until restored."
+            pending={updateModMut.isPending}
+            error={archiveErr}
+            onConfirm={handleArchiveModule}
+          />
+        </>
+      )}
     </WorkspaceLayout>
   );
 }

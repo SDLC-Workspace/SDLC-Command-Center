@@ -1,10 +1,19 @@
+import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
-import { useProjectDashboardQuery, useProjectStructureQuery } from '../api/queries';
+import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import {
+  useProjectDashboardQuery,
+  useProjectStructureQuery,
+  useReorderStructureMutation,
+  useUpdateCategoryMutation,
+  useUpdateModuleMutation,
+} from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import { CategoryDialog, ModuleDialog } from '../components/structure/StructureDialogs';
 import {
   ActivityRow,
+  AddTile,
   Button,
   CompactAlertRow,
   DeadlineRow,
@@ -17,8 +26,11 @@ import {
   StatCard,
   StatusIcon,
   SurfaceCard,
+  SwitchField,
+  useToast,
 } from '../components/ui';
 import { LABELS } from '../config/labels';
+import { ApiError } from '../lib/api';
 import { formatPct, getPhaseShortLabel, PHASE_ORDER, pluralize } from '../lib/format';
 
 /**
@@ -29,10 +41,17 @@ export function ProjectDashboardPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const navigate = useNavigate();
   const { me } = useAuth();
+  const { showToast } = useToast();
   const isClientView = me?.uiMode === 'client';
+  const [showArchived, setShowArchived] = useState(false);
+  const [addModuleOpen, setAddModuleOpen] = useState(false);
+  const [addCategoryOpen, setAddCategoryOpen] = useState(false);
 
   const query = useProjectDashboardQuery(projectId);
-  const structQuery = useProjectStructureQuery(projectId);
+  const structQuery = useProjectStructureQuery(projectId, showArchived);
+  const reorderMut = useReorderStructureMutation();
+  const updateCatMut = useUpdateCategoryMutation();
+  const updateModMut = useUpdateModuleMutation();
 
   if (query.isLoading && !query.data) {
     return (
@@ -97,6 +116,52 @@ export function ProjectDashboardPage() {
   const catCodeByName = new Map(
     (structQuery.data?.categories ?? []).map((c) => [c.name, c.code ?? c.id])
   );
+  const canEdit = !isClientView && data.permissions.canEdit;
+  const activeStructCats = (structQuery.data?.categories ?? []).filter((c) => !c.isArchived);
+  const archivedCats = showArchived ? (structQuery.data?.categories ?? []).filter((c) => c.isArchived) : [];
+  const archivedMods = showArchived
+    ? (structQuery.data?.categories ?? [])
+        .flatMap((c) => c.modules.filter((m) => m.isArchived).map((m) => ({ ...m, categoryName: c.name })))
+        .concat((structQuery.data?.uncategorizedModules ?? []).filter((m) => m.isArchived).map((m) => ({ ...m, categoryName: 'Uncategorised' })))
+    : [];
+
+  const handleMoveCategory = (catId: string, dir: -1 | 1) => {
+    const idx = activeStructCats.findIndex((c) => c.id === catId);
+    const nextIdx = idx + dir;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= activeStructCats.length) return;
+    const ordered = [...activeStructCats];
+    const [moved] = ordered.splice(idx, 1);
+    ordered.splice(nextIdx, 0, moved);
+    reorderMut.mutate(
+      { projectId: projectCode, body: { categoryIds: ordered.map((c) => c.id) } },
+      {
+        onSuccess: () => showToast('Category order updated.', 'success'),
+        onError: (err) => showToast(err instanceof ApiError ? err.message : 'Could not reorder categories.', 'error'),
+      }
+    );
+  };
+
+  const handleMoveModule = (catId: string | null, modId: string, dir: -1 | 1) => {
+    const sourceList = catId
+      ? activeStructCats.find((c) => c.id === catId)?.modules.filter((m) => !m.isArchived) ?? []
+      : (structQuery.data?.uncategorizedModules ?? []).filter((m) => !m.isArchived);
+    const idx = sourceList.findIndex((m) => m.id === modId);
+    const nextIdx = idx + dir;
+    if (idx < 0 || nextIdx < 0 || nextIdx >= sourceList.length) return;
+    const ordered = [...sourceList];
+    const [moved] = ordered.splice(idx, 1);
+    ordered.splice(nextIdx, 0, moved);
+    reorderMut.mutate(
+      {
+        projectId: projectCode,
+        body: { moduleGroups: [{ categoryId: catId, moduleIds: ordered.map((m) => m.id) }] },
+      },
+      {
+        onSuccess: () => showToast('Module order updated.', 'success'),
+        onError: (err) => showToast(err instanceof ApiError ? err.message : 'Could not reorder modules.', 'error'),
+      }
+    );
+  };
 
   return (
     <WorkspaceLayout
@@ -117,15 +182,23 @@ export function ProjectDashboardPage() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-[var(--space-8)] pt-[var(--space-8)]">
-            {!isClientView && data.permissions.canEdit && (
-              <Button
-                variant="primary"
-                leadingIcon={<Plus size={18} strokeWidth={1.5} aria-hidden="true" />}
-                tooltip={LABELS.writeDisabledTooltip}
-                aria-disabled="true"
-              >
-                Add module
-              </Button>
+            {canEdit && (
+              <div className="flex flex-wrap items-center gap-[var(--space-8)]">
+                <Button
+                  variant="secondary"
+                  leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
+                  onClick={() => setAddCategoryOpen(true)}
+                >
+                  Add category
+                </Button>
+                <Button
+                  variant="primary"
+                  leadingIcon={<Plus size={18} strokeWidth={1.5} aria-hidden="true" />}
+                  onClick={() => setAddModuleOpen(true)}
+                >
+                  Add module
+                </Button>
+              </div>
             )}
             <span className="font-ui-14 text-secondary tabular-nums">
               {formatPct(data.stats.projectProgress)} overall
@@ -151,15 +224,36 @@ export function ProjectDashboardPage() {
 
         {/* Grid + Side column */}
         {data.grid.length === 0 ? (
-          <EmptyState
-            title="No module breakdown recorded yet."
-            description="This project is currently a summary record with no seeded modules."
-          />
+          <div className="flex flex-col gap-[var(--space-16)]">
+            <EmptyState
+              title="No module breakdown recorded yet."
+              description={
+                canEdit
+                  ? 'Add a module to generate its 7 SDLC phases and default exit criteria.'
+                  : 'This project is currently a summary record with no seeded modules.'
+              }
+              actionLabel={canEdit ? 'Add module' : undefined}
+              onAction={canEdit ? () => setAddModuleOpen(true) : undefined}
+            />
+          </div>
         ) : (
           <div className="grid grid-cols-1 items-start gap-[var(--space-24)] min-[1180px]:grid-cols-12">
             {/* Left column (8 of 12) */}
             <div className="flex min-w-0 flex-col gap-[var(--space-24)] min-[1180px]:col-span-8">
-              <SurfaceCard title="Modules by phase" padding="md">
+              <SurfaceCard
+                title="Modules by phase"
+                padding="md"
+                action={
+                  canEdit ? (
+                    <SwitchField
+                      id="project-show-archived"
+                      label="Show archived"
+                      checked={showArchived}
+                      onCheckedChange={setShowArchived}
+                    />
+                  ) : undefined
+                }
+              >
                 <div className="w-full overflow-x-auto">
                   <div className="min-w-[660px]">
                     {/* Column headings */}
@@ -179,27 +273,77 @@ export function ProjectDashboardPage() {
                     <div className="flex flex-col gap-[var(--space-8)] pt-[var(--space-8)]">
                       {categoryRows.map((cat) => {
                         const catCode = catCodeByName.get(cat.name) ?? cat.code ?? cat.id;
+                        const activeCatIdx = activeStructCats.findIndex((c) => c.id === cat.id);
                         return (
                           <div key={cat.id} className="flex flex-col gap-[4px]">
-                            <Link
-                              to={`/projects/${encodeURIComponent(projectCode)}/categories/${encodeURIComponent(catCode)}`}
-                              className="inline-flex w-fit px-[var(--space-8)] pt-[var(--space-4)] font-ui-12 uppercase tracking-[0.04em] text-secondary hover:text-ink"
-                            >
-                              {cat.name}
-                            </Link>
-                            {cat.modules.map((mod) => {
+                            <div className="flex items-center justify-between gap-[var(--space-8)] px-[var(--space-8)] pt-[var(--space-4)]">
+                              <Link
+                                to={`/projects/${encodeURIComponent(projectCode)}/categories/${encodeURIComponent(catCode)}`}
+                                className="inline-flex w-fit font-ui-12 uppercase tracking-[0.04em] text-secondary hover:text-ink"
+                              >
+                                {cat.name}
+                              </Link>
+                              {canEdit && cat.id !== '__other__' && activeCatIdx >= 0 && (
+                                <div className="flex items-center gap-[2px]">
+                                  <button
+                                    type="button"
+                                    aria-label={`Move ${cat.name} up`}
+                                    disabled={activeCatIdx === 0 || reorderMut.isPending}
+                                    onClick={() => handleMoveCategory(cat.id, -1)}
+                                    className="flex size-[24px] items-center justify-center rounded-[4px] text-secondary hover:bg-hover hover:text-ink disabled:text-disabled focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                  >
+                                    <ArrowUp size={13} strokeWidth={1.5} aria-hidden="true" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label={`Move ${cat.name} down`}
+                                    disabled={activeCatIdx === activeStructCats.length - 1 || reorderMut.isPending}
+                                    onClick={() => handleMoveCategory(cat.id, 1)}
+                                    className="flex size-[24px] items-center justify-center rounded-[4px] text-secondary hover:bg-hover hover:text-ink disabled:text-disabled focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                  >
+                                    <ArrowDown size={13} strokeWidth={1.5} aria-hidden="true" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                            {cat.modules.map((mod, modIdx) => {
                               const modParam = encodeURIComponent(mod.moduleCode ?? mod.moduleId);
+                              const targetCatId = cat.id === '__other__' ? null : cat.id;
                               return (
                                 <div
                                   key={mod.moduleId}
                                   className="grid grid-cols-[minmax(160px,1.8fr)_repeat(7,minmax(64px,1fr))] items-center gap-[4px]"
                                 >
-                                  <Link
-                                    to={`/projects/${encodeURIComponent(projectCode)}/modules/${modParam}`}
-                                    className="truncate px-[var(--space-8)] font-ui-14 text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
-                                  >
-                                    {mod.moduleName}
-                                  </Link>
+                                  <div className="flex min-w-0 items-center justify-between gap-[4px] px-[var(--space-8)]">
+                                    <Link
+                                      to={`/projects/${encodeURIComponent(projectCode)}/modules/${modParam}`}
+                                      className="truncate font-ui-14 text-ink hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                    >
+                                      {mod.moduleName}
+                                    </Link>
+                                    {canEdit && (
+                                      <div className="flex shrink-0 items-center gap-[2px]">
+                                        <button
+                                          type="button"
+                                          aria-label={`Move ${mod.moduleName} up`}
+                                          disabled={modIdx === 0 || reorderMut.isPending}
+                                          onClick={() => handleMoveModule(targetCatId, mod.moduleId, -1)}
+                                          className="flex size-[22px] items-center justify-center rounded-[4px] text-secondary hover:bg-hover hover:text-ink disabled:text-disabled focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                        >
+                                          <ArrowUp size={12} strokeWidth={1.5} aria-hidden="true" />
+                                        </button>
+                                        <button
+                                          type="button"
+                                          aria-label={`Move ${mod.moduleName} down`}
+                                          disabled={modIdx === cat.modules.length - 1 || reorderMut.isPending}
+                                          onClick={() => handleMoveModule(targetCatId, mod.moduleId, 1)}
+                                          className="flex size-[22px] items-center justify-center rounded-[4px] text-secondary hover:bg-hover hover:text-ink disabled:text-disabled focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                        >
+                                          <ArrowDown size={12} strokeWidth={1.5} aria-hidden="true" />
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
                                   {PHASE_ORDER.map((phaseName) => {
                                     const p = mod.phases.find((x) => x.phase === phaseName);
                                     if (!p) {
@@ -261,7 +405,75 @@ export function ProjectDashboardPage() {
                       .join(', ')}
                   </p>
                 )}
+
+                {canEdit && (
+                  <div className="pt-[var(--space-8)]">
+                    <AddTile
+                      label="Add a module"
+                      subtitle="Create a new workspace area."
+                      onClick={() => setAddModuleOpen(true)}
+                    />
+                  </div>
+                )}
               </SurfaceCard>
+
+              {canEdit && showArchived && (archivedCats.length > 0 || archivedMods.length > 0) && (
+                <SurfaceCard title="Archived structure" padding="md">
+                  <div className="flex flex-col divide-y divide-border">
+                    {archivedCats.map((ac) => (
+                      <div key={ac.id} className="flex items-center justify-between gap-[var(--space-16)] py-[10px]">
+                        <span className="font-ui-14 text-ink">
+                          {ac.name} <span className="font-ui-12 text-secondary">(Category)</span>
+                        </span>
+                        <Button
+                          variant="secondary"
+                          size="s"
+                          disabled={updateCatMut.isPending}
+                          onClick={() =>
+                            updateCatMut.mutate(
+                              { id: ac.id, body: { archived: false, version: ac.version ?? 1 } },
+                              {
+                                onSuccess: () => showToast(`Restored "${ac.name}".`, 'success'),
+                                onError: (err) =>
+                                  showToast(err instanceof ApiError ? err.message : 'Could not restore category.', 'error'),
+                              }
+                            )
+                          }
+                        >
+                          Restore
+                        </Button>
+                      </div>
+                    ))}
+                    {archivedMods.map((am) => (
+                      <div key={am.id} className="flex items-center justify-between gap-[var(--space-16)] py-[10px]">
+                        <Link
+                          to={`/projects/${encodeURIComponent(projectCode)}/modules/${encodeURIComponent(am.code ?? am.id)}`}
+                          className="font-ui-14 text-ink hover:underline"
+                        >
+                          {am.name} <span className="font-ui-12 text-secondary">({am.categoryName} · Module)</span>
+                        </Link>
+                        <Button
+                          variant="secondary"
+                          size="s"
+                          disabled={updateModMut.isPending}
+                          onClick={() =>
+                            updateModMut.mutate(
+                              { id: am.id, body: { archived: false, version: am.version ?? 1 } },
+                              {
+                                onSuccess: () => showToast(`Restored "${am.name}".`, 'success'),
+                                onError: (err) =>
+                                  showToast(err instanceof ApiError ? err.message : 'Could not restore module.', 'error'),
+                              }
+                            )
+                          }
+                        >
+                          Restore
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </SurfaceCard>
+              )}
             </div>
 
             {/* Right column (4 of 12) */}
@@ -335,6 +547,22 @@ export function ProjectDashboardPage() {
           </div>
         )}
       </div>
+
+      {canEdit && (
+        <>
+          <ModuleDialog
+            open={addModuleOpen}
+            onOpenChange={setAddModuleOpen}
+            projectId={projectCode}
+            onSaved={(code) => navigate(`/projects/${encodeURIComponent(projectCode)}/modules/${encodeURIComponent(code)}`)}
+          />
+          <CategoryDialog
+            open={addCategoryOpen}
+            onOpenChange={setAddCategoryOpen}
+            projectId={projectCode}
+          />
+        </>
+      )}
     </WorkspaceLayout>
   );
 }

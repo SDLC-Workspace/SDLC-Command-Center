@@ -1015,9 +1015,19 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
     };
 
     if (resetDemoData) {
-      // Atomic controlled reset inside ONE transaction; preserves users, account_allowlist,
-      // audit_log, people (with auth_user_id), clients, projects, project_members,
-      // member_module_access, categories, modules, and module_dependencies (D-112).
+      // Atomic controlled reset inside ONE transaction (D-112 + D-129):
+      // Deletes all user-created structure (clients, projects, categories, modules, memberships,
+      // invitations on non-seed projects, dependencies) NOT in seed-bundle.json, restores KB
+      // structure rows back to bundle values, and preserves users, account_allowlist, audit_log,
+      // KB people (with auth_user_id), invited people, and invitations on KB projects.
+      const seedClientCodes = bundle.clients.map((c) => c.code);
+      const seedProjectCodes = bundle.projects.map((p) => p.code);
+      const seedCategoryCodes = bundle.categories.map((c) => `${c.projectCode}:${c.code}`);
+      const seedModuleCodes = bundle.modules.map((m) => `${m.projectCode}:${m.code}`);
+      const seedDepKeys = new Set(
+        bundle.moduleDependencies.map((d) => `${d.projectCode}:${d.fromModuleCode}->${d.toModuleCode}`)
+      );
+
       await prisma.$transaction(
         async (tx) => {
           await tx.$executeRaw`SELECT set_config('app.reset_mode', 'on', true)`;
@@ -1063,12 +1073,159 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           await tx.$executeRaw`DELETE FROM public.phase_instances`;
           await tx.$executeRaw`DELETE FROM public.document_templates`;
           await tx.$executeRaw`DELETE FROM public.exit_criteria_templates`;
+
+          // D-129: remove user-created structure not in seed bundle (preserve KB projects + their invitations/members)
+          await tx.$executeRaw`
+            DELETE FROM public.invitations
+            WHERE project_id IN (
+              SELECT id FROM public.projects WHERE NOT (code = ANY(${seedProjectCodes}::text[]))
+            )
+          `;
+          await tx.$executeRaw`
+            DELETE FROM public.member_module_access
+            WHERE module_id IN (
+              SELECT m.id FROM public.modules m
+              JOIN public.projects p ON p.id = m.project_id
+              WHERE NOT (p.code = ANY(${seedProjectCodes}::text[]))
+                 OR m.code IS NULL
+                 OR NOT ((p.code || ':' || m.code) = ANY(${seedModuleCodes}::text[]))
+            )
+          `;
+          await tx.$executeRaw`
+            DELETE FROM public.project_members
+            WHERE project_id IN (
+              SELECT id FROM public.projects WHERE NOT (code = ANY(${seedProjectCodes}::text[]))
+            )
+          `;
+
+          // Remove non-seed module dependencies (handles both user-created modules and added deps on KB modules)
+          const existingDeps = await tx.moduleDependency.findMany({
+            include: {
+              project: { select: { code: true } },
+              fromModule: { select: { code: true } },
+              toModule: { select: { code: true } },
+            },
+          });
+          const depIdsToDelete = existingDeps
+            .filter(
+              (d) => !seedDepKeys.has(`${d.project.code}:${d.fromModule.code ?? ''}->${d.toModule.code ?? ''}`)
+            )
+            .map((d) => d.id);
+          if (depIdsToDelete.length > 0) {
+            await tx.moduleDependency.deleteMany({ where: { id: { in: depIdsToDelete } } });
+          }
+
+          await tx.$executeRaw`
+            DELETE FROM public.modules
+            WHERE project_id IN (
+              SELECT id FROM public.projects WHERE NOT (code = ANY(${seedProjectCodes}::text[]))
+            )
+            OR code IS NULL
+            OR NOT ((
+              (SELECT code FROM public.projects p WHERE p.id = modules.project_id) || ':' || code
+            ) = ANY(${seedModuleCodes}::text[]))
+          `;
+          await tx.$executeRaw`
+            DELETE FROM public.categories
+            WHERE project_id IN (
+              SELECT id FROM public.projects WHERE NOT (code = ANY(${seedProjectCodes}::text[]))
+            )
+            OR code IS NULL
+            OR NOT ((
+              (SELECT code FROM public.projects p WHERE p.id = categories.project_id) || ':' || code
+            ) = ANY(${seedCategoryCodes}::text[]))
+          `;
+          await tx.$executeRaw`
+            DELETE FROM public.projects
+            WHERE NOT (code = ANY(${seedProjectCodes}::text[]))
+          `;
+          await tx.$executeRaw`
+            DELETE FROM public.clients
+            WHERE code IS NULL OR NOT (code = ANY(${seedClientCodes}::text[]))
+          `;
+
           await tx.$executeRaw`
             INSERT INTO public.app_settings (key, value)
             VALUES ('demo_date', ${JSON.stringify(bundle.demoDate)}::jsonb)
             ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
           `;
           await runPopulate(tx);
+
+          // Restore KB structure metadata (names, archive status, category links, sort order, owners, dates)
+          // in case any KB client/project/category/module was edited, moved, or archived before Reset.
+          const peopleNow = await tx.person.findMany({ select: { id: true, displayName: true } });
+          const pByName = new Map(peopleNow.map((p) => [p.displayName, p.id]));
+          for (const c of bundle.clients) {
+            await tx.client.updateMany({
+              where: { code: c.code },
+              data: {
+                name: c.name,
+                slug: c.slug,
+                industry: c.industry,
+                status: c.status,
+                notes: c.notes,
+                relationshipOwnerId: c.relationshipOwnerName ? pByName.get(c.relationshipOwnerName) ?? null : null,
+                archivedAt: null,
+              },
+            });
+          }
+          const clientsNow = await tx.client.findMany({ select: { id: true, code: true } });
+          const cByCode = new Map(clientsNow.filter((c) => c.code).map((c) => [c.code!, c.id]));
+          for (const pr of bundle.projects) {
+            const clientId = cByCode.get(pr.clientCode);
+            if (!clientId) continue;
+            await tx.project.updateMany({
+              where: { code: pr.code },
+              data: {
+                clientId,
+                name: pr.name,
+                description: null,
+                vendorName: pr.vendorName,
+                status: pr.status,
+                startDate: toDate(pr.startDate),
+                targetEndDate: toDate(pr.targetEndDate),
+                projectManagerId: pr.projectManagerName ? pByName.get(pr.projectManagerName) ?? null : null,
+                archivedAt: null,
+              },
+            });
+          }
+          const projectsNow = await tx.project.findMany({ select: { id: true, code: true } });
+          const prByCode = new Map(projectsNow.map((p) => [p.code, p.id]));
+          for (const cat of bundle.categories) {
+            const projectId = prByCode.get(cat.projectCode);
+            if (!projectId) continue;
+            await tx.category.updateMany({
+              where: { projectId, code: cat.code },
+              data: {
+                name: cat.name,
+                description: null,
+                sortOrder: cat.sortOrder,
+                archivedAt: null,
+              },
+            });
+          }
+          const catsNow = await tx.category.findMany({ select: { id: true, projectId: true, code: true } });
+          const catByKey = new Map(catsNow.filter((c) => c.code).map((c) => [`${c.projectId}:${c.code}`, c.id]));
+          for (const m of bundle.modules) {
+            const projectId = prByCode.get(m.projectCode);
+            if (!projectId) continue;
+            await tx.module.updateMany({
+              where: { projectId, code: m.code },
+              data: {
+                categoryId: catByKey.get(`${projectId}:${m.categoryCode}`) ?? null,
+                name: m.name,
+                description: null,
+                priority: m.priority,
+                targetReleaseCode: m.targetReleaseCode,
+                ownerId: m.ownerName ? pByName.get(m.ownerName) ?? null : null,
+                health: m.health,
+                plannedStart: null,
+                plannedEnd: null,
+                sortOrder: m.sortOrder,
+                archivedAt: null,
+              },
+            });
+          }
         },
         { maxWait: 30_000, timeout: 180_000 }
       );

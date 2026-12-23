@@ -19,6 +19,7 @@ interface AppShellProps {
   isClientView?: boolean;
   showClientsLink?: boolean;
   showAuditLink?: boolean;
+  canEditStructure?: boolean;
   demoDateLabel?: string;
   alertCount?: number;
   actingBanner?: { message: string; onReturn: () => void } | null;
@@ -42,6 +43,7 @@ export function AppShell({
   isClientView = false,
   showClientsLink = false,
   showAuditLink = false,
+  canEditStructure = false,
   demoDateLabel,
   alertCount,
   actingBanner,
@@ -72,6 +74,7 @@ export function AppShell({
         showClientsLink={showClientsLink}
         showMembersLink={!isClientView}
         showAuditLink={showAuditLink}
+        canEditStructure={canEditStructure}
         user={user}
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col items-start">

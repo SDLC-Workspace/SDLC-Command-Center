@@ -12,6 +12,7 @@ import {
   clientsListResponseDto,
   homeResponseDto,
   idParamSchema,
+  includeArchivedQuerySchema,
   libraryQuerySchema,
   moduleCoverageResponseDto,
   moduleOverviewResponseDto,
@@ -66,8 +67,8 @@ export async function registerReadsRoutes(
 
   app.get(
     '/api/v1/projects/:id/structure',
-    { schema: { tags: ['Structure'], summary: 'Project sidebar tree (categories and modules)', params: idParamSchema, response: { 200: projectStructureResponseDto } }, preHandler: auth },
-    async (req) => projectStructureResponseDto.parse(await deps.repo.getProjectStructure(req.effectiveIdentity!, req.params.id))
+    { schema: { tags: ['Structure'], summary: 'Project sidebar tree (categories and modules)', params: idParamSchema, querystring: includeArchivedQuerySchema, response: { 200: projectStructureResponseDto } }, preHandler: auth },
+    async (req) => projectStructureResponseDto.parse(await deps.repo.getProjectStructure(req.effectiveIdentity!, req.params.id, req.query.includeArchived))
   );
 
   app.get(
@@ -90,14 +91,14 @@ export async function registerReadsRoutes(
 
   app.get(
     '/api/v1/clients',
-    { schema: { tags: ['Clients'], summary: 'List clients (Platform Admin only)', response: { 200: clientsListResponseDto } }, preHandler: auth },
-    async (req) => clientsListResponseDto.parse(await deps.repo.getClients(req.effectiveIdentity!))
+    { schema: { tags: ['Clients'], summary: 'List clients (Platform Admin only)', querystring: includeArchivedQuerySchema, response: { 200: clientsListResponseDto } }, preHandler: auth },
+    async (req) => clientsListResponseDto.parse(await deps.repo.getClients(req.effectiveIdentity!, req.query.includeArchived))
   );
 
   app.get(
     '/api/v1/clients/:id/dashboard',
-    { schema: { tags: ['Clients'], summary: 'Client dashboard (Platform Admin only)', params: idParamSchema, response: { 200: clientDashboardResponseDto } }, preHandler: auth },
-    async (req) => clientDashboardResponseDto.parse(await deps.repo.getClientDashboard(req.effectiveIdentity!, req.params.id))
+    { schema: { tags: ['Clients'], summary: 'Client dashboard (Platform Admin only)', params: idParamSchema, querystring: includeArchivedQuerySchema, response: { 200: clientDashboardResponseDto } }, preHandler: auth },
+    async (req) => clientDashboardResponseDto.parse(await deps.repo.getClientDashboard(req.effectiveIdentity!, req.params.id, req.query.includeArchived))
   );
 
   app.get(

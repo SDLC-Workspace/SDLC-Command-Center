@@ -1,7 +1,10 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { useHomeQuery } from '../api/queries';
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import { ProjectDialog } from '../components/structure/StructureDialogs';
 import {
   ActivityRow,
   AddTile,
@@ -24,9 +27,11 @@ import { pluralize } from '../lib/format';
  * Figma nodes: 73:1946, 73:2036, 73:2125, 175:16781.
  */
 export function HomePage() {
+  const navigate = useNavigate();
   const { me } = useAuth();
   const query = useHomeQuery();
   const isClientView = me?.uiMode === 'client';
+  const [addProjectOpen, setAddProjectOpen] = useState(false);
 
   if (query.isLoading && !query.data) {
     return (
@@ -97,7 +102,7 @@ export function HomePage() {
   }
 
   const totalModules = data.projects.reduce((sum, p) => sum + p.moduleCount, 0);
-  const canAddProject = !isClientView && Boolean(me?.isPlatformAdmin);
+  const canAddProject = !isClientView && Boolean(me?.isPlatformAdmin && !me.actingAs);
   const primaryProjectName = data.projects.find((p) => !p.isStub)?.name ?? data.projects[0]?.name ?? null;
 
   return (
@@ -114,8 +119,7 @@ export function HomePage() {
               <Button
                 variant="primary"
                 leadingIcon={<Plus size={18} strokeWidth={1.5} aria-hidden="true" />}
-                tooltip={LABELS.writeDisabledTooltip}
-                aria-disabled="true"
+                onClick={() => setAddProjectOpen(true)}
               >
                 Add project
               </Button>
@@ -192,8 +196,8 @@ export function HomePage() {
                 {canAddProject && (
                   <AddTile
                     label="Add a project"
-                    tooltip={LABELS.writeDisabledTooltip}
-                    disabled
+                    subtitle="Create a new project workspace."
+                    onClick={() => setAddProjectOpen(true)}
                   />
                 )}
               </div>
@@ -238,6 +242,14 @@ export function HomePage() {
           </div>
         </div>
       </div>
+
+      {canAddProject && (
+        <ProjectDialog
+          open={addProjectOpen}
+          onOpenChange={setAddProjectOpen}
+          onSaved={(code) => navigate(`/projects/${encodeURIComponent(code)}`)}
+        />
+      )}
     </WorkspaceLayout>
   );
 }

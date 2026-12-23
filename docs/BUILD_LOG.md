@@ -409,3 +409,29 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Playwright & axe (`1440×900`): **`7/7` views `0` total / `0` critical / `0` serious violations, `0` overflow** (`S25-Members`, `S25-Invitations-Tab`, `S25-Invite-Dialog`, `S25-OneTime-Link-Dialog`, `S02-Accept-Valid`, `S02-Accept-Expired`, `S02-Accept-WrongEmail`).
   - Secrets & hygiene scan (`secrets_scan_9a.mjs`): `28` changed/new files + `53` `frontend/dist` files → **`0` exact secret matches**, **`0` pattern hits**, **`0` service-role refs in `frontend/src`**, **`0` raw hex colors** (`1` bare library `sb_secret_` prefix literal in `dist`).
 - **Pending (user action):** Rotate DB password & `SUPABASE_SERVICE_ROLE_KEY` (steps included in Step 9A report), then set the newly rotated `SUPABASE_SERVICE_ROLE_KEY` on Render before merging `step-9a` into `main` after demo rehearsals.
+
+---
+
+## Step 9B-1 — Organisation and Structure CRUD (Branch `step-9b`, Local Only)
+- **Date:** 2026-12-23
+- **Branch:** `step-9b` (branched from `main` `5e82e8f`; **`main` untouched, nothing pushed**).
+- **Migrations applied:**
+  - `20261223193000_audit_log_project_id_fk_step9b.sql` — drops `audit_log_project_id_fkey` so Reset Demo Data (`D-129`) can delete user-created projects while keeping `public.audit_log` strictly append-only (`project_id` retained as immutable historical UUID; RLS remains enabled).
+- **Summary:**
+  - Synced `docs/PROJECT_CONTEXT.md` verbatim from `PROJECT_CONTEXT (1).md` (`v2.7`, SHA-256 `08B0B91C1D5606775F37E6903D12EA2D2B97E812DD73D8EB5F52D2BEFF858FF3`).
+  - **Backend (`backend/src/modules/org-structure/`):**
+    - `schemas.ts` / `service.ts` / `routes.ts`: `GET /admin/people`, `POST /clients`, `PATCH /clients/:id`, `POST /clients/:id/projects`, `PATCH /projects/:id`, `POST /projects/:id/categories`, `PATCH /categories/:id`, `POST /projects/:id/modules`, `PATCH /modules/:id`, `PUT /projects/:id/structure/order`, `POST /modules/:id/dependencies`, `DELETE /modules/:id/dependencies?dependsOnModuleId=...`. OpenAPI regenerated (**`80` paths**). Zero Prisma imports in `routes.ts`.
+    - Enforces RBAC (`clients.manage` for Admin without persona; `structure.edit` for Admin/PM; non-members `404`, members without role `403`), optimistic concurrency (`version` → `409 version_conflict`), case-insensitive uniqueness per parent (`409 duplicate_name`, exact Figma module message), archived read-only guard (`422 archived_read_only`), non-empty category archive guard (`422 category_not_empty`), self/duplicate/cycle checks on dependencies (`wouldCreateCycle`), project creation invariant (Planning phase + 5 default `alert_rule_configs` + optional PM member), and module creation invariant (7 phases iteration 1 + 4 default `exit_criteria_templates` per phase = 28 criteria).
+    - Reads & alerts updates: `getHome` excludes archived clients; `includeArchived` query supported on `clients`, `clientDashboard`, and `projectStructure` (ignored for clients); team can open archived module overview (`isArchived: true` + `Restore`) while clients get `404`; `alerts/engine.ts` skips archived projects/clients/modules; `service7c.ts` resolves audit project names via batched lookup (no FK dependency).
+    - D-129 Reset (`backend/src/seed/loader.ts`): deletes user-created invitations on non-seed projects, `member_module_access`, `project_members`, `module_dependencies`, `modules`, `categories`, `projects`, and `clients` not in `seed-bundle.json`, and restores KB structure metadata while preserving `users`, `account_allowlist`, KB/invited people, invitations on KB projects, and `audit_log`.
+  - **Frontend:**
+    - `StructureDialogs.tsx`: `ClientDialog`, `ProjectDialog` (with disabled Step 9E structure template placeholder), `CategoryDialog`, `ModuleDialog` (matching Figma Foundation Board `11:231` and inline duplicate-name validation `11:267`), `MoveModuleDialog`, `ModuleDependenciesDialog`, `ArchiveConfirmDialog`. Zero `useEffect` state resets.
+    - Wired live controls across `HomePage` (S00), `ClientsPage` (S03), `ClientDashboardPage` (S04), `ProjectDashboardPage` (S06 with accessible `Move up`/`Move down` reorder + `Show archived`), `CategoryDashboardPage` (S08), `ModuleOverviewPage` (S09 `Edit module`, `More module actions` menu, live `ArchivedBanner` restore), and `Sidebar` (sibling category `...` menu: Add module, Rename, Move up, Move down, Archive). Hidden from client roles.
+    - `"Coming soon"` tooltips removed on all newly wired controls.
+- **Verification:**
+  - `backend`: `prisma:generate` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (**`80` paths**). Full `vitest run`: 10/11 existing suites passed (`60/61`, `leakage.test.ts` exact `11/11/10`), then `orgStructure9b.test.ts` fixed (timeout, 404 non-member vs 403 member, `workflow_rule_violation` `details.rule`, re-read bumped versions after reorder) → **`3/3` pass** (`11/11` files, **`61/61` tests green**).
+  - `frontend`: `api:types` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `46.36 kB` / gzip `13.46 kB`).
+  - Playwright + axe (`1440×900`): **`9/9` views `0` total / `0` critical / `0` serious violations, `0` overflow** (duplicate-name error preserved typed input; client view hid CRUD controls).
+  - Live E2E + D-129 Reset (`verify_9b_e2e.mjs`): created `CL-004` → `PR-005` → `CAT-01`/`CAT-02` → `E2E9BT` (`7` phases, `28` criteria) → move → archive → Reset → **`92/92` reconcile PASS**, `leftoverTempClient: 0`, `invitesBefore: 1 / invitesAfter: 1`, `invitedExtras: people=1, projectMembers=1, invitations=1`, `auditBefore: 57 / auditAfter: 64`.
+  - Hygiene scan: `hexHits=0`, `secretHits=0`.
+- **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` is not in the Step 9B prompt and was left out — flagged for Claude to schedule in **9D/9F**.

@@ -5,11 +5,11 @@
 
 | Field | Value |
 |---|---|
-| File version | v2.5 |
+| File version | v2.7 |
 | Created | 2026-12-02 |
 | Last updated | 2026-12-20 (later) |
-| Current stage | Hosted app live (Render Singapore, Vercel); steps 1 to 11, 10B and 10C approved. Main branch is the safe demo state. Optional extra: step 9A (invitations) on a separate branch. Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo. |
-| Hard deadline | **Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo** (supersedes 2026-12-31, see D-65 and D-83) |
+| Current stage | Hosted demo live; 9A approved for merge. Deadline Monday 2026-12-28. Groq Copilot is built in a separate chat. Next in this chat: 9B (organisation and phase-tab CRUD), 9C (uploads, previews, editor), 9E (Realtime, Templates); 9D document generation pending the question of who builds it. Freeze Saturday 2026-12-26. |
+| Hard deadline | **Mon 2026-12-28** (extended; supersedes D-83 dates) |
 
 **Status labels used everywhere:** `CONFIRMED` (user said yes) · `RECOMMENDED-PENDING` (my proposal, not yet approved) · `FUTURE` (deliberately later) · `UNRESOLVED` (needs an answer).
 
@@ -246,6 +246,13 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | D-122 | Supabase session lives in `sessionStorage` and is cleared on reload (user request); OAuth and recovery callbacks excepted. | CONFIRMED |
 | D-123 | Secrets exposed in a screenshot must be rotated (DB password, service-role key) and `DATABASE_URL` on Render updated. | CONFIRMED (user action) |
 | D-124 | Step 9A scope is **invitations only**, delivered as a one-time copyable link (no email), Auth user created at invite time, service-role key on Render used only by the invitation module, work on branch `step-9a` and merged only after rehearsals; Reset preserves invitations and invited users, reconciliation counts KB-coded rows only. Organisation CRUD moves to 9B. | RECOMMENDED-PENDING |
+| D-125 | Step 9A approved for merge into main: invitations with one-time copyable link, `invitee_name`, soft-delete of audited people and users, Reset preserves invitations, reconciliation counts KB-coded rows only; sidebar gets a team-only Members link under Project workspace (accepted deviation from Figma). | CONFIRMED |
+| D-126 | **Schedule:** deadline extended to Monday 2026-12-28; feature freeze Saturday 2026-12-26; Sunday final audit (11b) and rehearsals. Each extra step works on its own branch and merges to main only after Claude approves its report. | CONFIRMED |
+| D-127 | Extras order: step 8 Groq Copilot, 9D document generation with Markdown editing and export, 9B organisation CRUD, 9C uploads, previews, compare and rich editor, 9E Realtime and Templates. Supersedes the 9B and 9C meanings in D-103 and D-124. | RECOMMENDED-PENDING |
+| D-128 | The Groq Copilot (step 8) is built in a separate chat and branch; `HELIUM_STEP_08_COPILOT.md` is a reference only. When its branch merges, generated files (`openapi.json`, `schema.d.ts`) are regenerated, never hand-merged. | CONFIRMED |
+| D-129 | Reset also deletes user-created structure (clients, projects, categories, modules, memberships, tasks and the like not in the seed bundle) while keeping KB structure, users, allow-list, invitations and audit log. | RECOMMENDED-PENDING |
+| D-130 | Files (9C): private bucket, signed upload and download URLs, SVG rejected, magic-byte sniffing, Figma embeds allowed through CSP `frame-src`, environment URLs as new-tab link cards only, TipTap editor with Markdown round trip and a Markdown fallback; Reset removes user uploads. | RECOMMENDED-PENDING |
+| D-131 | Realtime (9E): Broadcast signals only on private per-user channels with one `realtime.messages` receive policy; 15-second polling stays as fallback. Templates screen S26 covers structure templates, document templates and exit-criteria defaults. | RECOMMENDED-PENDING |
 
 ---
 
@@ -272,7 +279,11 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | `HELIUM_STEP_11_FINAL_AUDIT.md` | **Done (D-119)** |
 | `HELIUM_STEP_10B_FINISH.md` | **Done (D-120)** |
 | `HELIUM_STEP_10C_HOSTED_SMOKE.md` | **Done (D-121)** |
-| `HELIUM_STEP_09A_INVITATIONS.md` | **Written, optional, branch only** |
+| `HELIUM_STEP_09A_INVITATIONS.md` | **Done (D-125)** |
+| `HELIUM_STEP_08_COPILOT.md` | **Reference only (built in another chat, D-128)** |
+| `HELIUM_STEP_09B_ORG_CRUD.md` | **Written, awaiting use** |
+| `HELIUM_STEP_09C_FILES_EDITOR.md` | **Written, awaiting use** |
+| `HELIUM_STEP_09E_REALTIME_TEMPLATES.md` | **Written, awaiting use** |
 | `HELIUM_STEP_07C_NOTIFY_SEARCH_AUDIT.md` | **Written, awaiting use (after 7B)** |
 | `NEXT_STEPS.md` (what to do next, remaining steps, questions; replaced after every update) | **Written** |
 | `HELIUM_STEP_06_SCREENS.md` (parts 6A, 6B, 6C and deploy checkpoint) | **Written, awaiting use (after 5B)** |
@@ -306,7 +317,7 @@ For each major feature the architecture covers: purpose, users, UI location, int
 | Area | Status |
 |---|---|
 | Requirements clarification | **Completed** |
-| PROJECT_CONTEXT.md | **Completed** v2.5 |
+| PROJECT_CONTEXT.md | **Completed** v2.7 |
 | Architecture package (ARCHITECTURE, DATA_MODEL, UI_SPEC, DECISIONS, OPEN_QUESTIONS, MOCK_DATA_SPEC, diagrams) | **Approved (D-54)** |
 | Tech stack | Supabase + Node confirmed; rest RECOMMENDED-PENDING (D-38, U-04) |
 | Role and permission matrix | **Confirmed** (D-34) |
@@ -446,3 +457,5 @@ decisions; add new entries that supersede them).
 | 2026-12-22 | v2.3 | Added D-113 to D-116 (7A and 7B approved); added step 10 and 11 prompts; refreshed step table. |
 | 2026-12-22 | v2.4 | Added D-117 to D-119 (7C, step 10 local, step 11 audit approved); added 10B and 10C prompts; next steps now deploy and hosted smoke test. |
 | 2026-12-22 | v2.5 | Added D-120 to D-124 (10B and 10C approved, hosted rollout, step 9A scope); added 9A prompt. |
+| 2026-12-23 | v2.6 | Added D-125 to D-127 (9A approved, deadline extended to 2026-12-28, extras order); added step 8 prompt. |
+| 2026-12-23 | v2.7 | Added D-128 to D-131; added 9B, 9C, 9E prompts; Copilot moved to another chat. |

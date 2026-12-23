@@ -4,6 +4,7 @@ import { ApiError, apiFetch } from '../lib/api';
 import type {
   AcceptInvitationRequest,
   AcceptInvitationResponse,
+  AdminPeopleResponse,
   AlertCommentsResponse,
   AlertDetailResponse,
   AlertAssignRequest,
@@ -16,18 +17,27 @@ import type {
   ArtifactVersionResponse,
   AuditListResponse,
   CategoryDashboardResponse,
+  CategoryMutationResponse,
   ClientDashboardResponse,
+  ClientMutationResponse,
   ClientsListResponse,
   CommentItemDto,
   CreateArtifactVersionRequest,
   CreateArtifactVersionResponse,
+  CreateCategoryRequest,
+  CreateClientRequest,
   CreateCommentRequest,
   CreateCommentResponse,
   CreateInvitationRequest,
   CreateInvitationResponse,
+  CreateModuleDependencyRequest,
+  CreateModuleDependencyResponse,
+  CreateModuleRequest,
+  CreateProjectRequest,
   CriterionToggleRequest,
   CriterionToggleResponse,
   DecideApprovalRequest,
+  DeleteModuleDependencyResponse,
   EvaluateAlertsResponse,
   HomeResponse,
   LookupInvitationResponse,
@@ -35,6 +45,7 @@ import type {
   MarkReadResponse,
   MentionablesResponse,
   ModuleCoverageResponse,
+  ModuleMutationResponse,
   ModuleOverviewResponse,
   NotificationPreferencesResponse,
   NotificationsListResponse,
@@ -57,8 +68,11 @@ import type {
   ProjectLibraryResponse,
   ProjectMeetingsResponse,
   ProjectMembersResponse,
+  ProjectMutationResponse,
   ProjectStructureResponse,
   ProjectWorkspaceResponse,
+  ReorderStructureRequest,
+  ReorderStructureResponse,
   RequestApprovalRequest,
   ResendInvitationResponse,
   ResetDemoStartResponse,
@@ -68,12 +82,16 @@ import type {
   TaskStatusRequest,
   TaskStatusResponse,
   UnreadCountResponse,
+  UpdateCategoryRequest,
+  UpdateClientRequest,
   UpdateCommentRequest,
   UpdateCommentResponse,
+  UpdateModuleRequest,
   UpdateNotificationPreferencesRequest,
   UpdateNotificationPreferencesResponse,
   UpdateProfileRequest,
   UpdateProfileResponse,
+  UpdateProjectRequest,
 } from './types';
 
 const POLL_MS = 15_000;
@@ -97,14 +115,18 @@ export function useHomeQuery() {
   });
 }
 
-export function useProjectStructureQuery(projectId: string | undefined) {
+export function useProjectStructureQuery(projectId: string | undefined, includeArchived = false) {
   const { token, scopeKey } = useToken();
   return useQuery<ProjectStructureResponse, ApiError>({
-    queryKey: ['project-structure', scopeKey, projectId],
+    queryKey: ['project-structure', scopeKey, projectId, includeArchived],
     enabled: Boolean(token && projectId),
     placeholderData: keepPreviousData,
     refetchInterval: POLL_MS,
-    queryFn: () => apiFetch<ProjectStructureResponse>(`/projects/${encodeURIComponent(projectId!)}/structure`, { token }),
+    queryFn: () =>
+      apiFetch<ProjectStructureResponse>(
+        `/projects/${encodeURIComponent(projectId!)}/structure${includeArchived ? '?includeArchived=true' : ''}`,
+        { token }
+      ),
   });
 }
 
@@ -406,24 +428,32 @@ export function useProjectLibraryQuery(
   });
 }
 
-export function useClientsQuery(enabled = true) {
+export function useClientsQuery(enabled = true, includeArchived = false) {
   const { token, scopeKey } = useToken();
   return useQuery<ClientsListResponse, ApiError>({
-    queryKey: ['clients', scopeKey],
+    queryKey: ['clients', scopeKey, includeArchived],
     enabled: Boolean(token && enabled),
     placeholderData: keepPreviousData,
-    queryFn: () => apiFetch<ClientsListResponse>('/clients', { token }),
+    queryFn: () =>
+      apiFetch<ClientsListResponse>(`/clients${includeArchived ? '?includeArchived=true' : ''}`, { token }),
   });
 }
 
-export function useClientDashboardQuery(clientId: string | undefined, enabled = true) {
+export function useClientDashboardQuery(
+  clientId: string | undefined,
+  enabled = true,
+  includeArchived = false
+) {
   const { token, scopeKey } = useToken();
   return useQuery<ClientDashboardResponse, ApiError>({
-    queryKey: ['client-dashboard', scopeKey, clientId],
+    queryKey: ['client-dashboard', scopeKey, clientId, includeArchived],
     enabled: Boolean(token && clientId && enabled),
     placeholderData: keepPreviousData,
     queryFn: () =>
-      apiFetch<ClientDashboardResponse>(`/clients/${encodeURIComponent(clientId!)}/dashboard`, { token }),
+      apiFetch<ClientDashboardResponse>(
+        `/clients/${encodeURIComponent(clientId!)}/dashboard${includeArchived ? '?includeArchived=true' : ''}`,
+        { token }
+      ),
   });
 }
 
@@ -996,5 +1026,154 @@ export function useAcceptInvitationMutation() {
         method: 'POST',
         body,
       }),
+  });
+}
+
+// Step 9B Part 1: Organisation & structure CRUD
+function invalidateStructure(qc: ReturnType<typeof useQueryClient>) {
+  void qc.invalidateQueries({ queryKey: ['clients'] });
+  void qc.invalidateQueries({ queryKey: ['client-dashboard'] });
+  void qc.invalidateQueries({ queryKey: ['audit-log'] });
+  invalidateRollups(qc);
+}
+
+export function useAdminPeopleQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<AdminPeopleResponse, ApiError>({
+    queryKey: ['admin-people', scopeKey],
+    enabled: Boolean(token && enabled),
+    queryFn: () => apiFetch<AdminPeopleResponse>('/admin/people', { token }),
+  });
+}
+
+export function useCreateClientMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ClientMutationResponse, ApiError, CreateClientRequest>({
+    mutationFn: (body) => apiFetch<ClientMutationResponse>('/clients', { method: 'POST', token, body }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useUpdateClientMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ClientMutationResponse, ApiError, { id: string; body: UpdateClientRequest }>({
+    mutationFn: ({ id, body }) =>
+      apiFetch<ClientMutationResponse>(`/clients/${encodeURIComponent(id)}`, { method: 'PATCH', token, body }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useCreateProjectMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ProjectMutationResponse, ApiError, { clientId: string; body: CreateProjectRequest }>({
+    mutationFn: ({ clientId, body }) =>
+      apiFetch<ProjectMutationResponse>(`/clients/${encodeURIComponent(clientId)}/projects`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useUpdateProjectMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ProjectMutationResponse, ApiError, { id: string; body: UpdateProjectRequest }>({
+    mutationFn: ({ id, body }) =>
+      apiFetch<ProjectMutationResponse>(`/projects/${encodeURIComponent(id)}`, { method: 'PATCH', token, body }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useCreateCategoryMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CategoryMutationResponse, ApiError, { projectId: string; body: CreateCategoryRequest }>({
+    mutationFn: ({ projectId, body }) =>
+      apiFetch<CategoryMutationResponse>(`/projects/${encodeURIComponent(projectId)}/categories`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useUpdateCategoryMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CategoryMutationResponse, ApiError, { id: string; body: UpdateCategoryRequest }>({
+    mutationFn: ({ id, body }) =>
+      apiFetch<CategoryMutationResponse>(`/categories/${encodeURIComponent(id)}`, { method: 'PATCH', token, body }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useCreateModuleMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ModuleMutationResponse, ApiError, { projectId: string; body: CreateModuleRequest }>({
+    mutationFn: ({ projectId, body }) =>
+      apiFetch<ModuleMutationResponse>(`/projects/${encodeURIComponent(projectId)}/modules`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useUpdateModuleMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ModuleMutationResponse, ApiError, { id: string; body: UpdateModuleRequest }>({
+    mutationFn: ({ id, body }) =>
+      apiFetch<ModuleMutationResponse>(`/modules/${encodeURIComponent(id)}`, { method: 'PATCH', token, body }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useReorderStructureMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ReorderStructureResponse, ApiError, { projectId: string; body: ReorderStructureRequest }>({
+    mutationFn: ({ projectId, body }) =>
+      apiFetch<ReorderStructureResponse>(`/projects/${encodeURIComponent(projectId)}/structure/order`, {
+        method: 'PUT',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useAddModuleDependencyMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CreateModuleDependencyResponse, ApiError, { moduleId: string; body: CreateModuleDependencyRequest }>({
+    mutationFn: ({ moduleId, body }) =>
+      apiFetch<CreateModuleDependencyResponse>(`/modules/${encodeURIComponent(moduleId)}/dependencies`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => invalidateStructure(qc),
+  });
+}
+
+export function useDeleteModuleDependencyMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<DeleteModuleDependencyResponse, ApiError, { moduleId: string; dependsOnModuleId: string }>({
+    mutationFn: ({ moduleId, dependsOnModuleId }) =>
+      apiFetch<DeleteModuleDependencyResponse>(
+        `/modules/${encodeURIComponent(moduleId)}/dependencies?dependsOnModuleId=${encodeURIComponent(dependsOnModuleId)}`,
+        { method: 'DELETE', token }
+      ),
+    onSuccess: () => invalidateStructure(qc),
   });
 }

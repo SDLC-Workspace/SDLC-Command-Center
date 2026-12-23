@@ -268,7 +268,9 @@ export interface paths {
         /** Project sidebar tree (categories and modules) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeArchived?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -291,12 +293,18 @@ export interface paths {
                                 clientName: string;
                                 /** @enum {string} */
                                 status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                                version?: number;
+                                isArchived?: boolean;
                             };
                             categories: {
                                 id: string;
                                 code: string | null;
                                 name: string;
+                                description?: string | null;
                                 progress: number;
+                                sortOrder?: number;
+                                version?: number;
+                                isArchived?: boolean;
                                 modules: {
                                     id: string;
                                     code: string | null;
@@ -309,7 +317,26 @@ export interface paths {
                                     alertCount: number;
                                     delayed: boolean;
                                     atRisk: boolean;
+                                    sortOrder?: number;
+                                    version?: number;
+                                    isArchived?: boolean;
                                 }[];
+                            }[];
+                            uncategorizedModules?: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                progress: number;
+                                /** @enum {string} */
+                                statusRollup: "not_started" | "to_do" | "in_progress" | "under_review" | "blocked" | "completed" | "on_hold";
+                                /** @enum {string} */
+                                currentPhase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                alertCount: number;
+                                delayed: boolean;
+                                atRisk: boolean;
+                                sortOrder?: number;
+                                version?: number;
+                                isArchived?: boolean;
                             }[];
                         };
                     };
@@ -611,6 +638,8 @@ export interface paths {
                                 code: string | null;
                                 name: string;
                                 description: string | null;
+                                version?: number;
+                                isArchived?: boolean;
                             };
                             project: {
                                 id: string;
@@ -686,7 +715,9 @@ export interface paths {
         /** List clients (Platform Admin only) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeArchived?: "true" | "false";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -706,9 +737,12 @@ export interface paths {
                                 name: string;
                                 slug: string;
                                 industry: string | null;
+                                notes?: string | null;
                                 /** @enum {string} */
                                 status: "active" | "inactive" | "archived";
                                 isStub: boolean;
+                                isArchived?: boolean;
+                                version?: number;
                                 relationshipOwnerName: string | null;
                                 projectCount: number;
                                 projects: {
@@ -718,6 +752,8 @@ export interface paths {
                                     /** @enum {string} */
                                     status: "planning" | "active" | "on_hold" | "delivered" | "archived";
                                     isStub: boolean;
+                                    isArchived?: boolean;
+                                    version?: number;
                                 }[];
                             }[];
                         };
@@ -726,7 +762,53 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
+        /** Create a client (Platform Admin only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        industry?: string | null;
+                        notes?: string | null;
+                        /** Format: uuid */
+                        relationshipOwnerId?: string | null;
+                        /** @enum {string} */
+                        status?: "active" | "inactive";
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            name: string;
+                            slug: string;
+                            industry: string | null;
+                            notes: string | null;
+                            /** @enum {string} */
+                            status: "active" | "inactive" | "archived";
+                            isStub: boolean;
+                            isArchived: boolean;
+                            relationshipOwnerId: string | null;
+                            relationshipOwnerName: string | null;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -743,7 +825,9 @@ export interface paths {
         /** Client dashboard (Platform Admin only) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeArchived?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -764,17 +848,27 @@ export interface paths {
                                 code: string | null;
                                 name: string;
                                 industry: string | null;
+                                notes?: string | null;
                                 /** @enum {string} */
                                 status: "active" | "inactive" | "archived";
                                 isStub: boolean;
+                                isArchived?: boolean;
+                                version?: number;
                             };
                             projects: {
                                 id: string;
                                 code: string;
                                 name: string;
+                                description?: string | null;
                                 /** @enum {string} */
                                 status: "planning" | "active" | "on_hold" | "delivered" | "archived";
                                 isStub: boolean;
+                                isArchived?: boolean;
+                                version?: number;
+                                startDate?: string | null;
+                                targetEndDate?: string | null;
+                                pmPersonId?: string | null;
+                                pmName?: string | null;
                                 progress: number | null;
                                 moduleCount: number;
                             }[];
@@ -872,6 +966,11 @@ export interface paths {
                         "application/json": {
                             demoDate: string;
                             isArchived: boolean;
+                            version?: number;
+                            description?: string | null;
+                            ownerId?: string | null;
+                            plannedStart?: string | null;
+                            plannedEnd?: string | null;
                             project: {
                                 id: string;
                                 code: string;
@@ -4974,6 +5073,654 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active people for project PM assignment (Platform Admin only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: {
+                                id: string;
+                                code: string | null;
+                                name: string;
+                                jobTitle: string | null;
+                                /** @enum {string} */
+                                side: "vendor" | "client";
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/clients/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update, archive, or restore a client (Platform Admin only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        industry?: string | null;
+                        notes?: string | null;
+                        /** Format: uuid */
+                        relationshipOwnerId?: string | null;
+                        /** @enum {string} */
+                        status?: "active" | "inactive" | "archived";
+                        archived?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            name: string;
+                            slug: string;
+                            industry: string | null;
+                            notes: string | null;
+                            /** @enum {string} */
+                            status: "active" | "inactive" | "archived";
+                            isStub: boolean;
+                            isArchived: boolean;
+                            relationshipOwnerId: string | null;
+                            relationshipOwnerName: string | null;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/clients/{id}/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a project with Planning phase and 5 default alert rule configs (Platform Admin only) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                        startDate?: string | null;
+                        targetEndDate?: string | null;
+                        /** @enum {string} */
+                        status?: "planning" | "active" | "on_hold" | "delivered";
+                        /** Format: uuid */
+                        pmPersonId?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            clientId: string;
+                            clientCode: string | null;
+                            clientName: string;
+                            code: string;
+                            name: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                            startDate: string | null;
+                            targetEndDate: string | null;
+                            pmPersonId: string | null;
+                            pmName: string | null;
+                            isStub: boolean;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update, archive, or restore a project (Platform Admin only) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string | null;
+                        startDate?: string | null;
+                        targetEndDate?: string | null;
+                        /** @enum {string} */
+                        status?: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                        /** Format: uuid */
+                        pmPersonId?: string | null;
+                        archived?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            clientId: string;
+                            clientCode: string | null;
+                            clientName: string;
+                            code: string;
+                            name: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            status: "planning" | "active" | "on_hold" | "delivered" | "archived";
+                            startDate: string | null;
+                            targetEndDate: string | null;
+                            pmPersonId: string | null;
+                            pmName: string | null;
+                            isStub: boolean;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a category in a project (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            code: string | null;
+                            name: string;
+                            description: string | null;
+                            sortOrder: number;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update, archive, or restore a category (Admin or PM) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string | null;
+                        archived?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            code: string | null;
+                            name: string;
+                            description: string | null;
+                            sortOrder: number;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a module with 7 phases and 4 default exit criteria per phase (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        ownerId?: string | null;
+                        plannedStart?: string | null;
+                        plannedEnd?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                        targetReleaseCode?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            categoryId: string | null;
+                            categoryName: string | null;
+                            code: string | null;
+                            name: string;
+                            description: string | null;
+                            ownerId: string | null;
+                            ownerName: string | null;
+                            plannedStart: string | null;
+                            plannedEnd: string | null;
+                            priority: string | null;
+                            targetReleaseCode: string | null;
+                            sortOrder: number;
+                            phaseCount: number;
+                            criteriaCount: number;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update, move, archive, or restore a module (Admin or PM) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string | null;
+                        /** Format: uuid */
+                        categoryId?: string | null;
+                        /** Format: uuid */
+                        ownerId?: string | null;
+                        plannedStart?: string | null;
+                        plannedEnd?: string | null;
+                        /** @enum {string|null} */
+                        priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                        targetReleaseCode?: string | null;
+                        archived?: boolean;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            categoryId: string | null;
+                            categoryName: string | null;
+                            code: string | null;
+                            name: string;
+                            description: string | null;
+                            ownerId: string | null;
+                            ownerName: string | null;
+                            plannedStart: string | null;
+                            plannedEnd: string | null;
+                            priority: string | null;
+                            targetReleaseCode: string | null;
+                            sortOrder: number;
+                            phaseCount: number;
+                            criteriaCount: number;
+                            isArchived: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/structure/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reorder categories and modules in one atomic call (Admin or PM) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": {
+                        categoryIds?: string[];
+                        moduleGroups?: {
+                            /** Format: uuid */
+                            categoryId: string | null;
+                            moduleIds: string[];
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            projectId: string;
+                            categoriesUpdated: number;
+                            modulesUpdated: number;
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/modules/{id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add a module dependency with self/duplicate/cycle checks (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        dependsOnModuleId: string;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            fromModuleId: string;
+                            toModuleId: string;
+                            toModuleCode: string | null;
+                            toModuleName: string;
+                            /** @enum {string} */
+                            kind: "depends_on";
+                            note: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        /** Remove a module dependency (Admin or PM) */
+        delete: {
+            parameters: {
+                query: {
+                    dependsOnModuleId: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {boolean} */
+                            deleted: true;
+                            fromModuleId: string;
+                            toModuleId: string;
+                        };
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;

@@ -58,6 +58,12 @@ type Patch200<P extends keyof paths> = paths[P] extends {
   ? T
   : never;
 
+type Delete200<P extends keyof paths> = paths[P] extends {
+  delete: { responses: { 200: { content: { 'application/json': infer T } } } };
+}
+  ? T
+  : never;
+
 export type HomeResponse = Json200<'/api/v1/home'>;
 export type ProjectStructureResponse = Json200<'/api/v1/projects/{id}/structure'>;
 export type ProjectDashboardResponse = Json200<'/api/v1/projects/{id}/dashboard'>;
@@ -149,3 +155,23 @@ export type RevokeInvitationResponse = Post200<'/api/v1/invitations/{id}/revoke'
 export type LookupInvitationResponse = Json200<'/api/v1/invitations/lookup'>;
 export type AcceptInvitationRequest = PostJsonBody<'/api/v1/invitations/accept'>;
 export type AcceptInvitationResponse = Post200<'/api/v1/invitations/accept'>;
+
+// Step 9B Part 1: Organisation & structure CRUD
+export type AdminPeopleResponse = Json200<'/api/v1/admin/people'>;
+export type CreateClientRequest = PostJsonBody<'/api/v1/clients'>;
+export type ClientMutationResponse = Post201<'/api/v1/clients'>;
+export type UpdateClientRequest = PatchJsonBody<'/api/v1/clients/{id}'>;
+export type CreateProjectRequest = PostJsonBody<'/api/v1/clients/{id}/projects'>;
+export type ProjectMutationResponse = Post201<'/api/v1/clients/{id}/projects'>;
+export type UpdateProjectRequest = PatchJsonBody<'/api/v1/projects/{id}'>;
+export type CreateCategoryRequest = PostJsonBody<'/api/v1/projects/{id}/categories'>;
+export type CategoryMutationResponse = Post201<'/api/v1/projects/{id}/categories'>;
+export type UpdateCategoryRequest = PatchJsonBody<'/api/v1/categories/{id}'>;
+export type CreateModuleRequest = PostJsonBody<'/api/v1/projects/{id}/modules'>;
+export type ModuleMutationResponse = Post201<'/api/v1/projects/{id}/modules'>;
+export type UpdateModuleRequest = PatchJsonBody<'/api/v1/modules/{id}'>;
+export type ReorderStructureRequest = PutJsonBody<'/api/v1/projects/{id}/structure/order'>;
+export type ReorderStructureResponse = Put200<'/api/v1/projects/{id}/structure/order'>;
+export type CreateModuleDependencyRequest = PostJsonBody<'/api/v1/modules/{id}/dependencies'>;
+export type CreateModuleDependencyResponse = Post201<'/api/v1/modules/{id}/dependencies'>;
+export type DeleteModuleDependencyResponse = Delete200<'/api/v1/modules/{id}/dependencies'>;

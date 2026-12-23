@@ -84,16 +84,20 @@ export class ReadsRepository {
         start_date: Date | null;
         target_end_date: Date | null;
         budget_total_usd: unknown;
+        version: number;
+        archived_at: Date | null;
         client_id: string;
         client_code: string | null;
         client_name: string;
       }>
     >`
       SELECT p.id, p.code, p.name, p.status, p.start_date, p.target_end_date, p.budget_total_usd,
+             p.version, p.archived_at,
              c.id AS client_id, c.code AS client_code, c.name AS client_name
       FROM public.projects p
       JOIN public.clients c ON c.id = p.client_id
       WHERE p.archived_at IS NULL
+        AND c.archived_at IS NULL
         AND (${UUID_RE.test(idOrCode)} AND p.id::text = ${idOrCode} OR p.code = ${idOrCode})
       LIMIT 1
     `;
@@ -107,13 +111,21 @@ export class ReadsRepository {
       startDate: r.start_date,
       targetEndDate: r.target_end_date,
       budgetTotalUsd: r.budget_total_usd as number | null,
+      version: r.version,
+      isArchived: Boolean(r.archived_at),
       client: { id: r.client_id, code: r.client_code, name: r.client_name },
     };
   }
 
-  private async findClient(idOrCode: string) {
+  private async findClient(idOrCode: string, includeArchived = false) {
     return this.prisma.client.findFirst({
-      where: UUID_RE.test(idOrCode) ? { id: idOrCode, archivedAt: null } : { code: idOrCode, archivedAt: null },
+      where: UUID_RE.test(idOrCode)
+        ? includeArchived
+          ? { id: idOrCode }
+          : { id: idOrCode, archivedAt: null }
+        : includeArchived
+          ? { code: idOrCode }
+          : { code: idOrCode, archivedAt: null },
     });
   }
 
@@ -443,6 +455,7 @@ export class ReadsRepository {
       FROM public.projects p
       JOIN public.clients c ON c.id = p.client_id
       WHERE p.archived_at IS NULL
+        AND c.archived_at IS NULL
         AND (${allowedProjIds}::uuid[] IS NULL OR p.id = ANY(${allowedProjIds}::uuid[]))
       ORDER BY p.is_stub ASC, p.code ASC
     `;
@@ -635,23 +648,49 @@ export class ReadsRepository {
   }
 
   // 2. GET /api/v1/projects/:id/structure
-  async getProjectStructure(identity: EffectiveIdentity, projectIdOrCode: string) {
+  async getProjectStructure(identity: EffectiveIdentity, projectIdOrCode: string, includeArchived = false) {
     const scope = await this.resolveScope(identity);
     const project = assertFoundOrNotFound(await this.findProject(projectIdOrCode), 'Project not found.');
     scope.assertProject(project.id);
     const demoDate = await this.getDemoDate();
     const { rollup, isClient } = await this.loadProjectRollup(scope, project.id, demoDate);
+    const wantArchived = Boolean(includeArchived) && !isClient;
 
-    return {
-      project: { id: project.id, code: project.code, name: project.name, clientName: project.client.name, status: project.status },
-      categories: rollup.categoryRollups.map((c) => ({
-        id: c.id,
-        code: c.code,
-        name: c.name,
-        progress: c.progress,
-        modules: rollup.modules
-          .filter((m) => m.categoryId === c.id)
-          .map((m) => ({
+    const [catMetaRows, modMetaRows, archivedCats, archivedMods] = await Promise.all([
+      this.prisma.category.findMany({
+        where: { projectId: project.id, archivedAt: null },
+        select: { id: true, description: true, sortOrder: true, version: true },
+      }),
+      this.prisma.module.findMany({
+        where: { projectId: project.id, archivedAt: null },
+        select: { id: true, sortOrder: true, version: true },
+      }),
+      wantArchived
+        ? this.prisma.category.findMany({
+            where: { projectId: project.id, archivedAt: { not: null } },
+            orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
+            select: { id: true, code: true, name: true, description: true, sortOrder: true, version: true },
+          })
+        : Promise.resolve([]),
+      wantArchived
+        ? this.prisma.module.findMany({
+            where: { projectId: project.id, archivedAt: { not: null } },
+            orderBy: [{ sortOrder: 'asc' }, { code: 'asc' }],
+            select: { id: true, code: true, name: true, categoryId: true, sortOrder: true, version: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const catMeta = new Map(catMetaRows.map((c) => [c.id, c]));
+    const modMeta = new Map(modMetaRows.map((m) => [m.id, m]));
+
+    const categories = rollup.categoryRollups.map((c) => {
+      const cm = catMeta.get(c.id);
+      const activeMods = rollup.modules
+        .filter((m) => m.categoryId === c.id)
+        .map((m) => {
+          const mm = modMeta.get(m.id);
+          return {
             id: m.id,
             code: m.code,
             name: m.name,
@@ -661,8 +700,118 @@ export class ReadsRepository {
             alertCount: isClient ? 0 : m.openAlertCount,
             delayed: m.delayed,
             atRisk: m.atRisk,
-          })),
-      })),
+            sortOrder: mm?.sortOrder ?? 0,
+            version: mm?.version ?? 1,
+            isArchived: false,
+          };
+        });
+      const archModsHere = archivedMods
+        .filter((m) => m.categoryId === c.id)
+        .map((m) => ({
+          id: m.id,
+          code: m.code,
+          name: m.name,
+          progress: 0,
+          statusRollup: 'not_started' as const,
+          currentPhase: 'planning' as const,
+          alertCount: 0,
+          delayed: false,
+          atRisk: false,
+          sortOrder: m.sortOrder,
+          version: m.version,
+          isArchived: true,
+        }));
+      return {
+        id: c.id,
+        code: c.code,
+        name: c.name,
+        description: cm?.description ?? null,
+        progress: c.progress,
+        sortOrder: cm?.sortOrder ?? 0,
+        version: cm?.version ?? 1,
+        isArchived: false,
+        modules: [...activeMods, ...archModsHere],
+      };
+    });
+
+    for (const ac of archivedCats) {
+      const archModsHere = archivedMods
+        .filter((m) => m.categoryId === ac.id)
+        .map((m) => ({
+          id: m.id,
+          code: m.code,
+          name: m.name,
+          progress: 0,
+          statusRollup: 'not_started' as const,
+          currentPhase: 'planning' as const,
+          alertCount: 0,
+          delayed: false,
+          atRisk: false,
+          sortOrder: m.sortOrder,
+          version: m.version,
+          isArchived: true,
+        }));
+      categories.push({
+        id: ac.id,
+        code: ac.code,
+        name: ac.name,
+        description: ac.description ?? null,
+        progress: 0,
+        sortOrder: ac.sortOrder,
+        version: ac.version,
+        isArchived: true,
+        modules: archModsHere,
+      });
+    }
+
+    const uncategorizedActive = rollup.modules
+      .filter((m) => m.categoryId === null)
+      .map((m) => {
+        const mm = modMeta.get(m.id);
+        return {
+          id: m.id,
+          code: m.code,
+          name: m.name,
+          progress: m.progress,
+          statusRollup: m.statusRollup,
+          currentPhase: m.currentPhase,
+          alertCount: isClient ? 0 : m.openAlertCount,
+          delayed: m.delayed,
+          atRisk: m.atRisk,
+          sortOrder: mm?.sortOrder ?? 0,
+          version: mm?.version ?? 1,
+          isArchived: false,
+        };
+      });
+    const uncategorizedArch = archivedMods
+      .filter((m) => m.categoryId === null)
+      .map((m) => ({
+        id: m.id,
+        code: m.code,
+        name: m.name,
+        progress: 0,
+        statusRollup: 'not_started' as const,
+        currentPhase: 'planning' as const,
+        alertCount: 0,
+        delayed: false,
+        atRisk: false,
+        sortOrder: m.sortOrder,
+        version: m.version,
+        isArchived: true,
+      }));
+
+    return {
+      project: {
+        id: project.id,
+        code: project.code,
+        name: project.name,
+        clientName: project.client.name,
+        status: project.status,
+        version: project.version,
+        isArchived: project.isArchived,
+      },
+      categories,
+      uncategorizedModules: [...uncategorizedActive, ...uncategorizedArch],
     };
   }
 
@@ -832,7 +981,14 @@ export class ReadsRepository {
     const catRollup = rollup.categoryRollups.find((c) => c.id === cat.id);
 
     return {
-      category: { id: cat.id, code: cat.code, name: cat.name, description: cat.description },
+      category: {
+        id: cat.id,
+        code: cat.code,
+        name: cat.name,
+        description: cat.description,
+        version: cat.version,
+        isArchived: Boolean(cat.archivedAt),
+      },
       project: cat.project,
       progress: catRollup?.progress ?? 0,
       moduleCount: catModules.length,
@@ -841,17 +997,20 @@ export class ReadsRepository {
   }
 
   // 6. GET /api/v1/clients (admin only -> 403)
-  async getClients(identity: EffectiveIdentity) {
+  async getClients(identity: EffectiveIdentity, includeArchived = false) {
     const scope = await this.resolveScope(identity);
     if (!can(identity, 'clients.manage', { projectRole: null }) || !scope.isAdminNoPersona) {
       throw new AppError(403, 'forbidden', 'Admin access required.');
     }
     const clients = await this.prisma.client.findMany({
-      where: { archivedAt: null },
-      orderBy: { code: 'asc' },
+      where: includeArchived ? {} : { archivedAt: null },
+      orderBy: [{ archivedAt: { sort: 'asc', nulls: 'first' } }, { code: 'asc' }],
       include: {
         relationshipOwner: { select: { displayName: true } },
-        projects: { where: { archivedAt: null }, select: { id: true, code: true, name: true, status: true, isStub: true } },
+        projects: {
+          where: includeArchived ? {} : { archivedAt: null },
+          select: { id: true, code: true, name: true, status: true, isStub: true, archivedAt: true, version: true },
+        },
       },
     });
     return {
@@ -861,40 +1020,74 @@ export class ReadsRepository {
         name: c.name,
         slug: c.slug,
         industry: c.industry,
+        notes: c.notes,
         status: c.status,
         isStub: c.isStub,
+        isArchived: Boolean(c.archivedAt),
+        version: c.version,
         relationshipOwnerName: c.relationshipOwner?.displayName ?? null,
         projectCount: c.projects.length,
-        projects: c.projects,
+        projects: c.projects.map((p) => ({
+          id: p.id,
+          code: p.code,
+          name: p.name,
+          status: p.status,
+          isStub: p.isStub,
+          isArchived: Boolean(p.archivedAt),
+          version: p.version,
+        })),
       })),
     };
   }
 
   // 7. GET /api/v1/clients/:id/dashboard (admin only -> 403)
-  async getClientDashboard(identity: EffectiveIdentity, clientIdOrCode: string) {
+  async getClientDashboard(identity: EffectiveIdentity, clientIdOrCode: string, includeArchived = false) {
     const scope = await this.resolveScope(identity);
     if (!can(identity, 'clients.manage', { projectRole: null }) || !scope.isAdminNoPersona) {
       throw new AppError(403, 'forbidden', 'Admin access required.');
     }
-    const client = assertFoundOrNotFound(await this.findClient(clientIdOrCode), 'Client not found.');
+    const client = assertFoundOrNotFound(await this.findClient(clientIdOrCode, includeArchived), 'Client not found.');
     const demoDate = await this.getDemoDate();
     const projects = await this.prisma.project.findMany({
-      where: { clientId: client.id, archivedAt: null },
-      orderBy: { code: 'asc' },
+      where: includeArchived ? { clientId: client.id } : { clientId: client.id, archivedAt: null },
+      orderBy: [{ archivedAt: { sort: 'asc', nulls: 'first' } }, { code: 'asc' }],
+      include: { projectManager: { select: { displayName: true } } },
     });
 
     const projectSummaries = [];
     for (const p of projects) {
-      if (p.isStub) {
-        projectSummaries.push({ id: p.id, code: p.code, name: p.name, status: p.status, isStub: true, progress: null, moduleCount: 0 });
+      if (p.isStub || p.archivedAt) {
+        projectSummaries.push({
+          id: p.id,
+          code: p.code,
+          name: p.name,
+          description: p.description,
+          status: p.status,
+          isStub: p.isStub,
+          isArchived: Boolean(p.archivedAt),
+          version: p.version,
+          startDate: toIsoDate(p.startDate),
+          targetEndDate: toIsoDate(p.targetEndDate),
+          pmPersonId: p.projectManagerId,
+          pmName: p.projectManager?.displayName ?? null,
+          progress: null,
+          moduleCount: 0,
+        });
       } else {
         const { rollup } = await this.loadProjectRollup(scope, p.id, demoDate);
         projectSummaries.push({
           id: p.id,
           code: p.code,
           name: p.name,
+          description: p.description,
           status: p.status,
           isStub: false,
+          isArchived: false,
+          version: p.version,
+          startDate: toIsoDate(p.startDate),
+          targetEndDate: toIsoDate(p.targetEndDate),
+          pmPersonId: p.projectManagerId,
+          pmName: p.projectManager?.displayName ?? null,
           progress: rollup.projectProgress,
           moduleCount: rollup.modules.length,
         });
@@ -902,7 +1095,17 @@ export class ReadsRepository {
     }
 
     return {
-      client: { id: client.id, code: client.code, name: client.name, industry: client.industry, status: client.status, isStub: client.isStub },
+      client: {
+        id: client.id,
+        code: client.code,
+        name: client.name,
+        industry: client.industry,
+        notes: client.notes,
+        status: client.status,
+        isStub: client.isStub,
+        isArchived: Boolean(client.archivedAt),
+        version: client.version,
+      },
       projects: projectSummaries,
     };
   }
@@ -937,12 +1140,20 @@ export class ReadsRepository {
     };
   }
 
-  private async findModule(idOrCode: string) {
+  private async findModule(idOrCode: string, allowArchived = false) {
     const rows = await this.prisma.$queryRaw<
       Array<{
         id: string;
         code: string | null;
         name: string;
+        description: string | null;
+        owner_id: string | null;
+        planned_start: Date | null;
+        planned_end: Date | null;
+        priority: string | null;
+        target_release_code: string | null;
+        sort_order: number;
+        version: number;
         project_id: string;
         archived_at: Date | null;
         project_code: string;
@@ -950,15 +1161,20 @@ export class ReadsRepository {
         cat_id: string | null;
         cat_code: string | null;
         cat_name: string | null;
+        owner_name: string | null;
       }>
     >`
-      SELECT m.id, m.code, m.name, m.project_id, m.archived_at,
+      SELECT m.id, m.code, m.name, m.description, m.owner_id, m.planned_start, m.planned_end,
+             m.priority, m.target_release_code, m.sort_order, m.version,
+             m.project_id, m.archived_at,
              p.code AS project_code, p.name AS project_name,
-             c.id AS cat_id, c.code AS cat_code, c.name AS cat_name
+             c.id AS cat_id, c.code AS cat_code, c.name AS cat_name,
+             o.display_name AS owner_name
       FROM public.modules m
       JOIN public.projects p ON p.id = m.project_id
       LEFT JOIN public.categories c ON c.id = m.category_id
-      WHERE m.archived_at IS NULL
+      LEFT JOIN public.people o ON o.id = m.owner_id
+      WHERE (${allowArchived} OR m.archived_at IS NULL)
         AND (${UUID_RE.test(idOrCode)} AND m.id::text = ${idOrCode} OR m.code = ${idOrCode})
       LIMIT 1
     `;
@@ -968,6 +1184,15 @@ export class ReadsRepository {
       id: r.id,
       code: r.code,
       name: r.name,
+      description: r.description,
+      ownerId: r.owner_id,
+      ownerName: r.owner_name,
+      plannedStart: r.planned_start,
+      plannedEnd: r.planned_end,
+      priority: r.priority,
+      targetReleaseCode: r.target_release_code,
+      sortOrder: r.sort_order,
+      version: r.version,
       projectId: r.project_id,
       isArchived: Boolean(r.archived_at),
       project: { id: r.project_id, code: r.project_code, name: r.project_name },
@@ -978,14 +1203,62 @@ export class ReadsRepository {
   // 9. GET /api/v1/modules/:id/overview
   async getModuleOverview(identity: EffectiveIdentity, moduleIdOrCode: string) {
     const scope = await this.resolveScope(identity);
-    const mod = assertFoundOrNotFound(await this.findModule(moduleIdOrCode), 'Module not found.');
+    const mod = assertFoundOrNotFound(await this.findModule(moduleIdOrCode, true), 'Module not found.');
     scope.assertProject(mod.projectId);
     if (!scope.canViewModule(mod.projectId, mod.id)) {
       throw new AppError(404, 'not_found', 'Module not found.');
     }
     const demoDate = await this.getDemoDate();
     const { rollup, isClient, rawAlertsFull } = await this.loadProjectRollup(scope, mod.projectId, demoDate);
-    const modSummary = assertFoundOrNotFound(rollup.modules.find((m) => m.id === mod.id), 'Module not found.');
+    // Archived modules stay hidden from clients (404) and excluded from project rollups.
+    if (mod.isArchived && isClient) {
+      throw new AppError(404, 'not_found', 'Module not found.');
+    }
+    let modSummary = rollup.modules.find((m) => m.id === mod.id);
+    if (!modSummary && mod.isArchived) {
+      const archPhases = await this.prisma.phaseInstance.findMany({
+        where: { moduleId: mod.id },
+        orderBy: { phaseNo: 'asc' },
+        include: { exitCriteria: { select: { isMet: true } } },
+      });
+      const singleRollup = buildProjectRollup({
+        demoDate,
+        categories: mod.category ? [mod.category] : [],
+        modules: [
+          {
+            id: mod.id,
+            code: mod.code,
+            name: mod.name,
+            categoryId: mod.category?.id ?? null,
+            categoryCode: mod.category?.code ?? null,
+            categoryName: mod.category?.name ?? null,
+            priority: mod.priority,
+            targetReleaseCode: mod.targetReleaseCode,
+            ownerName: mod.ownerName,
+            sortOrder: mod.sortOrder,
+          },
+        ],
+        phases: archPhases.map((p) => ({
+          id: p.id,
+          code: p.code,
+          moduleId: p.moduleId,
+          phase: p.phase,
+          phaseNo: p.phaseNo,
+          status: p.status,
+          plannedStart: p.plannedStart,
+          plannedEnd: p.plannedEnd,
+          actualStart: p.actualStart,
+          actualEnd: p.actualEnd,
+          criteriaMet: p.exitCriteria.filter((c) => c.isMet).length,
+          criteriaTotal: p.exitCriteria.length,
+        })),
+        tasks: [],
+        alerts: [],
+        includeAlertAtRisk: false,
+      });
+      modSummary = singleRollup.modules[0];
+    }
+    modSummary = assertFoundOrNotFound(modSummary, 'Module not found.');
 
     const bundleRows = await this.prisma.$queryRaw<
       Array<{
@@ -1109,6 +1382,11 @@ export class ReadsRepository {
     return {
       demoDate,
       isArchived: mod.isArchived,
+      version: mod.version,
+      description: mod.description,
+      ownerId: mod.ownerId,
+      plannedStart: toIsoDate(mod.plannedStart),
+      plannedEnd: toIsoDate(mod.plannedEnd),
       project: mod.project,
       category: mod.category,
       module: modSummary,

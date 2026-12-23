@@ -621,11 +621,22 @@ export class AuditService {
       include: {
         actorUser: { select: { id: true, email: true, displayName: true } },
         actingPerson: { select: { id: true, code: true, displayName: true } },
-        project: { select: { id: true, code: true, name: true } },
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: params.limit + 1,
     });
+
+    const projectIdsInSlice = [...new Set(rows.map((r) => r.projectId).filter((id): id is string => Boolean(id)))];
+    const projectsById = new Map(
+      projectIdsInSlice.length > 0
+        ? (
+            await this.prisma.project.findMany({
+              where: { id: { in: projectIdsInSlice } },
+              select: { id: true, code: true, name: true },
+            })
+          ).map((p) => [p.id, p])
+        : []
+    );
 
     const hasMore = rows.length > params.limit;
     const slice = hasMore ? rows.slice(0, params.limit) : rows;
@@ -667,8 +678,8 @@ export class AuditService {
           id: r.id,
           createdAt: r.createdAt.toISOString(),
           projectId: r.projectId,
-          projectCode: r.project?.code ?? null,
-          projectName: r.project?.name ?? null,
+          projectCode: r.projectId ? projectsById.get(r.projectId)?.code ?? null : null,
+          projectName: r.projectId ? projectsById.get(r.projectId)?.name ?? null : null,
           actorLabel: isSystem ? 'System' : r.actorUser?.displayName ?? 'User',
           actorMaskedEmail: r.actorUser ? maskEmail(r.actorUser.email) : null,
           actingAsName: r.actingPerson ? r.actingPerson.displayName : null,

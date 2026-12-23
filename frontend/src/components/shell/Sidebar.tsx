@@ -2,20 +2,32 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import {
+  ArrowDown,
+  ArrowUp,
   Building2,
   ChevronDown,
   Files,
   Folder,
   Home,
   LayoutDashboard,
+  MoreHorizontal,
   ScrollText,
   Settings,
   Users,
 } from 'lucide-react';
+import { useReorderStructureMutation, useUpdateCategoryMutation } from '../../api/queries';
 import { LABELS } from '../../config/labels';
+import { ApiError } from '../../lib/api';
 import type { WorkStatus } from '../../lib/format';
+import {
+  ArchiveConfirmDialog,
+  CategoryDialog,
+  ModuleDialog,
+  type CategoryDialogTarget,
+} from '../structure/StructureDialogs';
 import { WithTooltip } from '../ui/Button';
 import { StatusDot } from '../ui/Chips';
+import { useToast } from '../ui/Toast';
 import { Avatar } from './Avatar';
 import { CountBadge } from './CountBadge';
 import { PersonaSwitcherMenu } from './PersonaSwitcherMenu';
@@ -43,6 +55,8 @@ export interface SidebarCategoryGroup {
   id: string;
   code: string | null;
   name: string;
+  description?: string | null;
+  version?: number;
   to: string;
   active?: boolean;
   modules: SidebarModuleItem[];
@@ -64,6 +78,7 @@ interface SidebarProps {
   showClientsLink?: boolean;
   showMembersLink?: boolean;
   showAuditLink?: boolean;
+  canEditStructure?: boolean;
   user: SidebarUser;
 }
 
@@ -82,10 +97,52 @@ export function Sidebar({
   showClientsLink = false,
   showMembersLink = false,
   showAuditLink = false,
+  canEditStructure = false,
   user,
 }: SidebarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [openCatMenuId, setOpenCatMenuId] = useState<string | null>(null);
+  const [catAddModId, setCatAddModId] = useState<string | null>(null);
+  const [catEditTarget, setCatEditTarget] = useState<CategoryDialogTarget | null>(null);
+  const [catArchiveTarget, setCatArchiveTarget] = useState<{ id: string; name: string; version: number } | null>(null);
+  const [catArchiveErr, setCatArchiveErr] = useState<string | null>(null);
+
+  const updateCatMut = useUpdateCategoryMutation();
+  const reorderMut = useReorderStructureMutation();
+  const { showToast } = useToast();
+
+  const handleMoveCategory = (idx: number, dir: -1 | 1) => {
+    if (!activeProject) return;
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= categories.length) return;
+    const ordered = [...categories];
+    const [moved] = ordered.splice(idx, 1);
+    ordered.splice(nextIdx, 0, moved);
+    setOpenCatMenuId(null);
+    reorderMut.mutate(
+      { projectId: activeProject.code, body: { categoryIds: ordered.map((c) => c.id) } },
+      {
+        onSuccess: () => showToast('Category order updated.', 'success'),
+        onError: (err) => showToast(err instanceof ApiError ? err.message : 'Could not reorder categories.', 'error'),
+      }
+    );
+  };
+
+  const handleArchiveCategory = () => {
+    if (!catArchiveTarget) return;
+    setCatArchiveErr(null);
+    updateCatMut.mutate(
+      { id: catArchiveTarget.id, body: { archived: true, version: catArchiveTarget.version } },
+      {
+        onSuccess: () => {
+          setCatArchiveTarget(null);
+          showToast('Category archived.', 'success');
+        },
+        onError: (err) => setCatArchiveErr(err instanceof ApiError ? err.message : 'Could not archive category.'),
+      }
+    );
+  };
 
   const projectBase = activeProject ? `/projects/${encodeURIComponent(activeProject.code)}` : '/';
 
@@ -272,18 +329,100 @@ export function Sidebar({
 
             {/* Categories & modules */}
             <nav aria-label="Project categories and modules" className="flex w-full flex-col items-center gap-[var(--space-8)] xl:items-start">
-              {categories.map((cat) => (
+              {categories.map((cat, catIdx) => (
                 <div key={cat.id} className="flex w-full flex-col items-center gap-[2px] xl:items-start">
                   <div className="my-[var(--space-4)] h-px w-[32px] bg-border xl:hidden" />
-                  <Link
-                    to={cat.to}
-                    aria-current={cat.active ? 'page' : undefined}
-                    className={`hidden h-[24px] w-full items-center pt-[var(--space-4)] font-ui-12 uppercase tracking-[0.04em] transition-colors hover:text-ink xl:flex ${
-                      cat.active ? 'text-ink' : 'text-secondary'
-                    }`}
-                  >
-                    {cat.name}
-                  </Link>
+                  <div className="hidden h-[24px] w-full items-center justify-between gap-[4px] pt-[var(--space-4)] xl:flex">
+                    <Link
+                      to={cat.to}
+                      aria-current={cat.active ? 'page' : undefined}
+                      className={`min-w-0 truncate font-ui-12 uppercase tracking-[0.04em] transition-colors hover:text-ink ${
+                        cat.active ? 'text-ink' : 'text-secondary'
+                      }`}
+                    >
+                      {cat.name}
+                    </Link>
+                    {canEditStructure && activeProject && (
+                      <PopoverPrimitive.Root
+                        open={openCatMenuId === cat.id}
+                        onOpenChange={(open) => setOpenCatMenuId(open ? cat.id : null)}
+                      >
+                        <PopoverPrimitive.Trigger asChild>
+                          <button
+                            type="button"
+                            aria-label={`${cat.name} options`}
+                            className="flex size-[20px] shrink-0 items-center justify-center rounded-[4px] text-secondary transition-colors hover:bg-hover hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                          >
+                            <MoreHorizontal size={14} strokeWidth={1.5} aria-hidden="true" />
+                          </button>
+                        </PopoverPrimitive.Trigger>
+                        <PopoverPrimitive.Portal>
+                          <PopoverPrimitive.Content
+                            side="right"
+                            align="start"
+                            sideOffset={6}
+                            className="z-50 flex w-[180px] flex-col gap-[2px] rounded-card border border-solid border-border bg-page p-[var(--space-4)]"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenCatMenuId(null);
+                                setCatAddModId(cat.id);
+                              }}
+                              className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                            >
+                              Add module
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenCatMenuId(null);
+                                setCatEditTarget({
+                                  id: cat.id,
+                                  name: cat.name,
+                                  description: cat.description ?? null,
+                                  version: cat.version ?? 1,
+                                });
+                              }}
+                              className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                            >
+                              Rename
+                            </button>
+                            <button
+                              type="button"
+                              disabled={catIdx === 0 || reorderMut.isPending}
+                              onClick={() => handleMoveCategory(catIdx, -1)}
+                              className="flex h-[32px] w-full items-center gap-[6px] rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover disabled:text-disabled"
+                            >
+                              <ArrowUp size={14} strokeWidth={1.5} aria-hidden="true" />
+                              Move up
+                            </button>
+                            <button
+                              type="button"
+                              disabled={catIdx === categories.length - 1 || reorderMut.isPending}
+                              onClick={() => handleMoveCategory(catIdx, 1)}
+                              className="flex h-[32px] w-full items-center gap-[6px] rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover disabled:text-disabled"
+                            >
+                              <ArrowDown size={14} strokeWidth={1.5} aria-hidden="true" />
+                              Move down
+                            </button>
+                            <div className="my-[2px] h-px w-full bg-border" />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenCatMenuId(null);
+                                setCatArchiveErr(null);
+                                setCatArchiveTarget({ id: cat.id, name: cat.name, version: cat.version ?? 1 });
+                              }}
+                              className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-danger-text hover:bg-danger-tint"
+                            >
+                              Archive
+                            </button>
+                          </PopoverPrimitive.Content>
+                        </PopoverPrimitive.Portal>
+                      </PopoverPrimitive.Root>
+                    )}
+                  </div>
                   {cat.modules.map((mod) => {
                     const alertBadge = showAlerts && mod.alertCount && mod.alertCount > 0 ? mod.alertCount : 0;
                     return (
@@ -397,6 +536,41 @@ export function Sidebar({
           </button>
         </div>
       </div>
+
+      {canEditStructure && activeProject && (
+        <>
+          <ModuleDialog
+            open={Boolean(catAddModId)}
+            onOpenChange={(open) => {
+              if (!open) setCatAddModId(null);
+            }}
+            projectId={activeProject.code}
+            defaultCategoryId={catAddModId}
+          />
+          <CategoryDialog
+            open={Boolean(catEditTarget)}
+            onOpenChange={(open) => {
+              if (!open) setCatEditTarget(null);
+            }}
+            projectId={activeProject.code}
+            target={catEditTarget}
+          />
+          <ArchiveConfirmDialog
+            open={Boolean(catArchiveTarget)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setCatArchiveTarget(null);
+                setCatArchiveErr(null);
+              }
+            }}
+            title={catArchiveTarget ? `Archive "${catArchiveTarget.name}"?` : 'Archive category?'}
+            description="Only empty categories (with no active modules) can be archived."
+            pending={updateCatMut.isPending}
+            error={catArchiveErr}
+            onConfirm={handleArchiveCategory}
+          />
+        </>
+      )}
     </aside>
   );
 }

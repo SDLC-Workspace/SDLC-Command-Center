@@ -12,6 +12,8 @@ import { registerMeRoutes, type MeRouteDb } from './modules/identity/me.routes.j
 import { createSupabaseAdminAuth, type AdminAuthProvider } from './modules/invitations/adminAuth.js';
 import { registerInvitationRoutes } from './modules/invitations/routes.js';
 import { InvitationsService } from './modules/invitations/service.js';
+import { registerOrgStructureRoutes } from './modules/org-structure/routes.js';
+import { OrgStructureService } from './modules/org-structure/service.js';
 import { register7cRoutes } from './modules/notifications-activity/routes7c.js';
 import {
   AuditService,
@@ -76,6 +78,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
   });
   const invitations = new InvitationsService(prisma, adminAuth, allowlistCache, origins);
+  const org = new OrgStructureService(prisma);
 
   const verifyJwt =
     deps.verifyJwt ??
@@ -292,6 +295,12 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     writeRateLimitMax: deps.writeRateLimitMax,
     lookupRateLimitMax: deps.inviteLookupRateLimitMax,
     acceptRateLimitMax: deps.inviteAcceptRateLimitMax,
+  });
+
+  await registerOrgStructureRoutes(app, {
+    org,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
   });
 
   app.setNotFoundHandler((req, reply) => {

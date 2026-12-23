@@ -102,14 +102,24 @@ export function PermissionDeniedState({ onBack }: { onBack?: () => void }) {
   );
 }
 
-export function ArchivedBanner({ canRestore = false }: { canRestore?: boolean }) {
+export function ArchivedBanner({
+  canRestore = false,
+  onRestore,
+  restorePending = false,
+  message = LABELS.archivedBanner,
+}: {
+  canRestore?: boolean;
+  onRestore?: () => void;
+  restorePending?: boolean;
+  message?: string;
+}) {
   return (
     <div className="flex w-full items-center gap-[12px] rounded-card border border-solid border-border bg-section px-[var(--space-16)] py-[12px]">
       <Lock size={18} strokeWidth={1.5} className="shrink-0 text-secondary" aria-hidden="true" />
-      <span className="min-w-0 flex-1 font-ui-14 text-ink">{LABELS.archivedBanner}</span>
-      {canRestore && (
-        <Button variant="ghost" size="s" disabled tooltip={LABELS.writeDisabledTooltip}>
-          Restore
+      <span className="min-w-0 flex-1 font-ui-14 text-ink">{message}</span>
+      {canRestore && onRestore && (
+        <Button variant="ghost" size="s" disabled={restorePending} onClick={onRestore}>
+          {restorePending ? 'Restoring...' : 'Restore'}
         </Button>
       )}
     </div>

@@ -73,6 +73,8 @@ export function WorkspaceLayout({
       id: cat.id,
       code: cat.code,
       name: cat.name,
+      description: cat.description ?? null,
+      version: cat.version,
       to: `/projects/${encodeURIComponent(struct!.project.code)}/categories/${encodeURIComponent(cat.code ?? cat.id)}`,
       active: isCatActive,
       modules: cat.modules.map((m) => ({
@@ -114,6 +116,14 @@ export function WorkspaceLayout({
       isClientView={isClientView}
       showClientsLink={Boolean(me.isPlatformAdmin && !me.actingAs)}
       showAuditLink={Boolean((me.isPlatformAdmin && !me.actingAs) || me.memberships.some((m) => m.role === 'project_manager'))}
+      canEditStructure={
+        mode === 'project' &&
+        !isClientView &&
+        ((Boolean(me.isPlatformAdmin) && !me.actingAs) ||
+          me.memberships.some(
+            (m) => (m.projectCode === projectId || m.projectId === projectId) && m.role === 'project_manager'
+          ))
+      }
       demoDateLabel={formatDemoDateLabel(homeQuery.data?.demoDate ?? me.demoDate)}
       alertCount={isClientView ? 0 : computedAlertCount}
       actingBanner={actingBanner}

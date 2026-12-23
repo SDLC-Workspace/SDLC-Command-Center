@@ -21,6 +21,7 @@ Authoritative source of truth for the PostgreSQL 17 schema on Supabase project `
 | `20261220221013_indexes_and_fts.sql` | `20261220164745` | Foreign-key indexes, composite indexes, partial unique indexes (project-level `phase_instances`, active `alerts`), and generated stored English `tsvector` + GIN indexes (`document_chunks`, `comments`, `tasks`, `artifacts`). |
 | `20261221054500_account_allowlist.sql` | `20261221054236` | `account_allowlist` table for closed invite-only auth (`lower(email)` unique index, non-admin `person_id` CHECK, `updated_at` trigger, RLS enabled with zero policies and zero grants to `PUBLIC`/`anon`/`authenticated`). |
 | `20261223150000_invitations_step9a.sql` | *(Step 9A, applied via file)* | Adds nullable `invitee_name`, `person_id`, `accepted_by_user_id` columns and pending-email / project-created indexes on `public.invitations`. Backward-compatible with `main`; RLS stays enabled with zero `anon`/`authenticated` grants. |
+| `20261223193000_audit_log_project_id_fk_step9b.sql` | *(Step 9B-1, applied via file)* | Drops `audit_log_project_id_fkey` so Reset Demo Data (`D-129`) can delete user-created projects while keeping `public.audit_log` strictly append-only (`project_id` retained as immutable historical UUID). |
 
 ## How to rebuild an empty Supabase project from this repo
 1. Create a blank Supabase Postgres 17 project (or local Postgres 17 database).

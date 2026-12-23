@@ -340,6 +340,18 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "includeArchived",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1
             },
             "in": "path",
@@ -379,6 +391,12 @@
                             "delivered",
                             "archived"
                           ]
+                        },
+                        "version": {
+                          "type": "integer"
+                        },
+                        "isArchived": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -405,8 +423,21 @@
                           "name": {
                             "type": "string"
                           },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "progress": {
                             "type": "number"
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "isArchived": {
+                            "type": "boolean"
                           },
                           "modules": {
                             "type": "array",
@@ -458,6 +489,15 @@
                                 },
                                 "atRisk": {
                                   "type": "boolean"
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                },
+                                "version": {
+                                  "type": "integer"
+                                },
+                                "isArchived": {
+                                  "type": "boolean"
                                 }
                               },
                               "required": [
@@ -481,6 +521,81 @@
                           "name",
                           "progress",
                           "modules"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "uncategorizedModules": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "progress": {
+                            "type": "number"
+                          },
+                          "statusRollup": {
+                            "type": "string",
+                            "enum": [
+                              "not_started",
+                              "to_do",
+                              "in_progress",
+                              "under_review",
+                              "blocked",
+                              "completed",
+                              "on_hold"
+                            ]
+                          },
+                          "currentPhase": {
+                            "type": "string",
+                            "enum": [
+                              "planning",
+                              "analysis",
+                              "design",
+                              "development",
+                              "testing",
+                              "deployment",
+                              "maintenance"
+                            ]
+                          },
+                          "alertCount": {
+                            "type": "integer"
+                          },
+                          "delayed": {
+                            "type": "boolean"
+                          },
+                          "atRisk": {
+                            "type": "boolean"
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "isArchived": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "progress",
+                          "statusRollup",
+                          "currentPhase",
+                          "alertCount",
+                          "delayed",
+                          "atRisk"
                         ],
                         "additionalProperties": false
                       }
@@ -1451,6 +1566,12 @@
                         "description": {
                           "type": "string",
                           "nullable": true
+                        },
+                        "version": {
+                          "type": "integer"
+                        },
+                        "isArchived": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -1729,6 +1850,20 @@
         "tags": [
           "Clients"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "includeArchived",
+            "required": false
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -1759,6 +1894,10 @@
                             "type": "string",
                             "nullable": true
                           },
+                          "notes": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -1769,6 +1908,12 @@
                           },
                           "isStub": {
                             "type": "boolean"
+                          },
+                          "isArchived": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
                           },
                           "relationshipOwnerName": {
                             "type": "string",
@@ -1803,6 +1948,12 @@
                                 },
                                 "isStub": {
                                   "type": "boolean"
+                                },
+                                "isArchived": {
+                                  "type": "boolean"
+                                },
+                                "version": {
+                                  "type": "integer"
                                 }
                               },
                               "required": [
@@ -1841,6 +1992,130 @@
             }
           }
         }
+      },
+      "post": {
+        "summary": "Create a client (Platform Admin only)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "industry": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "nullable": true
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "relationshipOwnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive"
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "industry": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "inactive",
+                        "archived"
+                      ]
+                    },
+                    "isStub": {
+                      "type": "boolean"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "relationshipOwnerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "relationshipOwnerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "slug",
+                    "industry",
+                    "notes",
+                    "status",
+                    "isStub",
+                    "isArchived",
+                    "relationshipOwnerId",
+                    "relationshipOwnerName",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/clients/{id}/dashboard": {
@@ -1850,6 +2125,18 @@
           "Clients"
         ],
         "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "includeArchived",
+            "required": false
+          },
           {
             "schema": {
               "type": "string",
@@ -1885,6 +2172,10 @@
                           "type": "string",
                           "nullable": true
                         },
+                        "notes": {
+                          "type": "string",
+                          "nullable": true
+                        },
                         "status": {
                           "type": "string",
                           "enum": [
@@ -1895,6 +2186,12 @@
                         },
                         "isStub": {
                           "type": "boolean"
+                        },
+                        "isArchived": {
+                          "type": "boolean"
+                        },
+                        "version": {
+                          "type": "integer"
                         }
                       },
                       "required": [
@@ -1921,6 +2218,10 @@
                           "name": {
                             "type": "string"
                           },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -1933,6 +2234,28 @@
                           },
                           "isStub": {
                             "type": "boolean"
+                          },
+                          "isArchived": {
+                            "type": "boolean"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "startDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "targetEndDate": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "pmPersonId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "pmName": {
+                            "type": "string",
+                            "nullable": true
                           },
                           "progress": {
                             "type": "number",
@@ -2100,6 +2423,25 @@
                     },
                     "isArchived": {
                       "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ownerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedStart": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedEnd": {
+                      "type": "string",
+                      "nullable": true
                     },
                     "project": {
                       "type": "object",
@@ -12567,6 +12909,1372 @@
                   },
                   "required": [
                     "invitation"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/people": {
+      "get": {
+        "summary": "List active people for project PM assignment (Platform Admin only)",
+        "tags": [
+          "Org Structure"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "jobTitle": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "side": {
+                            "type": "string",
+                            "enum": [
+                              "vendor",
+                              "client"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "name",
+                          "jobTitle",
+                          "side"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{id}": {
+      "patch": {
+        "summary": "Update, archive, or restore a client (Platform Admin only)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "industry": {
+                    "type": "string",
+                    "maxLength": 120,
+                    "nullable": true
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "relationshipOwnerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "archived"
+                    ]
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "slug": {
+                      "type": "string"
+                    },
+                    "industry": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "notes": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "inactive",
+                        "archived"
+                      ]
+                    },
+                    "isStub": {
+                      "type": "boolean"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "relationshipOwnerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "relationshipOwnerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "name",
+                    "slug",
+                    "industry",
+                    "notes",
+                    "status",
+                    "isStub",
+                    "isArchived",
+                    "relationshipOwnerId",
+                    "relationshipOwnerName",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/clients/{id}/projects": {
+      "post": {
+        "summary": "Create a project with Planning phase and 5 default alert rule configs (Platform Admin only)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "targetEndDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "planning",
+                      "active",
+                      "on_hold",
+                      "delivered"
+                    ]
+                  },
+                  "pmPersonId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clientId": {
+                      "type": "string"
+                    },
+                    "clientCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "active",
+                        "on_hold",
+                        "delivered",
+                        "archived"
+                      ]
+                    },
+                    "startDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "targetEndDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pmPersonId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pmName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isStub": {
+                      "type": "boolean"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clientId",
+                    "clientCode",
+                    "clientName",
+                    "code",
+                    "name",
+                    "description",
+                    "status",
+                    "startDate",
+                    "targetEndDate",
+                    "pmPersonId",
+                    "pmName",
+                    "isStub",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}": {
+      "patch": {
+        "summary": "Update, archive, or restore a project (Platform Admin only)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 160
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "targetEndDate": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "planning",
+                      "active",
+                      "on_hold",
+                      "delivered",
+                      "archived"
+                    ]
+                  },
+                  "pmPersonId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "clientId": {
+                      "type": "string"
+                    },
+                    "clientCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "active",
+                        "on_hold",
+                        "delivered",
+                        "archived"
+                      ]
+                    },
+                    "startDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "targetEndDate": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pmPersonId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "pmName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "isStub": {
+                      "type": "boolean"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "clientId",
+                    "clientCode",
+                    "clientName",
+                    "code",
+                    "name",
+                    "description",
+                    "status",
+                    "startDate",
+                    "targetEndDate",
+                    "pmPersonId",
+                    "pmName",
+                    "isStub",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/categories": {
+      "post": {
+        "summary": "Create a category in a project (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sortOrder": {
+                      "type": "integer"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "code",
+                    "name",
+                    "description",
+                    "sortOrder",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/categories/{id}": {
+      "patch": {
+        "summary": "Update, archive, or restore a category (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "nullable": true
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sortOrder": {
+                      "type": "integer"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "code",
+                    "name",
+                    "description",
+                    "sortOrder",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/modules": {
+      "post": {
+        "summary": "Create a module with 7 phases and 4 default exit criteria per phase (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "ownerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "plannedStart": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "plannedEnd": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "targetReleaseCode": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "categoryId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "categoryName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ownerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ownerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedStart": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedEnd": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "targetReleaseCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sortOrder": {
+                      "type": "integer"
+                    },
+                    "phaseCount": {
+                      "type": "integer"
+                    },
+                    "criteriaCount": {
+                      "type": "integer"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "categoryId",
+                    "categoryName",
+                    "code",
+                    "name",
+                    "description",
+                    "ownerId",
+                    "ownerName",
+                    "plannedStart",
+                    "plannedEnd",
+                    "priority",
+                    "targetReleaseCode",
+                    "sortOrder",
+                    "phaseCount",
+                    "criteriaCount",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modules/{id}": {
+      "patch": {
+        "summary": "Update, move, archive, or restore a module (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "nullable": true
+                  },
+                  "categoryId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "ownerId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "plannedStart": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "plannedEnd": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "nullable": true
+                  },
+                  "priority": {
+                    "type": "string",
+                    "enum": [
+                      "Critical",
+                      "High",
+                      "Medium",
+                      "Low"
+                    ],
+                    "nullable": true
+                  },
+                  "targetReleaseCode": {
+                    "type": "string",
+                    "maxLength": 40,
+                    "nullable": true
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "categoryId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "categoryName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ownerId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "ownerName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedStart": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "plannedEnd": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "priority": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "targetReleaseCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "sortOrder": {
+                      "type": "integer"
+                    },
+                    "phaseCount": {
+                      "type": "integer"
+                    },
+                    "criteriaCount": {
+                      "type": "integer"
+                    },
+                    "isArchived": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "categoryId",
+                    "categoryName",
+                    "code",
+                    "name",
+                    "description",
+                    "ownerId",
+                    "ownerName",
+                    "plannedStart",
+                    "plannedEnd",
+                    "priority",
+                    "targetReleaseCode",
+                    "sortOrder",
+                    "phaseCount",
+                    "criteriaCount",
+                    "isArchived",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/structure/order": {
+      "put": {
+        "summary": "Reorder categories and modules in one atomic call (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "categoryIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  },
+                  "moduleGroups": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "categoryId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "nullable": true
+                        },
+                        "moduleIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "format": "uuid"
+                          }
+                        }
+                      },
+                      "required": [
+                        "categoryId",
+                        "moduleIds"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "categoriesUpdated": {
+                      "type": "integer"
+                    },
+                    "modulesUpdated": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "projectId",
+                    "categoriesUpdated",
+                    "modulesUpdated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/modules/{id}/dependencies": {
+      "post": {
+        "summary": "Add a module dependency with self/duplicate/cycle checks (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "dependsOnModuleId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "dependsOnModuleId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "fromModuleId": {
+                      "type": "string"
+                    },
+                    "toModuleId": {
+                      "type": "string"
+                    },
+                    "toModuleCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "toModuleName": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "depends_on"
+                      ]
+                    },
+                    "note": {
+                      "type": "string",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "fromModuleId",
+                    "toModuleId",
+                    "toModuleCode",
+                    "toModuleName",
+                    "kind",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove a module dependency (Admin or PM)",
+        "tags": [
+          "Org Structure"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "query",
+            "name": "dependsOnModuleId",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    },
+                    "fromModuleId": {
+                      "type": "string"
+                    },
+                    "toModuleId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "deleted",
+                    "fromModuleId",
+                    "toModuleId"
                   ],
                   "additionalProperties": false
                 }

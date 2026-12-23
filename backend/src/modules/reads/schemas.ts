@@ -78,6 +78,13 @@ export const paginationQuerySchema = z.object({
   cursor: z.string().optional(),
 });
 
+export const includeArchivedQuerySchema = z.object({
+  includeArchived: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+});
+
 export const phaseArtifactsQuerySchema = paginationQuerySchema.extend({
   type: z.string().min(1).optional(),
 });
@@ -265,13 +272,19 @@ export const projectStructureResponseDto = z.object({
     name: z.string(),
     clientName: z.string(),
     status: projectStatusSchema,
+    version: z.number().int().optional(),
+    isArchived: z.boolean().optional(),
   }),
   categories: z.array(
     z.object({
       id: z.string(),
       code: z.string().nullable(),
       name: z.string(),
+      description: z.string().nullable().optional(),
       progress: z.number(),
+      sortOrder: z.number().int().optional(),
+      version: z.number().int().optional(),
+      isArchived: z.boolean().optional(),
       modules: z.array(
         z.object({
           id: z.string(),
@@ -283,10 +296,31 @@ export const projectStructureResponseDto = z.object({
           alertCount: z.number().int(),
           delayed: z.boolean(),
           atRisk: z.boolean(),
+          sortOrder: z.number().int().optional(),
+          version: z.number().int().optional(),
+          isArchived: z.boolean().optional(),
         })
       ),
     })
   ),
+  uncategorizedModules: z
+    .array(
+      z.object({
+        id: z.string(),
+        code: z.string().nullable(),
+        name: z.string(),
+        progress: z.number(),
+        statusRollup: workStatusSchema,
+        currentPhase: phaseNameSchema,
+        alertCount: z.number().int(),
+        delayed: z.boolean(),
+        atRisk: z.boolean(),
+        sortOrder: z.number().int().optional(),
+        version: z.number().int().optional(),
+        isArchived: z.boolean().optional(),
+      })
+    )
+    .optional(),
 });
 
 // 3. ProjectDashboardResponse
@@ -416,6 +450,8 @@ export const categoryDashboardResponseDto = z.object({
     code: z.string().nullable(),
     name: z.string(),
     description: z.string().nullable(),
+    version: z.number().int().optional(),
+    isArchived: z.boolean().optional(),
   }),
   project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
   progress: z.number(),
@@ -432,8 +468,11 @@ export const clientsListResponseDto = z.object({
       name: z.string(),
       slug: z.string(),
       industry: z.string().nullable(),
+      notes: z.string().nullable().optional(),
       status: z.enum(['active', 'inactive', 'archived']),
       isStub: z.boolean(),
+      isArchived: z.boolean().optional(),
+      version: z.number().int().optional(),
       relationshipOwnerName: z.string().nullable(),
       projectCount: z.number().int(),
       projects: z.array(
@@ -443,6 +482,8 @@ export const clientsListResponseDto = z.object({
           name: z.string(),
           status: projectStatusSchema,
           isStub: z.boolean(),
+          isArchived: z.boolean().optional(),
+          version: z.number().int().optional(),
         })
       ),
     })
@@ -456,16 +497,26 @@ export const clientDashboardResponseDto = z.object({
     code: z.string().nullable(),
     name: z.string(),
     industry: z.string().nullable(),
+    notes: z.string().nullable().optional(),
     status: z.enum(['active', 'inactive', 'archived']),
     isStub: z.boolean(),
+    isArchived: z.boolean().optional(),
+    version: z.number().int().optional(),
   }),
   projects: z.array(
     z.object({
       id: z.string(),
       code: z.string(),
       name: z.string(),
+      description: z.string().nullable().optional(),
       status: projectStatusSchema,
       isStub: z.boolean(),
+      isArchived: z.boolean().optional(),
+      version: z.number().int().optional(),
+      startDate: z.string().nullable().optional(),
+      targetEndDate: z.string().nullable().optional(),
+      pmPersonId: z.string().nullable().optional(),
+      pmName: z.string().nullable().optional(),
       progress: z.number().nullable(),
       moduleCount: z.number().int(),
     })
@@ -494,6 +545,11 @@ export const projectMembersResponseDto = z.object({
 export const moduleOverviewResponseDto = z.object({
   demoDate: z.string(),
   isArchived: z.boolean(),
+  version: z.number().int().optional(),
+  description: z.string().nullable().optional(),
+  ownerId: z.string().nullable().optional(),
+  plannedStart: z.string().nullable().optional(),
+  plannedEnd: z.string().nullable().optional(),
   project: z.object({ id: z.string(), code: z.string(), name: z.string() }),
   category: z.object({ id: z.string(), code: z.string().nullable(), name: z.string() }).nullable(),
   module: moduleSummaryDto,
