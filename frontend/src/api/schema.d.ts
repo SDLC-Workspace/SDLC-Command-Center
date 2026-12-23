@@ -5517,6 +5517,8 @@ export interface paths {
                         status?: "planning" | "active" | "on_hold" | "delivered";
                         /** Format: uuid */
                         pmPersonId?: string | null;
+                        /** Format: uuid */
+                        structureTemplateId?: string | null;
                     };
                 };
             };
@@ -6926,6 +6928,504 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates/structure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List system and custom structure templates (team-only) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            canManage: boolean;
+                            canCreateProject: boolean;
+                            items: {
+                                id: string;
+                                name: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                scope: "system" | "custom";
+                                categoryCount: number;
+                                moduleCount: number;
+                                categories: {
+                                    name: string;
+                                    description?: string | null;
+                                    modules: {
+                                        name: string;
+                                        description?: string | null;
+                                        /** @enum {string|null} */
+                                        priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                                    }[];
+                                }[];
+                                createdAt: string;
+                                updatedAt: string;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/save-as-template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a project structure as a reusable custom template (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        description?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            name: string;
+                            description: string | null;
+                            /** @enum {string} */
+                            scope: "system" | "custom";
+                            categoryCount: number;
+                            moduleCount: number;
+                            categories: {
+                                name: string;
+                                description?: string | null;
+                                modules: {
+                                    name: string;
+                                    description?: string | null;
+                                    /** @enum {string|null} */
+                                    priority?: "Critical" | "High" | "Medium" | "Low" | null;
+                                }[];
+                            }[];
+                            createdAt: string;
+                            updatedAt: string;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates/structure/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a custom structure template (Admin or PM; system templates locked) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            /** @enum {boolean} */
+                            deleted: true;
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List system and accessible project document templates (team-only) */
+        get: {
+            parameters: {
+                query?: {
+                    projectId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            canManage: boolean;
+                            items: {
+                                id: string;
+                                code: string | null;
+                                projectId: string | null;
+                                projectCode: string | null;
+                                projectName: string | null;
+                                /** @enum {string} */
+                                docType: "feasibility_report" | "srs" | "design_summary" | "test_plan" | "release_notes" | "custom";
+                                name: string;
+                                /** @enum {string} */
+                                scope: "system" | "project";
+                                usedFor: string;
+                                description: string;
+                                markdown: string;
+                                templateVersion: number;
+                                updatedAt: string;
+                                version: number;
+                                canEdit: boolean;
+                                canClone: boolean;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates/documents/{id}/clone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clone a document template to a project (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        projectId: string;
+                        name?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            projectId: string | null;
+                            projectCode: string | null;
+                            projectName: string | null;
+                            /** @enum {string} */
+                            docType: "feasibility_report" | "srs" | "design_summary" | "test_plan" | "release_notes" | "custom";
+                            name: string;
+                            /** @enum {string} */
+                            scope: "system" | "project";
+                            usedFor: string;
+                            description: string;
+                            markdown: string;
+                            templateVersion: number;
+                            updatedAt: string;
+                            version: number;
+                            canEdit: boolean;
+                            canClone: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/templates/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a document template Markdown structure and bump templateVersion */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        description?: string;
+                        usedFor?: string;
+                        markdown?: string;
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            code: string | null;
+                            projectId: string | null;
+                            projectCode: string | null;
+                            projectName: string | null;
+                            /** @enum {string} */
+                            docType: "feasibility_report" | "srs" | "design_summary" | "test_plan" | "release_notes" | "custom";
+                            name: string;
+                            /** @enum {string} */
+                            scope: "system" | "project";
+                            usedFor: string;
+                            description: string;
+                            markdown: string;
+                            templateVersion: number;
+                            updatedAt: string;
+                            version: number;
+                            canEdit: boolean;
+                            canClone: boolean;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/templates/exit-criteria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List default exit criteria across the 7 phases (system or project override) */
+        get: {
+            parameters: {
+                query?: {
+                    projectId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            scope: "system" | "project";
+                            projectId: string | null;
+                            projectCode: string | null;
+                            projectName: string | null;
+                            canEditSystem: boolean;
+                            canEditProject: boolean;
+                            phases: {
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                phaseNo: number;
+                                label: string;
+                                /** @enum {string} */
+                                effectiveSource: "system" | "project";
+                                hasProjectOverride: boolean;
+                                items: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    title: string;
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    kind: "manual" | "approval" | "derived";
+                                    required: boolean;
+                                    sortOrder: number;
+                                }[];
+                                systemItems: {
+                                    id: string;
+                                    /** @enum {string} */
+                                    phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                    title: string;
+                                    description: string | null;
+                                    /** @enum {string} */
+                                    kind: "manual" | "approval" | "derived";
+                                    required: boolean;
+                                    sortOrder: number;
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        /** Replace default exit criteria for one phase (Admin: system; PM: project only) */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        scope: "system" | "project";
+                        /** Format: uuid */
+                        projectId?: string | null;
+                        /** @enum {string} */
+                        phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                        resetToSystem?: boolean;
+                        items?: {
+                            title: string;
+                            description?: string | null;
+                            /**
+                             * @default manual
+                             * @enum {string}
+                             */
+                            kind?: "manual" | "approval" | "derived";
+                            /** @default true */
+                            required?: boolean;
+                        }[];
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            scope: "system" | "project";
+                            projectId: string | null;
+                            /** @enum {string} */
+                            phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                            /** @enum {string} */
+                            effectiveSource: "system" | "project";
+                            itemCount: number;
+                            items: {
+                                id: string;
+                                /** @enum {string} */
+                                phase: "planning" | "analysis" | "design" | "development" | "testing" | "deployment" | "maintenance";
+                                title: string;
+                                description: string | null;
+                                /** @enum {string} */
+                                kind: "manual" | "approval" | "derived";
+                                required: boolean;
+                                sortOrder: number;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;

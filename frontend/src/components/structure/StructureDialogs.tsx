@@ -11,6 +11,7 @@ import {
   useDeleteModuleDependencyMutation,
   useProjectMembersQuery,
   useProjectStructureQuery,
+  useStructureTemplatesQuery,
   useUpdateCategoryMutation,
   useUpdateClientMutation,
   useUpdateModuleMutation,
@@ -214,21 +215,24 @@ export function ProjectDialog({
   open,
   onOpenChange,
   fixedClientId,
+  initialStructureTemplateId,
   target,
   onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fixedClientId?: string;
+  initialStructureTemplateId?: string | null;
   target?: ProjectDialogTarget | null;
   onSaved?: (projectCode: string) => void;
 }) {
   if (!open) return null;
   return (
     <ProjectDialogInner
-      key={target ? `${target.id}:${target.version}` : `create-project:${fixedClientId ?? 'pick'}`}
+      key={target ? `${target.id}:${target.version}` : `create-project:${fixedClientId ?? 'pick'}:${initialStructureTemplateId ?? 'none'}`}
       onOpenChange={onOpenChange}
       fixedClientId={fixedClientId}
+      initialStructureTemplateId={initialStructureTemplateId}
       target={target}
       onSaved={onSaved}
     />
@@ -238,11 +242,13 @@ export function ProjectDialog({
 function ProjectDialogInner({
   onOpenChange,
   fixedClientId,
+  initialStructureTemplateId,
   target,
   onSaved,
 }: {
   onOpenChange: (open: boolean) => void;
   fixedClientId?: string;
+  initialStructureTemplateId?: string | null;
   target?: ProjectDialogTarget | null;
   onSaved?: (projectCode: string) => void;
 }) {
@@ -250,6 +256,7 @@ function ProjectDialogInner({
   const isEdit = Boolean(target);
   const clientsQuery = useClientsQuery(!isEdit && !fixedClientId, false);
   const peopleQuery = useAdminPeopleQuery(true);
+  const templatesQuery = useStructureTemplatesQuery(!isEdit);
   const createMut = useCreateProjectMutation();
   const updateMut = useUpdateProjectMutation();
 
@@ -262,6 +269,7 @@ function ProjectDialogInner({
     target && target.status !== 'archived' ? target.status : 'planning'
   );
   const [pmPersonId, setPmPersonId] = useState(target?.pmPersonId ?? NONE_VALUE);
+  const [structureTemplateId, setStructureTemplateId] = useState(initialStructureTemplateId ?? NONE_VALUE);
   const [nameError, setNameError] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -324,6 +332,7 @@ function ProjectDialogInner({
           targetEndDate: targetEndDate || null,
           status,
           pmPersonId: pmPersonId === NONE_VALUE ? null : pmPersonId,
+          structureTemplateId: structureTemplateId === NONE_VALUE ? null : structureTemplateId,
         },
       },
       {
@@ -435,10 +444,15 @@ function ProjectDialogInner({
       {!isEdit && (
         <SelectField
           label="Structure template (optional)"
-          value={NONE_VALUE}
-          onValueChange={() => {}}
-          disabled
-          options={[{ value: NONE_VALUE, label: 'None (templates arrive in Step 9E)' }]}
+          value={structureTemplateId}
+          onValueChange={setStructureTemplateId}
+          options={[
+            { value: NONE_VALUE, label: 'None (start blank)' },
+            ...(templatesQuery.data?.items ?? []).map((t) => ({
+              value: t.id,
+              label: `${t.name} (${t.categoryCount} categories, ${t.moduleCount} modules)`,
+            })),
+          ]}
         />
       )}
 

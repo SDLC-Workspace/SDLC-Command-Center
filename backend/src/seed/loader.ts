@@ -6,6 +6,7 @@ import { Prisma, PrismaClient } from '@prisma/client';
 import { seedBundleSchema, type SeedBundle } from './schema.js';
 import { dateToUtcStartIso } from '../modules/seed/normalize.js';
 import { createSupabaseStorageAdapter, type StorageProvider } from '../modules/files/storage.js';
+import { SYSTEM_DOCUMENT_TEMPLATES, SYSTEM_STRUCTURE_TEMPLATES } from './systemTemplates.js';
 
 export interface LoadSeedOptions {
   prisma: PrismaClient;
@@ -324,6 +325,49 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
       }));
     if (missingTpls.length > 0) {
       record('exit_criteria_templates', (await db.exitCriteriaTemplate.createMany({ data: missingTpls })).count);
+    }
+
+    // 9b. System structure templates (idempotent by scope='system' + name)
+    const existingStructTpls = await db.structureTemplate.findMany({
+      where: { scope: 'system' },
+      select: { name: true },
+    });
+    const structTplNames = new Set(existingStructTpls.map((t) => t.name.toLowerCase()));
+    const missingStructTpls = SYSTEM_STRUCTURE_TEMPLATES
+      .filter((t) => !structTplNames.has(t.name.toLowerCase()))
+      .map((t) => ({
+        name: t.name,
+        description: t.description,
+        scope: 'system',
+        structure: { categories: t.categories } as unknown as Prisma.InputJsonValue,
+      }));
+    if (missingStructTpls.length > 0) {
+      record('structure_templates', (await db.structureTemplate.createMany({ data: missingStructTpls })).count);
+    }
+
+    // 9c. System document templates (idempotent by scope='system' + docType)
+    const existingDocTpls = await db.documentTemplate.findMany({
+      where: { scope: 'system', projectId: null },
+      select: { docType: true },
+    });
+    const docTplTypes = new Set(existingDocTpls.map((t) => t.docType));
+    const missingDocTpls = SYSTEM_DOCUMENT_TEMPLATES
+      .filter((t) => !docTplTypes.has(t.docType))
+      .map((t) => ({
+        projectId: null,
+        code: t.code,
+        docType: t.docType,
+        name: t.name,
+        scope: 'system',
+        structure: {
+          usedFor: t.usedFor,
+          description: t.description,
+          markdown: t.markdown,
+        } as Prisma.InputJsonValue,
+        templateVersion: 1,
+      }));
+    if (missingDocTpls.length > 0) {
+      record('document_templates', (await db.documentTemplate.createMany({ data: missingDocTpls })).count);
     }
 
     // 10. Phase instances (70 module + 1 project-level Planning)
@@ -1082,7 +1126,8 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
           await tx.$executeRaw`DELETE FROM public.maintenance_requests`;
           await tx.$executeRaw`DELETE FROM public.environments`;
           await tx.$executeRaw`DELETE FROM public.phase_instances`;
-          await tx.$executeRaw`DELETE FROM public.document_templates`;
+          await tx.$executeRaw`DELETE FROM public.structure_templates WHERE scope <> 'system'`;
+          await tx.$executeRaw`DELETE FROM public.document_templates WHERE scope <> 'system' OR project_id IS NOT NULL`;
           await tx.$executeRaw`DELETE FROM public.exit_criteria_templates`;
 
           // D-129: remove user-created structure not in seed bundle (preserve KB projects + their invitations/members)

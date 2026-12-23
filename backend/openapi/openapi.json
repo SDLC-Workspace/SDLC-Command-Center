@@ -14259,6 +14259,11 @@
                     "type": "string",
                     "format": "uuid",
                     "nullable": true
+                  },
+                  "structureTemplateId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
                   }
                 },
                 "required": [
@@ -17569,6 +17574,1178 @@
                   },
                   "required": [
                     "deletedId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/structure": {
+      "get": {
+        "summary": "List system and custom structure templates (team-only)",
+        "tags": [
+          "Templates"
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "canManage": {
+                      "type": "boolean"
+                    },
+                    "canCreateProject": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "system",
+                              "custom"
+                            ]
+                          },
+                          "categoryCount": {
+                            "type": "integer"
+                          },
+                          "moduleCount": {
+                            "type": "integer"
+                          },
+                          "categories": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "modules": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "description": {
+                                        "type": "string",
+                                        "nullable": true
+                                      },
+                                      "priority": {
+                                        "type": "string",
+                                        "enum": [
+                                          "Critical",
+                                          "High",
+                                          "Medium",
+                                          "Low"
+                                        ],
+                                        "nullable": true
+                                      }
+                                    },
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "modules"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "description",
+                          "scope",
+                          "categoryCount",
+                          "moduleCount",
+                          "categories",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "canManage",
+                    "canCreateProject",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/save-as-template": {
+      "post": {
+        "summary": "Save a project structure as a reusable custom template (Admin or PM)",
+        "tags": [
+          "Templates"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 120
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "nullable": true
+                  }
+                },
+                "required": [
+                  "name"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "custom"
+                      ]
+                    },
+                    "categoryCount": {
+                      "type": "integer"
+                    },
+                    "moduleCount": {
+                      "type": "integer"
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "modules": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "priority": {
+                                  "type": "string",
+                                  "enum": [
+                                    "Critical",
+                                    "High",
+                                    "Medium",
+                                    "Low"
+                                  ],
+                                  "nullable": true
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "modules"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "description",
+                    "scope",
+                    "categoryCount",
+                    "moduleCount",
+                    "categories",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/structure/{id}": {
+      "delete": {
+        "summary": "Delete a custom structure template (Admin or PM; system templates locked)",
+        "tags": [
+          "Templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "deleted": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "deleted"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/documents": {
+      "get": {
+        "summary": "List system and accessible project document templates (team-only)",
+        "tags": [
+          "Templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "canManage": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "projectId": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "projectCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "projectName": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "docType": {
+                            "type": "string",
+                            "enum": [
+                              "feasibility_report",
+                              "srs",
+                              "design_summary",
+                              "test_plan",
+                              "release_notes",
+                              "custom"
+                            ]
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "system",
+                              "project"
+                            ]
+                          },
+                          "usedFor": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "markdown": {
+                            "type": "string"
+                          },
+                          "templateVersion": {
+                            "type": "integer"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "type": "integer"
+                          },
+                          "canEdit": {
+                            "type": "boolean"
+                          },
+                          "canClone": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "projectId",
+                          "projectCode",
+                          "projectName",
+                          "docType",
+                          "name",
+                          "scope",
+                          "usedFor",
+                          "description",
+                          "markdown",
+                          "templateVersion",
+                          "updatedAt",
+                          "version",
+                          "canEdit",
+                          "canClone"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "canManage",
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/documents/{id}/clone": {
+      "post": {
+        "summary": "Clone a document template to a project (Admin or PM)",
+        "tags": [
+          "Templates"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "projectId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  }
+                },
+                "required": [
+                  "projectId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "docType": {
+                      "type": "string",
+                      "enum": [
+                        "feasibility_report",
+                        "srs",
+                        "design_summary",
+                        "test_plan",
+                        "release_notes",
+                        "custom"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "project"
+                      ]
+                    },
+                    "usedFor": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "templateVersion": {
+                      "type": "integer"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canClone": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "projectId",
+                    "projectCode",
+                    "projectName",
+                    "docType",
+                    "name",
+                    "scope",
+                    "usedFor",
+                    "description",
+                    "markdown",
+                    "templateVersion",
+                    "updatedAt",
+                    "version",
+                    "canEdit",
+                    "canClone"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/documents/{id}": {
+      "patch": {
+        "summary": "Edit a document template Markdown structure and bump templateVersion",
+        "tags": [
+          "Templates"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 160
+                  },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "usedFor": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "markdown": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 50000
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "docType": {
+                      "type": "string",
+                      "enum": [
+                        "feasibility_report",
+                        "srs",
+                        "design_summary",
+                        "test_plan",
+                        "release_notes",
+                        "custom"
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "project"
+                      ]
+                    },
+                    "usedFor": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "markdown": {
+                      "type": "string"
+                    },
+                    "templateVersion": {
+                      "type": "integer"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "canEdit": {
+                      "type": "boolean"
+                    },
+                    "canClone": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "code",
+                    "projectId",
+                    "projectCode",
+                    "projectName",
+                    "docType",
+                    "name",
+                    "scope",
+                    "usedFor",
+                    "description",
+                    "markdown",
+                    "templateVersion",
+                    "updatedAt",
+                    "version",
+                    "canEdit",
+                    "canClone"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/templates/exit-criteria": {
+      "get": {
+        "summary": "List default exit criteria across the 7 phases (system or project override)",
+        "tags": [
+          "Templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "projectId",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "project"
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "projectName": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "canEditSystem": {
+                      "type": "boolean"
+                    },
+                    "canEditProject": {
+                      "type": "boolean"
+                    },
+                    "phases": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "planning",
+                              "analysis",
+                              "design",
+                              "development",
+                              "testing",
+                              "deployment",
+                              "maintenance"
+                            ]
+                          },
+                          "phaseNo": {
+                            "type": "integer"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "effectiveSource": {
+                            "type": "string",
+                            "enum": [
+                              "system",
+                              "project"
+                            ]
+                          },
+                          "hasProjectOverride": {
+                            "type": "boolean"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "phase": {
+                                  "type": "string",
+                                  "enum": [
+                                    "planning",
+                                    "analysis",
+                                    "design",
+                                    "development",
+                                    "testing",
+                                    "deployment",
+                                    "maintenance"
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "manual",
+                                    "approval",
+                                    "derived"
+                                  ]
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "phase",
+                                "title",
+                                "description",
+                                "kind",
+                                "required",
+                                "sortOrder"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "systemItems": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string"
+                                },
+                                "phase": {
+                                  "type": "string",
+                                  "enum": [
+                                    "planning",
+                                    "analysis",
+                                    "design",
+                                    "development",
+                                    "testing",
+                                    "deployment",
+                                    "maintenance"
+                                  ]
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string",
+                                  "nullable": true
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "manual",
+                                    "approval",
+                                    "derived"
+                                  ]
+                                },
+                                "required": {
+                                  "type": "boolean"
+                                },
+                                "sortOrder": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "phase",
+                                "title",
+                                "description",
+                                "kind",
+                                "required",
+                                "sortOrder"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "phase",
+                          "phaseNo",
+                          "label",
+                          "effectiveSource",
+                          "hasProjectOverride",
+                          "items",
+                          "systemItems"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "projectId",
+                    "projectCode",
+                    "projectName",
+                    "canEditSystem",
+                    "canEditProject",
+                    "phases"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Replace default exit criteria for one phase (Admin: system; PM: project only)",
+        "tags": [
+          "Templates"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "system",
+                      "project"
+                    ]
+                  },
+                  "projectId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "nullable": true
+                  },
+                  "phase": {
+                    "type": "string",
+                    "enum": [
+                      "planning",
+                      "analysis",
+                      "design",
+                      "development",
+                      "testing",
+                      "deployment",
+                      "maintenance"
+                    ]
+                  },
+                  "resetToSystem": {
+                    "type": "boolean"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 200
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 500,
+                          "nullable": true
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "manual",
+                            "approval",
+                            "derived"
+                          ],
+                          "default": "manual"
+                        },
+                        "required": {
+                          "type": "boolean",
+                          "default": true
+                        }
+                      },
+                      "required": [
+                        "title"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 20
+                  }
+                },
+                "required": [
+                  "scope",
+                  "phase"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "scope": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "project"
+                      ]
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "planning",
+                        "analysis",
+                        "design",
+                        "development",
+                        "testing",
+                        "deployment",
+                        "maintenance"
+                      ]
+                    },
+                    "effectiveSource": {
+                      "type": "string",
+                      "enum": [
+                        "system",
+                        "project"
+                      ]
+                    },
+                    "itemCount": {
+                      "type": "integer"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "planning",
+                              "analysis",
+                              "design",
+                              "development",
+                              "testing",
+                              "deployment",
+                              "maintenance"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "manual",
+                              "approval",
+                              "derived"
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "sortOrder": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "phase",
+                          "title",
+                          "description",
+                          "kind",
+                          "required",
+                          "sortOrder"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "scope",
+                    "projectId",
+                    "phase",
+                    "effectiveSource",
+                    "itemCount",
+                    "items"
                   ],
                   "additionalProperties": false
                 }

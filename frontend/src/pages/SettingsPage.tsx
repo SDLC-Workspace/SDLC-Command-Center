@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { RotateCcw } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { LayoutTemplate, RotateCcw } from 'lucide-react';
 import {
   useNotificationPreferencesQuery,
   useResetDemoStatusQuery,
@@ -215,6 +215,23 @@ export function SettingsPage() {
             ))}
           </div>
         </SurfaceCard>
+
+        {me?.uiMode !== 'client' && (
+          <SurfaceCard title="Templates" padding="md">
+            <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)]">
+              <p className="font-ui-14 text-secondary">
+                Reuse project structures, standard Markdown document templates, and phase exit criteria defaults.
+              </p>
+              <Link
+                to="/templates"
+                className="inline-flex h-[40px] shrink-0 items-center gap-[var(--space-8)] rounded-control bg-button-secondary px-[var(--space-16)] font-ui-14 font-medium text-ink transition-colors hover:bg-button-secondary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+              >
+                <LayoutTemplate size={16} strokeWidth={1.5} aria-hidden="true" />
+                <span>Open templates</span>
+              </Link>
+            </div>
+          </SurfaceCard>
+        )}
 
         <SurfaceCard title="Account" padding="md">
           <div className="flex flex-wrap items-center justify-between gap-[var(--space-16)]">

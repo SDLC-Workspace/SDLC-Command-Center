@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import type { Session } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, apiFetch } from '../lib/api';
+import { RealtimeStatusContext, useRealtimeSubscription } from '../lib/realtime';
 import { supabase } from '../lib/supabase';
 
 export interface MeMembership {
@@ -85,6 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [accessDenied, setAccessDenied] = useState(false);
+  const realtimeStatus = useRealtimeSubscription(session, queryClient);
 
   useEffect(() => {
     let mounted = true;
@@ -242,7 +244,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <RealtimeStatusContext.Provider value={realtimeStatus}>
+        {children}
+      </RealtimeStatusContext.Provider>
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

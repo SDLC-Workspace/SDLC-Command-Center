@@ -108,6 +108,17 @@ import type {
   UpdateProjectRequest,
   UpdateRequirementRequest,
   UpdateTaskRequest,
+  CloneDocumentTemplateRequest,
+  DeleteStructureTemplateResponse,
+  DocumentTemplateDto,
+  DocumentTemplatesListResponse,
+  ExitCriteriaDefaultsResponse,
+  SaveProjectAsTemplateRequest,
+  StructureTemplateDto,
+  StructureTemplatesListResponse,
+  UpdateDocumentTemplateRequest,
+  UpsertExitCriteriaDefaultsRequest,
+  UpsertExitCriteriaDefaultsResponse,
 } from './types';
 
 const POLL_MS = 15_000;
@@ -1358,5 +1369,126 @@ export function useUpdateMilestoneMutation() {
         body,
       }),
     onSuccess: () => invalidatePhaseCrud(qc),
+  });
+}
+
+// ---------- Step 9E: Templates (S26) ----------
+
+export function useStructureTemplatesQuery(enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<StructureTemplatesListResponse, ApiError>({
+    queryKey: ['templates-structure', scopeKey],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () => apiFetch<StructureTemplatesListResponse>('/templates/structure', { token }),
+  });
+}
+
+export function useSaveProjectAsTemplateMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<StructureTemplateDto, ApiError, { projectId: string; body: SaveProjectAsTemplateRequest }>({
+    mutationFn: ({ projectId, body }) =>
+      apiFetch<StructureTemplateDto>(`/projects/${encodeURIComponent(projectId)}/save-as-template`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['templates-structure'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useDeleteStructureTemplateMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<DeleteStructureTemplateResponse, ApiError, { templateId: string }>({
+    mutationFn: ({ templateId }) =>
+      apiFetch<DeleteStructureTemplateResponse>(`/templates/structure/${encodeURIComponent(templateId)}`, {
+        method: 'DELETE',
+        token,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['templates-structure'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useDocumentTemplatesQuery(projectId?: string, enabled = true) {
+  const { token, scopeKey } = useToken();
+  const qs = projectId ? `?projectId=${encodeURIComponent(projectId)}` : '';
+  return useQuery<DocumentTemplatesListResponse, ApiError>({
+    queryKey: ['templates-documents', scopeKey, projectId ?? 'all'],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () => apiFetch<DocumentTemplatesListResponse>(`/templates/documents${qs}`, { token }),
+  });
+}
+
+export function useCloneDocumentTemplateMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<DocumentTemplateDto, ApiError, { templateId: string; body: CloneDocumentTemplateRequest }>({
+    mutationFn: ({ templateId, body }) =>
+      apiFetch<DocumentTemplateDto>(`/templates/documents/${encodeURIComponent(templateId)}/clone`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['templates-documents'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useUpdateDocumentTemplateMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<DocumentTemplateDto, ApiError, { templateId: string; body: UpdateDocumentTemplateRequest }>({
+    mutationFn: ({ templateId, body }) =>
+      apiFetch<DocumentTemplateDto>(`/templates/documents/${encodeURIComponent(templateId)}`, {
+        method: 'PATCH',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['templates-documents'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useExitCriteriaDefaultsQuery(projectId?: string, enabled = true) {
+  const { token, scopeKey } = useToken();
+  const qs = projectId ? `?projectId=${encodeURIComponent(projectId)}` : '';
+  return useQuery<ExitCriteriaDefaultsResponse, ApiError>({
+    queryKey: ['templates-exit-criteria', scopeKey, projectId ?? 'system'],
+    enabled: Boolean(token && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () => apiFetch<ExitCriteriaDefaultsResponse>(`/templates/exit-criteria${qs}`, { token }),
+  });
+}
+
+export function useUpsertExitCriteriaDefaultsMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<UpsertExitCriteriaDefaultsResponse, ApiError, UpsertExitCriteriaDefaultsRequest>({
+    mutationFn: (body) =>
+      apiFetch<UpsertExitCriteriaDefaultsResponse>('/templates/exit-criteria', {
+        method: 'PUT',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['templates-exit-criteria'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
   });
 }

@@ -4,6 +4,7 @@ import { AppError } from '../../lib/errors.js';
 import type { EffectiveIdentity } from '../../plugins/auth.js';
 import { defaultBundlePath, loadSeedBundle } from '../../seed/loader.js';
 import { reconcileSeededData } from '../seed/reconcile.js';
+import { noopBroadcaster, type RealtimeBroadcaster } from '../realtime/broadcaster.js';
 import { writeAuditLog, type RequestMeta } from './tx.js';
 
 export interface ResetJobStatus {
@@ -45,7 +46,10 @@ export class ResetDemoService {
   };
   private activePromise: Promise<void> | null = null;
 
-  constructor(private readonly prisma: PrismaClient) {}
+  constructor(
+    private readonly prisma: PrismaClient,
+    private readonly broadcaster: RealtimeBroadcaster = noopBroadcaster
+  ) {}
 
   getStatus(identity: EffectiveIdentity): ResetJobStatus {
     assertAdminWithoutPersona(identity);
@@ -154,6 +158,13 @@ export class ResetDemoService {
         },
         businessChecksum: loadResult.businessChecksum,
       };
+      this.broadcaster.publishAfterCommit({
+        type: 'reset.completed',
+        projectId: null,
+        targetType: 'system',
+        targetId: jobId,
+        visibility: 'shared',
+      });
     } catch (err) {
       this.state = {
         ...this.state,

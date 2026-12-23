@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, LayoutTemplate, Plus } from 'lucide-react';
 import {
   useProjectDashboardQuery,
   useProjectStructureQuery,
@@ -11,6 +11,7 @@ import {
 import { useAuth } from '../auth/AuthProvider';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
 import { CategoryDialog, ModuleDialog } from '../components/structure/StructureDialogs';
+import { SaveStructureTemplateDialog } from '../components/structure/TemplateDialogs';
 import {
   ActivityRow,
   AddTile,
@@ -46,6 +47,7 @@ export function ProjectDashboardPage() {
   const [showArchived, setShowArchived] = useState(false);
   const [addModuleOpen, setAddModuleOpen] = useState(false);
   const [addCategoryOpen, setAddCategoryOpen] = useState(false);
+  const [saveTemplateOpen, setSaveTemplateOpen] = useState(false);
 
   const query = useProjectDashboardQuery(projectId);
   const structQuery = useProjectStructureQuery(projectId, showArchived);
@@ -184,6 +186,13 @@ export function ProjectDashboardPage() {
           <div className="flex shrink-0 flex-col items-end gap-[var(--space-8)] pt-[var(--space-8)]">
             {canEdit && (
               <div className="flex flex-wrap items-center gap-[var(--space-8)]">
+                <Button
+                  variant="ghost"
+                  leadingIcon={<LayoutTemplate size={16} strokeWidth={1.5} aria-hidden="true" />}
+                  onClick={() => setSaveTemplateOpen(true)}
+                >
+                  Save as template
+                </Button>
                 <Button
                   variant="secondary"
                   leadingIcon={<Plus size={16} strokeWidth={1.5} aria-hidden="true" />}
@@ -560,6 +569,12 @@ export function ProjectDashboardPage() {
             open={addCategoryOpen}
             onOpenChange={setAddCategoryOpen}
             projectId={projectCode}
+          />
+          <SaveStructureTemplateDialog
+            open={saveTemplateOpen}
+            onOpenChange={setSaveTemplateOpen}
+            projects={[{ id: data.project.id, code: projectCode, name: data.project.name }]}
+            defaultProjectCode={projectCode}
           />
         </>
       )}

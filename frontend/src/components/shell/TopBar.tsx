@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Bell, Search, Sparkles } from 'lucide-react';
+import { Bell, Search, Sparkles, WifiOff } from 'lucide-react';
 import { LABELS } from '../../config/labels';
+import { useRealtimeStatus } from '../../lib/realtime';
 import { AiLabel } from './AiLabel';
 import { Breadcrumb, type BreadcrumbItem } from './Breadcrumb';
 import { CountBadge } from './CountBadge';
@@ -37,6 +38,7 @@ export function TopBar({
   const alertsTo = projectCode ? `/projects/${encodeURIComponent(projectCode)}/alerts` : '/alerts';
   const [searchOpen, setSearchOpen] = useState(false);
   const searchBtnRef = useRef<HTMLButtonElement | null>(null);
+  const realtimeStatus = useRealtimeStatus();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -62,6 +64,16 @@ export function TopBar({
       </div>
 
       <div className="flex shrink-0 items-center gap-[var(--space-8)] xl:gap-[var(--space-16)]">
+        {realtimeStatus === 'paused' && (
+          <span
+            role="status"
+            aria-live="polite"
+            className="inline-flex h-[28px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-full border border-solid border-warning bg-warning-tint px-[10px] font-ui-12 text-warning-text"
+          >
+            <WifiOff size={13} strokeWidth={1.5} aria-hidden="true" />
+            <span>Live updates paused</span>
+          </span>
+        )}
         <span className="hidden whitespace-nowrap font-ui-14 text-secondary md:inline">
           {uiModeLabel} · {demoDateLabel}
         </span>

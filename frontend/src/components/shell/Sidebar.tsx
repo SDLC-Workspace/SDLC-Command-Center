@@ -10,6 +10,7 @@ import {
   Folder,
   Home,
   LayoutDashboard,
+  LayoutTemplate,
   MoreHorizontal,
   ScrollText,
   Settings,
@@ -73,11 +74,12 @@ interface SidebarProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'members' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'audit' | 'templates' | 'project-dashboard' | 'project-workspace' | 'members' | 'library' | 'settings' | 'category' | 'module';
   showAlerts?: boolean;
   showClientsLink?: boolean;
   showMembersLink?: boolean;
   showAuditLink?: boolean;
+  showTemplatesLink?: boolean;
   canEditStructure?: boolean;
   user: SidebarUser;
 }
@@ -97,6 +99,7 @@ export function Sidebar({
   showClientsLink = false,
   showMembersLink = false,
   showAuditLink = false,
+  showTemplatesLink = false,
   canEditStructure = false,
   user,
 }: SidebarProps) {
@@ -486,6 +489,21 @@ export function Sidebar({
               <span className="hidden truncate font-ui-14 text-ink xl:inline">{LABELS.documentLibrary}</span>
             </Link>
           </WithTooltip>
+          {showTemplatesLink && (
+            <WithTooltip content="Templates">
+              <Link
+                to="/templates"
+                aria-current={activeNav === 'templates' ? 'page' : undefined}
+                className={`flex h-[40px] w-[40px] items-center justify-center gap-[var(--space-8)] rounded-control transition-colors xl:w-full xl:justify-start xl:px-[var(--space-8)] ${
+                  activeNav === 'templates' ? 'bg-hover font-medium' : 'hover:bg-hover'
+                }`}
+              >
+                <LayoutTemplate size={20} strokeWidth={1.5} className="shrink-0 text-ink" aria-hidden="true" />
+                <span className="sr-only xl:hidden">Templates</span>
+                <span className="hidden truncate font-ui-14 text-ink xl:inline">Templates</span>
+              </Link>
+            </WithTooltip>
+          )}
           {showAuditLink && (
             <WithTooltip content="Audit log">
               <Link

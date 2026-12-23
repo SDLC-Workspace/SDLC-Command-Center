@@ -39,6 +39,7 @@ const ClientDashboardPage = lazy(() =>
   import('./pages/ClientDashboardPage').then((m) => ({ default: m.ClientDashboardPage }))
 );
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const TemplatesPage = lazy(() => import('./pages/TemplatesPage').then((m) => ({ default: m.TemplatesPage })));
 const NotificationsPage = lazy(() =>
   import('./pages/NotificationsPage').then((m) => ({ default: m.NotificationsPage }))
 );
@@ -204,6 +205,14 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <DocumentLibraryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/templates"
+              element={
+                <ProtectedRoute>
+                  <TemplatesPage />
                 </ProtectedRoute>
               }
             />

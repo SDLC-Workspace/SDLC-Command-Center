@@ -19,6 +19,14 @@ import { registerOrgStructureRoutes } from './modules/org-structure/routes.js';
 import { OrgStructureService } from './modules/org-structure/service.js';
 import { registerPhaseCrudRoutes } from './modules/phase-crud/routes.js';
 import { PhaseCrudService } from './modules/phase-crud/service.js';
+import {
+  createRealtimeBroadcaster,
+  noopBroadcaster,
+  type RealtimeBroadcaster,
+} from './modules/realtime/broadcaster.js';
+import { registerRealtimeRouteHooks } from './modules/realtime/routeNotifier.js';
+import { registerTemplatesRoutes } from './modules/templates/routes.js';
+import { TemplatesService } from './modules/templates/service.js';
 import { register7cRoutes } from './modules/notifications-activity/routes7c.js';
 import {
   AuditService,
@@ -57,6 +65,7 @@ export interface BuildAppDeps {
   inviteAcceptRateLimitMax?: number;
   adminAuth?: AdminAuthProvider;
   storage?: StorageProvider;
+  broadcaster?: RealtimeBroadcaster;
   logger?: boolean;
   /** Test-only identity injector; strictly forbidden when NODE_ENV === 'production'. */
   testIdentityResolver?: (req: FastifyRequest) => Promise<{ realIdentity: RealIdentity; effectiveIdentity: EffectiveIdentity } | null>;
@@ -73,9 +82,17 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const allowlistCache = deps.allowlistCache ?? createAllowlistCache(30_000);
   const rateLimitMax = deps.rateLimitMax ?? 30;
   const repo = new ReadsRepository(prisma);
+  const broadcaster =
+    deps.broadcaster ??
+    (process.env.NODE_ENV === 'test'
+      ? noopBroadcaster
+      : createRealtimeBroadcaster(prisma, {
+          supabaseUrl: env.SUPABASE_URL,
+          serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
+        }));
   const writes = new WritesService(prisma);
   const writes7b = new Writes7bService(prisma);
-  const reset = new ResetDemoService(prisma);
+  const reset = new ResetDemoService(prisma, broadcaster);
   const notifications = new NotificationsService(prisma);
   const search = new SearchService(prisma);
   const audit = new AuditService(prisma);
@@ -87,6 +104,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const invitations = new InvitationsService(prisma, adminAuth, allowlistCache, origins);
   const org = new OrgStructureService(prisma);
   const phaseCrud = new PhaseCrudService(prisma);
+  const templates = new TemplatesService(prisma);
   const storage = deps.storage ?? createSupabaseStorageAdapter({
     supabaseUrl: env.SUPABASE_URL,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -329,6 +347,14 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
     uploadRateLimitMax: deps.uploadRateLimitMax,
     writeRateLimitMax: deps.writeRateLimitMax,
   });
+
+  await registerTemplatesRoutes(app, {
+    templates,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
+  });
+
+  registerRealtimeRouteHooks(app, prisma, broadcaster);
 
   app.setNotFoundHandler((req, reply) => {
     return reply

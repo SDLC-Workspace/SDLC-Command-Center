@@ -71,6 +71,11 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'artifact.figma_link': 'Linked Figma file',
   'environment.upsert': 'Updated environment URL',
   'environment.delete': 'Removed environment URL',
+  'template.structure_create': 'Saved structure template',
+  'template.structure_delete': 'Deleted structure template',
+  'template.document_clone': 'Cloned document template',
+  'template.document_update': 'Updated document template',
+  'template.criteria_update': 'Updated exit criteria defaults',
   'demo.reset': 'Reset demo data',
 };
 

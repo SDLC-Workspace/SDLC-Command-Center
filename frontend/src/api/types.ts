@@ -194,3 +194,18 @@ export type CreateMilestoneRequest = PostJsonBody<'/api/v1/projects/{id}/milesto
 export type MilestoneMutationResponse = Post201<'/api/v1/projects/{id}/milestones'>;
 export type UpdateMilestoneRequest = PatchJsonBody<'/api/v1/milestones/{id}'>;
 export type MilestoneItem = PhaseMilestonesResponse['items'][number];
+
+// Step 9E: Templates (S26)
+export type StructureTemplatesListResponse = Json200<'/api/v1/templates/structure'>;
+export type StructureTemplateDto = StructureTemplatesListResponse['items'][number];
+export type SaveProjectAsTemplateRequest = PostJsonBody<'/api/v1/projects/{id}/save-as-template'>;
+export type DeleteStructureTemplateResponse = Delete200<'/api/v1/templates/structure/{id}'>;
+export type DocumentTemplatesListResponse = Json200<'/api/v1/templates/documents'>;
+export type DocumentTemplateDto = DocumentTemplatesListResponse['items'][number];
+export type CloneDocumentTemplateRequest = PostJsonBody<'/api/v1/templates/documents/{id}/clone'>;
+export type UpdateDocumentTemplateRequest = PatchJsonBody<'/api/v1/templates/documents/{id}'>;
+export type ExitCriteriaDefaultsResponse = Json200<'/api/v1/templates/exit-criteria'>;
+export type ExitCriteriaPhaseGroupDto = ExitCriteriaDefaultsResponse['phases'][number];
+export type ExitCriteriaDefaultItemDto = ExitCriteriaPhaseGroupDto['items'][number];
+export type UpsertExitCriteriaDefaultsRequest = PutJsonBody<'/api/v1/templates/exit-criteria'>;
+export type UpsertExitCriteriaDefaultsResponse = Put200<'/api/v1/templates/exit-criteria'>;

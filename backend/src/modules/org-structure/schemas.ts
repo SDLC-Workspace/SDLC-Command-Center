@@ -51,6 +51,7 @@ export const createProjectBodySchema = z.object({
   targetEndDate: isoDateSchema.optional().nullable(),
   status: z.enum(['planning', 'active', 'on_hold', 'delivered']).optional(),
   pmPersonId: uuidSchema.optional().nullable(),
+  structureTemplateId: uuidSchema.optional().nullable(),
 });
 export type CreateProjectBody = z.infer<typeof createProjectBodySchema>;
 

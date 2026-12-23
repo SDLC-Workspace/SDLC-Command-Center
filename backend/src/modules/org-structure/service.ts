@@ -2,6 +2,7 @@ import type { Prisma, PrismaClient } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import type { EffectiveIdentity } from '../../plugins/auth.js';
 import { can, type PhaseName } from '../identity-access/policy.js';
+import { parseStructureJson } from '../templates/service.js';
 import { assertFoundOrNotFound, resolveAccessScope } from '../identity-access/scoped.js';
 import {
   getDemoDateInTx,
@@ -516,6 +517,86 @@ export class OrgStructureService {
     });
   }
 
+  private async createSevenPhasesWithCriteria(
+    tx: WriteDb,
+    args: {
+      projectId: string;
+      moduleId: string;
+      moduleCode: string;
+      plannedStart: Date | null;
+      plannedEnd: Date | null;
+      ownerId: string | null;
+      createdBy: string | null;
+    }
+  ): Promise<number> {
+    const [systemTemplates, projectTemplates] = await Promise.all([
+      tx.exitCriteriaTemplate.findMany({
+        where: { scope: 'system', projectId: null },
+        orderBy: [{ phase: 'asc' }, { sortOrder: 'asc' }],
+      }),
+      tx.exitCriteriaTemplate.findMany({
+        where: { scope: 'project', projectId: args.projectId },
+        orderBy: [{ phase: 'asc' }, { sortOrder: 'asc' }],
+      }),
+    ]);
+
+    const sysByPhase = new Map<string, typeof systemTemplates>();
+    for (const tpl of systemTemplates) {
+      const list = sysByPhase.get(tpl.phase);
+      if (list) list.push(tpl);
+      else sysByPhase.set(tpl.phase, [tpl]);
+    }
+    const projByPhase = new Map<string, typeof projectTemplates>();
+    for (const tpl of projectTemplates) {
+      const list = projByPhase.get(tpl.phase);
+      if (list) list.push(tpl);
+      else projByPhase.set(tpl.phase, [tpl]);
+    }
+
+    const criteriaToInsert: Prisma.ExitCriterionCreateManyInput[] = [];
+    for (const phSpec of ORDERED_PHASES) {
+      const phaseCode = `${args.moduleCode}-P${phSpec.phaseNo}`;
+      const phaseRow = await tx.phaseInstance.create({
+        data: {
+          projectId: args.projectId,
+          moduleId: args.moduleId,
+          code: phaseCode,
+          phase: phSpec.phase,
+          phaseNo: phSpec.phaseNo,
+          iteration: 1,
+          status: 'not_started',
+          plannedStart: args.plannedStart,
+          plannedEnd: args.plannedEnd,
+          ownerId: args.ownerId,
+          createdBy: args.createdBy,
+        },
+        select: { id: true },
+      });
+      const projTpls = projByPhase.get(phSpec.phase) ?? [];
+      const phaseTpls = projTpls.length > 0 ? projTpls : (sysByPhase.get(phSpec.phase) ?? []);
+      phaseTpls.forEach((tpl, idx) => {
+        criteriaToInsert.push({
+          projectId: args.projectId,
+          phaseInstanceId: phaseRow.id,
+          sourceTemplateId: tpl.id,
+          code: `${phaseCode}-C${idx + 1}`,
+          position: idx + 1,
+          text: tpl.title,
+          description: tpl.description,
+          kind: tpl.kind,
+          required: tpl.required,
+          isMet: false,
+          sortOrder: tpl.sortOrder,
+        });
+      });
+    }
+
+    if (criteriaToInsert.length > 0) {
+      await tx.exitCriterion.createMany({ data: criteriaToInsert });
+    }
+    return criteriaToInsert.length;
+  }
+
   // POST /api/v1/clients/:id/projects
   async createProject(
     identity: EffectiveIdentity,
@@ -614,6 +695,149 @@ export class OrgStructureService {
         skipDuplicates: true,
       });
 
+      // Step 9E: Optional one-time copy from a structure template (never linked after creation).
+      // Batched inserts avoid N+1 roundtrips over remote Postgres.
+      let templateNameUsed: string | null = null;
+      let copiedCategories = 0;
+      let copiedModules = 0;
+      if (body.structureTemplateId) {
+        const tpl = await tx.structureTemplate.findFirst({
+          where: { id: body.structureTemplateId, archivedAt: null },
+        });
+        if (!tpl) {
+          throw new AppError(404, 'not_found', 'Selected structure template was not found.');
+        }
+        templateNameUsed = tpl.name;
+        const catDefs = parseStructureJson(tpl.structure);
+        const startDt = body.startDate ? isoDateToUtcMidnight(body.startDate) : null;
+        const endDt = body.targetEndDate ? isoDateToUtcMidnight(body.targetEndDate) : null;
+
+        if (catDefs.length > 0) {
+          const catRows = await tx.category.createManyAndReturn({
+            data: catDefs.map((catDef, ci) => ({
+              projectId: project.id,
+              code: `CAT-${String(ci + 1).padStart(2, '0')}`,
+              name: catDef.name,
+              description: catDef.description ?? null,
+              sortOrder: ci,
+              createdBy: identity.persona?.id ?? null,
+            })),
+            select: { id: true, sortOrder: true },
+          });
+          copiedCategories = catRows.length;
+          const catIdByOrder = new Map(catRows.map((c) => [c.sortOrder, c.id]));
+
+          const usedModCodes = new Set<string>();
+          const allocModCode = (modName: string): string => {
+            const base = deriveModuleCodeBase(modName);
+            if (!usedModCodes.has(base)) {
+              usedModCodes.add(base);
+              return base;
+            }
+            for (let i = 2; i < 1000; i++) {
+              const candidate = `${base.slice(0, Math.max(2, 6 - String(i).length))}${i}`;
+              if (!usedModCodes.has(candidate)) {
+                usedModCodes.add(candidate);
+                return candidate;
+              }
+            }
+            const fallback = `MOD${usedModCodes.size + 1}`;
+            usedModCodes.add(fallback);
+            return fallback;
+          };
+
+          const modInputs: Prisma.ModuleCreateManyInput[] = [];
+          for (let ci = 0; ci < catDefs.length; ci++) {
+            const catId = catIdByOrder.get(ci) ?? null;
+            const mods = catDefs[ci].modules;
+            for (let mi = 0; mi < mods.length; mi++) {
+              const modDef = mods[mi];
+              modInputs.push({
+                projectId: project.id,
+                categoryId: catId,
+                code: allocModCode(modDef.name),
+                name: modDef.name,
+                description: modDef.description ?? null,
+                ownerId: pm?.id ?? null,
+                plannedStart: startDt,
+                plannedEnd: endDt,
+                priority: modDef.priority ?? null,
+                currentIteration: 1,
+                sortOrder: mi,
+                createdBy: identity.persona?.id ?? null,
+              });
+            }
+          }
+
+          if (modInputs.length > 0) {
+            const createdMods = await tx.module.createManyAndReturn({
+              data: modInputs,
+              select: { id: true, code: true },
+            });
+            copiedModules = createdMods.length;
+
+            const systemTemplates = await tx.exitCriteriaTemplate.findMany({
+              where: { scope: 'system', projectId: null },
+              orderBy: [{ phase: 'asc' }, { sortOrder: 'asc' }],
+            });
+            const sysByPhase = new Map<string, typeof systemTemplates>();
+            for (const st of systemTemplates) {
+              const list = sysByPhase.get(st.phase);
+              if (list) list.push(st);
+              else sysByPhase.set(st.phase, [st]);
+            }
+
+            const phaseInputs: Prisma.PhaseInstanceCreateManyInput[] = [];
+            for (const m of createdMods) {
+              for (const phSpec of ORDERED_PHASES) {
+                phaseInputs.push({
+                  projectId: project.id,
+                  moduleId: m.id,
+                  code: `${m.code ?? 'MOD'}-P${phSpec.phaseNo}`,
+                  phase: phSpec.phase,
+                  phaseNo: phSpec.phaseNo,
+                  iteration: 1,
+                  status: 'not_started',
+                  plannedStart: startDt,
+                  plannedEnd: endDt,
+                  ownerId: pm?.id ?? null,
+                  createdBy: identity.persona?.id ?? null,
+                });
+              }
+            }
+
+            const createdPhases = await tx.phaseInstance.createManyAndReturn({
+              data: phaseInputs,
+              select: { id: true, code: true, phase: true },
+            });
+
+            const criteriaInputs: Prisma.ExitCriterionCreateManyInput[] = [];
+            for (const ph of createdPhases) {
+              const phaseTpls = sysByPhase.get(ph.phase) ?? [];
+              phaseTpls.forEach((t, idx) => {
+                criteriaInputs.push({
+                  projectId: project.id,
+                  phaseInstanceId: ph.id,
+                  sourceTemplateId: t.id,
+                  code: `${ph.code ?? 'PH'}-C${idx + 1}`,
+                  position: idx + 1,
+                  text: t.title,
+                  description: t.description,
+                  kind: t.kind,
+                  required: t.required,
+                  isMet: false,
+                  sortOrder: t.sortOrder,
+                });
+              });
+            }
+
+            if (criteriaInputs.length > 0) {
+              await tx.exitCriterion.createMany({ data: criteriaInputs });
+            }
+          }
+        }
+      }
+
       await writeAuditLog(tx, {
         projectId: project.id,
         actorUserId: identity.userId,
@@ -622,7 +846,14 @@ export class OrgStructureService {
         entityType: 'project',
         entityId: project.id,
         before: null,
-        after: { code: project.code, name: project.name, clientCode: client.code, status: project.status, pmPersonId: pm?.id ?? null },
+        after: {
+          code: project.code,
+          name: project.name,
+          clientCode: client.code,
+          status: project.status,
+          pmPersonId: pm?.id ?? null,
+          ...(templateNameUsed ? { templateCopied: templateNameUsed, copiedCategories, copiedModules } : {}),
+        },
         meta,
       });
 
@@ -1030,61 +1261,16 @@ export class OrgStructureService {
       });
 
       // Invariant (ARCHITECTURE 7.2): exactly 7 phases (iteration 1, not_started)
-      // + 4 default exit_criteria_templates copied into each phase.
-      const templates = await tx.exitCriteriaTemplate.findMany({
-        where: { scope: 'system', projectId: null },
-        orderBy: [{ phase: 'asc' }, { sortOrder: 'asc' }],
+      // + default exit_criteria_templates (project override per phase if present, else system).
+      const criteriaCount = await this.createSevenPhasesWithCriteria(tx, {
+        projectId: project.id,
+        moduleId: created.id,
+        moduleCode: code,
+        plannedStart: body.plannedStart ? isoDateToUtcMidnight(body.plannedStart) : null,
+        plannedEnd: body.plannedEnd ? isoDateToUtcMidnight(body.plannedEnd) : null,
+        ownerId: owner?.id ?? null,
+        createdBy: identity.persona?.id ?? null,
       });
-      const tplsByPhase = new Map<string, typeof templates>();
-      for (const tpl of templates) {
-        const list = tplsByPhase.get(tpl.phase);
-        if (list) list.push(tpl);
-        else tplsByPhase.set(tpl.phase, [tpl]);
-      }
-
-      const criteriaToInsert: Prisma.ExitCriterionCreateManyInput[] = [];
-      for (const phSpec of ORDERED_PHASES) {
-        const phaseCode = `${code}-P${phSpec.phaseNo}`;
-        const phaseRow = await tx.phaseInstance.create({
-          data: {
-            projectId: project.id,
-            moduleId: created.id,
-            code: phaseCode,
-            phase: phSpec.phase,
-            phaseNo: phSpec.phaseNo,
-            iteration: 1,
-            status: 'not_started',
-            plannedStart: body.plannedStart ? isoDateToUtcMidnight(body.plannedStart) : null,
-            plannedEnd: body.plannedEnd ? isoDateToUtcMidnight(body.plannedEnd) : null,
-            ownerId: owner?.id ?? null,
-            createdBy: identity.persona?.id ?? null,
-          },
-          select: { id: true },
-        });
-        const phaseTpls = (tplsByPhase.get(phSpec.phase) ?? []).slice(0, 4);
-        if (phaseTpls.length !== 4) {
-          throw new AppError(
-            500,
-            'missing_criteria_templates',
-            `Expected 4 system exit-criteria templates for phase "${phSpec.phase}", found ${phaseTpls.length}.`
-          );
-        }
-        phaseTpls.forEach((tpl, idx) => {
-          criteriaToInsert.push({
-            projectId: project.id,
-            phaseInstanceId: phaseRow.id,
-            code: `${phaseCode}-C${idx + 1}`,
-            position: idx + 1,
-            text: tpl.title,
-            kind: tpl.kind,
-            required: tpl.required,
-            isMet: false,
-            sortOrder: tpl.sortOrder,
-          });
-        });
-      }
-
-      await tx.exitCriterion.createMany({ data: criteriaToInsert });
 
       const demoDate = await getDemoDateInTx(tx);
       await writeAuditLog(tx, {
@@ -1095,7 +1281,7 @@ export class OrgStructureService {
         entityType: 'module',
         entityId: created.id,
         before: null,
-        after: { code: created.code, name: created.name, categoryId, phaseCount: 7, criteriaCount: criteriaToInsert.length },
+        after: { code: created.code, name: created.name, categoryId, phaseCount: 7, criteriaCount },
         meta,
       });
 
@@ -1112,7 +1298,7 @@ export class OrgStructureService {
         visibility: 'internal',
       });
 
-      return shapeModule(created, 7, criteriaToInsert.length);
+      return shapeModule(created, 7, criteriaCount);
     });
   }
 

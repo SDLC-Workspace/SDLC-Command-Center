@@ -11,7 +11,7 @@ import type { SidebarCategoryGroup, SidebarProjectItem } from './Sidebar';
 interface WorkspaceLayoutProps {
   mode: 'home' | 'project';
   projectId?: string;
-  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'members' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'audit' | 'templates' | 'project-dashboard' | 'project-workspace' | 'members' | 'library' | 'settings' | 'category' | 'module';
   activeCategoryId?: string;
   activeModuleId?: string;
   title?: string;
