@@ -11,13 +11,14 @@ import { LABELS } from '../config/labels';
 export function LoginPage() {
   const { session, me, accessDenied, signInWithPassword, signInWithGoogle, requestPasswordReset } = useAuth();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from ?? '/';
+  const navState = location.state as { from?: string; infoMessage?: string } | null;
+  const returnTo = navState?.from ?? '/';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(navState?.infoMessage ?? null);
   const emailRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {

@@ -138,3 +138,14 @@ export type AuditListResponse = Json200<'/api/v1/audit'>;
 export type AuditEntryDto = AuditListResponse['items'][number];
 export type UpdateProfileRequest = PatchJsonBody<'/api/v1/me/profile'>;
 export type UpdateProfileResponse = Patch200<'/api/v1/me/profile'>;
+
+// Step 9A: Invitations
+export type ProjectInvitationsResponse = Json200<'/api/v1/projects/{id}/invitations'>;
+export type InvitationItemDto = ProjectInvitationsResponse['items'][number];
+export type CreateInvitationRequest = PostJsonBody<'/api/v1/projects/{id}/invitations'>;
+export type CreateInvitationResponse = Post201<'/api/v1/projects/{id}/invitations'>;
+export type ResendInvitationResponse = Post200<'/api/v1/invitations/{id}/resend'>;
+export type RevokeInvitationResponse = Post200<'/api/v1/invitations/{id}/revoke'>;
+export type LookupInvitationResponse = Json200<'/api/v1/invitations/lookup'>;
+export type AcceptInvitationRequest = PostJsonBody<'/api/v1/invitations/accept'>;
+export type AcceptInvitationResponse = Post200<'/api/v1/invitations/accept'>;

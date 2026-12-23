@@ -2,6 +2,8 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useAuth } from '../auth/AuthProvider';
 import { ApiError, apiFetch } from '../lib/api';
 import type {
+  AcceptInvitationRequest,
+  AcceptInvitationResponse,
   AlertCommentsResponse,
   AlertDetailResponse,
   AlertAssignRequest,
@@ -21,11 +23,14 @@ import type {
   CreateArtifactVersionResponse,
   CreateCommentRequest,
   CreateCommentResponse,
+  CreateInvitationRequest,
+  CreateInvitationResponse,
   CriterionToggleRequest,
   CriterionToggleResponse,
   DecideApprovalRequest,
   EvaluateAlertsResponse,
   HomeResponse,
+  LookupInvitationResponse,
   MarkAllReadResponse,
   MarkReadResponse,
   MentionablesResponse,
@@ -48,14 +53,17 @@ import type {
   ProjectAlertsResponse,
   ProjectBudgetResponse,
   ProjectDashboardResponse,
+  ProjectInvitationsResponse,
   ProjectLibraryResponse,
   ProjectMeetingsResponse,
   ProjectMembersResponse,
   ProjectStructureResponse,
   ProjectWorkspaceResponse,
   RequestApprovalRequest,
+  ResendInvitationResponse,
   ResetDemoStartResponse,
   ResetDemoStatusResponse,
+  RevokeInvitationResponse,
   SearchResponse,
   TaskStatusRequest,
   TaskStatusResponse,
@@ -904,5 +912,89 @@ export function useUpdateProfileMutation() {
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['me'] });
     },
+  });
+}
+
+// Step 9A: Invitations
+export function useProjectInvitationsQuery(projectId: string | undefined, enabled = true) {
+  const { token, scopeKey } = useToken();
+  return useQuery<ProjectInvitationsResponse, ApiError>({
+    queryKey: ['project-invitations', scopeKey, projectId],
+    enabled: Boolean(token && projectId && enabled),
+    placeholderData: keepPreviousData,
+    refetchInterval: POLL_MS,
+    queryFn: () =>
+      apiFetch<ProjectInvitationsResponse>(`/projects/${encodeURIComponent(projectId!)}/invitations`, { token }),
+  });
+}
+
+export function useCreateInvitationMutation(projectId: string | undefined) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<CreateInvitationResponse, ApiError, CreateInvitationRequest>({
+    mutationFn: (body) =>
+      apiFetch<CreateInvitationResponse>(`/projects/${encodeURIComponent(projectId!)}/invitations`, {
+        method: 'POST',
+        token,
+        body,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-invitations'] });
+      void qc.invalidateQueries({ queryKey: ['audit-log'] });
+    },
+  });
+}
+
+export function useResendInvitationMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ResendInvitationResponse, ApiError, { invitationId: string }>({
+    mutationFn: ({ invitationId }) =>
+      apiFetch<ResendInvitationResponse>(`/invitations/${encodeURIComponent(invitationId)}/resend`, {
+        method: 'POST',
+        token,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-invitations'] });
+      void qc.invalidateQueries({ queryKey: ['audit-log'] });
+    },
+  });
+}
+
+export function useRevokeInvitationMutation() {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<RevokeInvitationResponse, ApiError, { invitationId: string }>({
+    mutationFn: ({ invitationId }) =>
+      apiFetch<RevokeInvitationResponse>(`/invitations/${encodeURIComponent(invitationId)}/revoke`, {
+        method: 'POST',
+        token,
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-invitations'] });
+      void qc.invalidateQueries({ queryKey: ['project-members'] });
+      void qc.invalidateQueries({ queryKey: ['audit-log'] });
+    },
+  });
+}
+
+export function useLookupInvitationQuery(token: string) {
+  return useQuery<LookupInvitationResponse, ApiError>({
+    queryKey: ['invitation-lookup', token],
+    enabled: Boolean(token.trim()),
+    retry: false,
+    staleTime: 0,
+    queryFn: () =>
+      apiFetch<LookupInvitationResponse>(`/invitations/lookup?token=${encodeURIComponent(token.trim())}`),
+  });
+}
+
+export function useAcceptInvitationMutation() {
+  return useMutation<AcceptInvitationResponse, ApiError, AcceptInvitationRequest>({
+    mutationFn: (body) =>
+      apiFetch<AcceptInvitationResponse>('/invitations/accept', {
+        method: 'POST',
+        body,
+      }),
   });
 }

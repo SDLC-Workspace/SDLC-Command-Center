@@ -8,6 +8,10 @@ import { ForbiddenPage } from './pages/ForbiddenPage';
 import { LoginPage } from './pages/LoginPage';
 import { SetPasswordPage } from './pages/SetPasswordPage';
 
+const AcceptInvitationPage = lazy(() =>
+  import('./pages/AcceptInvitationPage').then((m) => ({ default: m.AcceptInvitationPage }))
+);
+
 // Route-level code splitting (Step 6C Part C.1)
 const HomePage = lazy(() => import('./pages/HomePage').then((m) => ({ default: m.HomePage })));
 const ProjectDashboardPage = lazy(() =>
@@ -73,6 +77,14 @@ export default function App() {
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/set-password" element={<SetPasswordPage />} />
+            <Route
+              path="/accept-invitation"
+              element={
+                <Suspense fallback={<RouteFallback />}>
+                  <AcceptInvitationPage />
+                </Suspense>
+              }
+            />
             <Route path="/403" element={<ForbiddenPage />} />
 
             <Route
