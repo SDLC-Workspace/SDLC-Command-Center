@@ -362,3 +362,50 @@ Chronological record of every completed Helium step, migrations applied, known i
   - `frontend`: `api:types` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `45.53 kB` / gzip `13.14 kB`).
   - `secrets_scan_all.mjs` executed immediately after Commit 3 (results recorded in Step 10B report).
 - **Pending:** User push and Render Free (Singapore) + Vercel Hobby deploy, followed by **Step 10C** (`HELIUM_STEP_10C_HOSTED_SMOKE.md`).
+
+
+---
+
+## Step 10C — Hosted Smoke Test (Render Free Singapore + Vercel Hobby)
+- **Date:** 2026-12-22
+- **Live URLs:**
+  - Backend (Render Free, Singapore): `https://sdlc-command-center.onrender.com`
+  - Frontend (Vercel Hobby): `https://sdlc-command-center.vercel.app`
+- **Summary:**
+  - Recreated `SDLC-Workspace/SDLC-Command-Center` as `SHA-1` (old repo was `SHA-256`), pushed `main` (`0581462`), then resolved two Render build config issues (Dashboard Build Command: `npm ci --include=dev && npx prisma generate && NODE_OPTIONS="" npm run build` so `NODE_ENV=production` keeps devDependencies and `NODE_OPTIONS=--max-old-space-size=384` doesn't OOM `tsc`).
+  - Fixed Vercel `VITE_API_BASE_URL` (added missing `/api/v1` suffix and saved as `Config`, not `Secret`).
+  - Locked `frontend/vercel.json` `connect-src` from `https://*.onrender.com` to `https://sdlc-command-center.onrender.com` (commit `f04d91e`).
+  - Added user-requested reload-logout behavior in `frontend/src/lib/supabase.ts` (`sessionStorage` + clear `sb-*-auth-token` on `navigation.type === 'reload'`, preserving OAuth, `/set-password`, and `saveReturnTo` deep links; clears legacy `localStorage` tokens; commit `296420b`, frontend `typecheck`/`lint`/`build` `0`). Pushed `0581462..296420b` to `origin/main`.
+- **Verification (post-deploy `296420b`):**
+  - Render API: `GET /api/v1/health` `200` (`demoDate: 2026-12-11`), `GET`/`HEAD /api/v1/health/db` `200` (`db: connected`), all Helmet/HSTS/`nosniff`/`x-request-id` headers present, CORS allowed `200`/`204` for Vercel origin only and `403` (`cors_denied`) for evil origin, `/me` and `/projects/PR-001/dashboard` with `x-test-persona: ADMIN` → `401 unauthenticated`.
+  - Vercel frontend: `/` `200`, deep link `/projects/PR-001/alerts` `200` → `/login`, live CSP locked (zero `*.onrender.com`), fonts `Inter 400`, `Inter 500`, `Newsreader 600`, reload clears both `localStorage` and `sessionStorage` auth tokens, live browser fetch to Render `/health` `200`, `0` CSP violations, `0` console errors, `0` page errors.
+  - Warm unauthenticated latency (5 calls each from local PC): `/health` median `99 ms` / worst `131 ms`; `/health/db` median `83 ms` / worst `238 ms`. Cold-start wake confirmed via UptimeRobot `503 X-Render-Routing: hibernate-pending-wake` (exact seconds not measured).
+- **Pending user confirmations (for final sign-off):** UptimeRobot monitor flipped to Up + Supabase active check; authenticated 5× warm timings (`/home`, `/dashboard`, `/modules/HOME/overview`); full click-through (`73.8%`/`6`/`3`, Laura Bennett isolation, `APR-CONT-07` → `74.17%`, Reset → `92/92`).
+
+
+---
+
+## Step 9A — Invitations (Branch `step-9a`, No Email, Copyable Link)
+- **Date:** 2026-12-23
+- **Branch:** `step-9a` (branched from `main` `296420b`; **`main` untouched, nothing pushed**).
+- **Migrations applied:**
+  - `20261223150000_invitations_step9a.sql` — adds nullable `invitee_name`, `person_id`, `accepted_by_user_id` columns and `idx_invitations_pending_email` / `idx_invitations_project_created` indexes on `public.invitations`. RLS remains enabled with zero `anon`/`authenticated` grants. Zero impact on existing users.
+- **Summary:**
+  - **Backend (`backend/src/modules/invitations/`):**
+    - `adminAuth.ts`: isolated Supabase Admin Auth client (the ONLY runtime module reading `SUPABASE_SERVICE_ROLE_KEY`; returns `503 invitations_unavailable` when unset while app still starts).
+    - `token.ts`: 32-byte URL-safe random token + SHA-256 hash + constant-time `timingSafeEqual` match + unmatchable revoke hash + email-derived display name fallback.
+    - `schemas.ts` / `service.ts` / `routes.ts`: `POST/GET /projects/:id/invitations`, `POST /invitations/:id/resend`, `POST /invitations/:id/revoke` (Admin or PM of that project), public `GET /invitations/lookup` (`20`/min/IP, identical non-enumerating shape, masked email), public `POST /invitations/accept` (`10`/min/IP, 10-char password). Zero Prisma imports in `routes.ts`. OpenAPI regenerated (**`70` paths**).
+    - Shared single-transaction `acceptInvitationInTx` (reused by password accept and automatic Google sign-in acceptance via `onNoAllowlist` hook in `auth.ts`). Fixed FK ordering bug caught by test (`users.upsert` before `invitations.accepted_by_user_id` and `people.auth_user_id`) and mock-DB guard caught by `auth.test.ts`.
+    - RBAC & audit/notifications: added `invitations.manage` (`policy.ts`), `invitation.create|resend|revoke|accept` (`audit-labels.ts`), and `invitation_accepted` (`notify.ts`, mapped to `approvals`).
+    - Reset & reconcile (`D-112`, `D-124`): removed `DELETE FROM public.invitations;` in `loader.ts`; updated `reconcile.ts` to count KB-coded `people` (`code IS NOT NULL`) and `project_members` (`person.code IS NOT NULL`) only and report active `invitedExtras` separately.
+  - **Frontend (`S25` + `S02`):**
+    - `MembersPage.tsx` (`S25`): Admin/PM `Invite member` dialog (`Full name` optional, `Email`, `Role`, `All modules` / `Only some modules` multi-select, 7-day note), one-time copyable link modal (`"Shown once. Send it to the invitee yourself."`), and `Invitations` tab (icon+label status chips, `Resend`, `Revoke` confirm dialog).
+    - `AcceptInvitationPage.tsx` (`S02`, route `/accept-invitation`): `valid`, `expired`, `revoked`, `used`, `invalid`, and `wrong email` states, `Continue with Google` (`saveReturnTo`), and 10-char password acceptance redirecting to `/login` with success banner (`LoginPage.tsx`).
+    - Carry-overs: synced `PROJECT_CONTEXT (1).md` (`v2.5`) → `docs/PROJECT_CONTEXT.md`, updated `docs/DEPLOY_RUNBOOK.md` (Render build command, `SUPABASE_SERVICE_ROLE_KEY`, Google consent screen note), changed `writeDisabledTooltip` in `frontend/src/config/labels.ts` to `"Coming soon"`.
+- **Verification:**
+  - `backend`: `prisma:generate` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (`70` paths), `vitest run` (`10/10` files, **`58/58` pass** across `auth.test.ts` `9/9`, `invitations9a.test.ts` `4/4`, `leakage.test.ts` `5/5` at `11/11/10` queries, plus all 7 earlier suites).
+  - `frontend`: `api:types` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`, entry `46.44 kB` / gzip `13.48 kB`).
+  - Tagged live E2E (`invite-test+9a@example.com` + `invite-test+9a-revoke@example.com`): create, lookup, password accept, real Supabase Auth sign-in, `/me`, restricted `HOME`-only structure, `92/92` reconcile with invited user present, and revoke all passed. Cleanup deleted both Auth users, invitations, allow-list, member, and event rows; **`1` throwaway `person` and `1` throwaway `user` row were soft-deleted** (`deleted_at` / `status='disabled'`, `auth_user_id=NULL`) because `audit_log.acting_person_id` / `actor_user_id` FK `ON DELETE SET NULL` triggers the immutable `audit_log` guard (`55000`). Final reconcile: **`92/92`**, `kbPeople=18`, `kbMembers=18`, `activeExtraPeople=0`, `remainingInvites=0`, `remainingAllow=0`.
+  - Playwright & axe (`1440×900`): **`7/7` views `0` total / `0` critical / `0` serious violations, `0` overflow** (`S25-Members`, `S25-Invitations-Tab`, `S25-Invite-Dialog`, `S25-OneTime-Link-Dialog`, `S02-Accept-Valid`, `S02-Accept-Expired`, `S02-Accept-WrongEmail`).
+  - Secrets & hygiene scan (`secrets_scan_9a.mjs`): `28` changed/new files + `53` `frontend/dist` files → **`0` exact secret matches**, **`0` pattern hits**, **`0` service-role refs in `frontend/src`**, **`0` raw hex colors** (`1` bare library `sb_secret_` prefix literal in `dist`).
+- **Pending (user action):** Rotate DB password & `SUPABASE_SERVICE_ROLE_KEY` (steps included in Step 9A report), then set the newly rotated `SUPABASE_SERVICE_ROLE_KEY` on Render before merging `step-9a` into `main` after demo rehearsals.

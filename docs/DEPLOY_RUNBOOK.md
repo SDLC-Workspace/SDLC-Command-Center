@@ -42,15 +42,16 @@ git push -u origin main
    - **Region:** **Singapore (Southeast Asia)** *(matches Supabase `ap-southeast-1`)*
    - **Root Directory:** `backend`
    - **Runtime:** `Node` *(pinned to Node `22` via `backend/.node-version`)*
-   - **Build Command:** `npm ci && npx prisma generate && npm run build`
+   - **Build Command:** `npm ci --include=dev && npx prisma generate && NODE_OPTIONS="" npm run build`
    - **Start Command:** `node dist/server.js`
    - **Instance Type:** **Free** (`512 MB` RAM, sleeps after ~15 min idle)
    - **Health Check Path:** `/api/v1/health`
-4. **Environment Variables** *(add each in Render Dashboard — do NOT add `SUPABASE_SERVICE_ROLE_KEY`)*:
+4. **Environment Variables** *(add each in Render Dashboard)*:
    - `NODE_ENV` = `production`
    - `NODE_OPTIONS` = `--max-old-space-size=384`
    - `DATABASE_URL` = your Supabase **Session pooler** URI with `?connection_limit=5&pool_timeout=30` appended
    - `SUPABASE_URL` = `https://dkcoztionwqhvmqprwlk.supabase.co` *(NO `/rest/v1/` suffix)*
+   - `SUPABASE_SERVICE_ROLE_KEY` = your **newly rotated** Supabase secret/`service_role` key *(marked Secret on Render; used strictly by the Step 9A invitations `adminAuth` module — if omitted, the app still starts and invitation endpoints return `503 invitations_unavailable`)*
    - `FRONTEND_ORIGINS` = `http://localhost:5173` *(update to your Vercel URL in Step 5 below!)*
 5. Click **Create Web Service** and wait for the deploy to turn **Live**. Copy your Render URL:
    `https://<your-service>.onrender.com`
@@ -86,7 +87,8 @@ git push -u origin main
    - **Site URL:** `https://<your-app>.vercel.app`
    - **Redirect URLs:** keep `http://localhost:5173/**` AND add `https://<your-app>.vercel.app/**`
    - Click **Save**.
-3. **Optional — Google OAuth later:** Under Supabase → Authentication → Sign In / Providers → Google, toggle **ON** with Client ID + Secret, and add `https://<your-app>.vercel.app` under Google Cloud Console authorized JavaScript origins if prompted.
+3. **Google OAuth:** Under Supabase → Authentication → Sign In / Providers → Google, toggle **ON** with Client ID + Secret, and add `https://<your-app>.vercel.app` under Google Cloud Console authorized JavaScript origins.
+   - **Google consent screen:** While in **Testing** mode, add every invited Gmail account as a **Test user** in Google Cloud Console. Publishing to **Production** is fine for the basic email/profile scopes — verify in the Google Cloud Console before switching.
 
 ---
 

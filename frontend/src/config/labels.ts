@@ -28,8 +28,8 @@ export const LABELS = {
   inviteOnlyNote: 'Access is by invitation only.',
   signOut: 'Sign out',
 
-  // Read-only / Preview states (Step 6 §0.6)
-  writeDisabledTooltip: 'Available in the next step',
+  // Read-only / Preview states (Step 6 §0.6; updated Step 9A carry-over)
+  writeDisabledTooltip: 'Coming soon',
   copilotLabel: 'Copilot',
   aiBadge: 'AI',
   copilotPreviewText: 'Sample answers. AI is not connected yet.',

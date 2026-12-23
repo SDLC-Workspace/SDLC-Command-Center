@@ -5,10 +5,10 @@
 
 | Field | Value |
 |---|---|
-| File version | v2.4 |
+| File version | v2.5 |
 | Created | 2026-12-02 |
 | Last updated | 2026-12-20 (later) |
-| Current stage | All build steps through 7C, step 10 (local parts) and step 11 (final audit: GO, 0 blockers) complete. Remaining: step 10B (two small fixes), user push and deploy, step 10C hosted smoke test, rehearsals. Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo. |
+| Current stage | Hosted app live (Render Singapore, Vercel); steps 1 to 11, 10B and 10C approved. Main branch is the safe demo state. Optional extra: step 9A (invitations) on a separate branch. Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo. |
 | Hard deadline | **Tue 2026-12-22 team demo, Wed 2026-12-23 teacher demo** (supersedes 2026-12-31, see D-65 and D-83) |
 
 **Status labels used everywhere:** `CONFIRMED` (user said yes) · `RECOMMENDED-PENDING` (my proposal, not yet approved) · `FUTURE` (deliberately later) · `UNRESOLVED` (needs an answer).
@@ -241,6 +241,11 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | D-117 | Step 7C approved: all notifications go through one `notify()` helper (keyed by person, de-duplicated, preferences honoured); full-text search with `websearch_to_tsquery` and safe highlights; audit log screen (admin all, PM own projects); Settings with profile and notification toggles. | CONFIRMED |
 | D-118 | Step 10 local parts approved: same-major security upgrades (fastify 5.12.10, react-router-dom 6.30.6, vite 6.4.6, others), CSP and headers in `vercel.json` with a Render URL placeholder, README and DEMO_SCRIPT. Major-only audit items accepted until after the demo. | CONFIRMED |
 | D-119 | Step 11 final audit: GO for the teacher demo, 0 blockers, 0 majors; hosted checks pending deploy (step 10C). | CONFIRMED |
+| D-120 | `evaluateProjectAlerts` takes the advisory lock itself (skipped result when contended); the query-count test ignores Prisma pool `SELECT 1` pings and asserts 11, 11 and 10. | CONFIRMED |
+| D-121 | Hosted: Render Free Singapore (build `npm ci --include=dev && npx prisma generate && NODE_OPTIONS="" npm run build`), Vercel Hobby, CSP `connect-src` locked to Supabase and the exact Render origin, uptime monitor on `/api/v1/health/db`. | CONFIRMED |
+| D-122 | Supabase session lives in `sessionStorage` and is cleared on reload (user request); OAuth and recovery callbacks excepted. | CONFIRMED |
+| D-123 | Secrets exposed in a screenshot must be rotated (DB password, service-role key) and `DATABASE_URL` on Render updated. | CONFIRMED (user action) |
+| D-124 | Step 9A scope is **invitations only**, delivered as a one-time copyable link (no email), Auth user created at invite time, service-role key on Render used only by the invitation module, work on branch `step-9a` and merged only after rehearsals; Reset preserves invitations and invited users, reconciliation counts KB-coded rows only. Organisation CRUD moves to 9B. | RECOMMENDED-PENDING |
 
 ---
 
@@ -265,8 +270,9 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | `HELIUM_STEP_07B_APPROVALS_ALERTS.md` | **Done (D-115, D-116)** |
 | `HELIUM_STEP_10_HARDENING.md` | **Written, awaiting use (after 7C)** |
 | `HELIUM_STEP_11_FINAL_AUDIT.md` | **Done (D-119)** |
-| `HELIUM_STEP_10B_FINISH.md` | **Written, awaiting use** |
-| `HELIUM_STEP_10C_HOSTED_SMOKE.md` | **Written, run after deploy** |
+| `HELIUM_STEP_10B_FINISH.md` | **Done (D-120)** |
+| `HELIUM_STEP_10C_HOSTED_SMOKE.md` | **Done (D-121)** |
+| `HELIUM_STEP_09A_INVITATIONS.md` | **Written, optional, branch only** |
 | `HELIUM_STEP_07C_NOTIFY_SEARCH_AUDIT.md` | **Written, awaiting use (after 7B)** |
 | `NEXT_STEPS.md` (what to do next, remaining steps, questions; replaced after every update) | **Written** |
 | `HELIUM_STEP_06_SCREENS.md` (parts 6A, 6B, 6C and deploy checkpoint) | **Written, awaiting use (after 5B)** |
@@ -300,7 +306,7 @@ For each major feature the architecture covers: purpose, users, UI location, int
 | Area | Status |
 |---|---|
 | Requirements clarification | **Completed** |
-| PROJECT_CONTEXT.md | **Completed** v2.4 |
+| PROJECT_CONTEXT.md | **Completed** v2.5 |
 | Architecture package (ARCHITECTURE, DATA_MODEL, UI_SPEC, DECISIONS, OPEN_QUESTIONS, MOCK_DATA_SPEC, diagrams) | **Approved (D-54)** |
 | Tech stack | Supabase + Node confirmed; rest RECOMMENDED-PENDING (D-38, U-04) |
 | Role and permission matrix | **Confirmed** (D-34) |
@@ -439,3 +445,4 @@ decisions; add new entries that supersede them).
 | 2026-12-22 | v2.2 | Added D-105 to D-112 (deploy decisions, 6B and 6C approved, step 7 split, engine and Reset rules); rewrote section 12; added 7A and 7B prompts. |
 | 2026-12-22 | v2.3 | Added D-113 to D-116 (7A and 7B approved); added step 10 and 11 prompts; refreshed step table. |
 | 2026-12-22 | v2.4 | Added D-117 to D-119 (7C, step 10 local, step 11 audit approved); added 10B and 10C prompts; next steps now deploy and hosted smoke test. |
+| 2026-12-22 | v2.5 | Added D-120 to D-124 (10B and 10C approved, hosted rollout, step 9A scope); added 9A prompt. |
