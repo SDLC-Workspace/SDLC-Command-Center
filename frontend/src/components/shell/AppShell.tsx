@@ -13,7 +13,7 @@ interface AppShellProps {
   projects?: SidebarProjectItem[];
   activeProject?: { code: string; name: string; clientName: string };
   categories?: SidebarCategoryGroup[];
-  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'library' | 'settings' | 'category' | 'module';
+  activeNav?: 'home' | 'clients' | 'audit' | 'project-dashboard' | 'project-workspace' | 'members' | 'library' | 'settings' | 'category' | 'module';
   user: SidebarUser;
   uiModeLabel: string;
   isClientView?: boolean;
@@ -70,6 +70,7 @@ export function AppShell({
         activeNav={activeNav}
         showAlerts={!isClientView}
         showClientsLink={showClientsLink}
+        showMembersLink={!isClientView}
         showAuditLink={showAuditLink}
         user={user}
       />

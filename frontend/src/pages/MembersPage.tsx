@@ -243,7 +243,7 @@ export function MembersPage() {
 
   if (query.isLoading && !query.data) {
     return (
-      <WorkspaceLayout mode="project" projectId={projectId}>
+      <WorkspaceLayout mode="project" projectId={projectId} activeNav="members">
         <div className="flex w-full flex-col gap-[var(--space-24)]">
           <Skeleton className="h-[48px] w-[240px]" />
           <SkeletonCard rows={6} />
@@ -255,7 +255,7 @@ export function MembersPage() {
   if (query.isError) {
     const isDenied = query.error.status === 403 || query.error.status === 404;
     return (
-      <WorkspaceLayout mode="project" projectId={projectId}>
+      <WorkspaceLayout mode="project" projectId={projectId} activeNav="members">
         {isDenied ? (
           <PermissionDeniedState onBack={() => navigate(projectId ? `/projects/${encodeURIComponent(projectId)}` : '/')} />
         ) : (
@@ -317,7 +317,7 @@ export function MembersPage() {
           {
             value: 'invitations',
             label: 'Invitations',
-            count: pendingCount || invitations.length,
+            count: pendingCount,
             content: invitationsQuery.isLoading && !invitationsQuery.data ? (
               <SkeletonCard rows={3} />
             ) : invitationsQuery.isError ? (
@@ -416,6 +416,7 @@ export function MembersPage() {
     <WorkspaceLayout
       mode="project"
       projectId={projectId}
+      activeNav="members"
       breadcrumbs={[
         ...(structQuery.data
           ? [{ label: structQuery.data.project.name, to: `/projects/${encodeURIComponent(structQuery.data.project.code)}` }]
