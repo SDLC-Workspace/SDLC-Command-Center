@@ -51,7 +51,8 @@ git push -u origin main
    - `NODE_OPTIONS` = `--max-old-space-size=384`
    - `DATABASE_URL` = your Supabase **Session pooler** URI with `?connection_limit=5&pool_timeout=30` appended
    - `SUPABASE_URL` = `https://dkcoztionwqhvmqprwlk.supabase.co` *(NO `/rest/v1/` suffix)*
-   - `SUPABASE_SERVICE_ROLE_KEY` = your **newly rotated** Supabase secret/`service_role` key *(marked Secret on Render; used strictly by the Step 9A invitations `adminAuth` module — if omitted, the app still starts and invitation endpoints return `503 invitations_unavailable`)*
+   - `SUPABASE_SERVICE_ROLE_KEY` = your **newly rotated** Supabase secret/`service_role` key *(marked Secret on Render; used strictly by three isolated backend adapters: **invitations `adminAuth`**, **Storage `files/storage`**, and **Realtime `realtime/broadcaster`**. If omitted, the app still starts, but invitations return `503`, signed uploads fail, and live Broadcast signals are disabled.)*
+   - `SUPABASE_STORAGE_BUCKET` = `project-files` *(optional; defaults to `project-files`)*
    - `FRONTEND_ORIGINS` = `http://localhost:5173` *(update to your Vercel URL in Step 5 below!)*
 5. Click **Create Web Service** and wait for the deploy to turn **Live**. Copy your Render URL:
    `https://<your-service>.onrender.com`
@@ -101,14 +102,37 @@ git push -u origin main
 
 ---
 
-## 7. Roll back a bad deploy
+## 7. Security Headers (CSP) & Troubleshooting Realtime / Storage
+
+`frontend/vercel.json` enforces:
+- `connect-src 'self' https://dkcoztionwqhvmqprwlk.supabase.co wss://dkcoztionwqhvmqprwlk.supabase.co https://sdlc-command-center.onrender.com`
+- `img-src 'self' data: blob: https://dkcoztionwqhvmqprwlk.supabase.co`
+- `frame-src https://www.figma.com`
+- `worker-src 'self' blob:` *(bundled `pdfjs-dist` worker)*
+- `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`.
+
+**If Realtime shows `"Live updates paused"`:**
+1. Confirm `wss://<project-ref>.supabase.co` is present in Vercel's deployed `Content-Security-Policy` header (`connect-src`).
+2. Confirm `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_URL` are set on Render (no `/rest/v1/` suffix).
+3. Confirm migration `20261224001500_realtime_messages_step9e.sql` is applied in Supabase (`pg_policies` shows `authenticated_receive_own_user_channel` on `realtime.messages`).
+4. Note: `15s` polling continues automatically as a fallback even if WebSockets are blocked by campus Wi-Fi.
+
+**If file uploads or previews fail:**
+1. Confirm private bucket `project-files` exists in Supabase Storage (`public = false`, `25 MB` limit, SVG excluded).
+2. Confirm `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_STORAGE_BUCKET=project-files` are set on Render.
+3. Confirm `img-src` includes `https://dkcoztionwqhvmqprwlk.supabase.co blob:` and `worker-src` includes `blob:`.
+4. Note: Reset Demo Data automatically removes user-uploaded objects from `project-files`.
+
+---
+
+## 8. Roll back a bad deploy
 
 - **Render:** Service → **Deploys** → pick the previous green deploy → **Rollback to this deploy**.
 - **Vercel:** Project → **Deployments** → click `...` on a previous production deploy → **Promote to Production**.
 
 ---
 
-## 8. Local backup during the demo
+## 9. Local backup during the demo
 
 If hosted Wi-Fi / Render fails, run from PowerShell:
 

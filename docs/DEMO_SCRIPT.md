@@ -90,10 +90,19 @@ cd "d:\Codes\Mini Project 2026"
   - Click the **Inbox** icon → view unread dot, `6` latest notifications, **View all** (`/notifications`, grouped `Today / Yesterday / Earlier`).
   - Switch back to **Admin (no persona)** → open **Audit log** (`/audit`) → show masked emails, `acting as` persona, status diff chips, `Request ID`, IP/user-agent, and `"Entries cannot be edited or deleted."`
 
-### 8. Settings & Clean Demo Reset (`~1 min`)
+### 8. New Dynamic Features (`~3 min`)
+- **Invite a member (`S25`):** Open **Members** (`/projects/PR-001/members`) → click **Invite member** → enter name, email, role, optional module restriction → copy the one-time link from the modal (no email sent). Point out the **Invitations** tab (`Pending` count, `Resend`, `Revoke`).
+- **Create a module (`9B`):** On **Project dashboard** (`/projects/PR-001`), click **Add module** (generates `7` phases and default exit criteria immediately — or show **Use for new project** from a structure template).
+- **Upload & preview (`9C`):** Open a phase **Documents** tab → click **Upload file** → upload a small PNG and PDF (note SVG is rejected client-side and server-side) → preview inline and download via 60s signed URL.
+- **Edit & compare version (`9C`):** Open a Markdown document → click **New version** → edit in the **TipTap** rich-text editor (mention the Markdown toggle fallback) → save → open **Compare** to show the side-by-side text diff (`-`/`+`).
+- **Live Realtime update in two windows (`9E`):** Place two browser windows side by side (Admin + PM persona or second account) → change a task status in one window → watch the second window refresh automatically in ~1–2 seconds without reloading.
+- **Templates (`S26`):** Open **Templates** (`/templates`) → show the 2 system structure templates (`Web application`, `Mobile app`), 5 document templates, and 7 phase exit-criteria default accordions (noting changes apply only to newly created phases).
+- **Member role change & removal (`9F`):** Return to **Members** → open a member row `...` menu → demonstrate **Change role** / **Restrict to modules** or **Remove** (soft removal keeping history as `"Former member"`, prompting to reassign any open tasks and flagging pending approvals; last PM & self protected) → filter by **Former members** and **Reactivate**.
+
+### 9. Settings & Clean Demo Reset (`~1 min`)
 - **Action:** Open **Settings** (`/settings`).
   - Point out editable Display Name & Time zone (`PATCH /me/profile`), the 5 notification preference toggles, Sign out, and the Admin-only **Reset demo data** card.
   - Click **Reset demo data** → type `RESET` → **Confirm reset**.
-- **Expected result:** Takes ~25–40 seconds, restores exact Step 4 seed checksum (`92/92` reconciliation checks passed), while keeping accounts, allow-list, persona links, and append-only `audit_log` intact.
+- **Expected result:** Takes ~25–40 seconds (blocks background alert checks during Reset and for 10s afterwards), removes user-created structure/templates/uploaded files, restores KB member roles/statuses while preserving invited accounts and append-only `audit_log`, and restores exact Step 4 seed checksum (**`92/92` reconciliation checks passed**).
 - **Closing line:** "One click puts the entire workspace back to `73.8%`, `6` alerts, and `3` approvals — ready for the next reviewer."
 

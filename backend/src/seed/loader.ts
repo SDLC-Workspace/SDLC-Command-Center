@@ -1282,6 +1282,28 @@ export async function loadSeedBundle(options: LoadSeedOptions): Promise<LoadSeed
               },
             });
           }
+          // Restore KB-coded project_members back to seeded role/status/module access (Step 9F).
+          // Invited real people (person.code IS NULL) are strictly preserved untouched.
+          const peopleForMembers = await tx.person.findMany({
+            where: { code: { not: null } },
+            select: { id: true, code: true },
+          });
+          const pIdByCode = new Map(peopleForMembers.filter((p) => p.code).map((p) => [p.code!, p.id]));
+          for (const pm of bundle.projectMembers) {
+            const projectId = prByCode.get(pm.projectCode);
+            const personId = pIdByCode.get(pm.personCode);
+            if (!projectId || !personId) continue;
+            const memberRow = await tx.projectMember.findUnique({
+              where: { projectId_personId: { projectId, personId } },
+              select: { id: true },
+            });
+            if (!memberRow) continue;
+            await tx.memberModuleAccess.deleteMany({ where: { projectMemberId: memberRow.id } });
+            await tx.projectMember.update({
+              where: { id: memberRow.id },
+              data: { role: pm.role, status: 'active', removedAt: null, moduleRestricted: false },
+            });
+          }
         },
         { maxWait: 30_000, timeout: 180_000 }
       );

@@ -524,6 +524,13 @@ export const clientDashboardResponseDto = z.object({
 });
 
 // 8. ProjectMembersResponse
+export const includeRemovedQuerySchema = z.object({
+  includeRemoved: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
+});
+
 export const projectMembersResponseDto = z.object({
   items: z.array(
     z.object({
@@ -537,6 +544,11 @@ export const projectMembersResponseDto = z.object({
       side: z.enum(['vendor', 'client']),
       role: z.enum(['project_manager', 'developer', 'tester', 'designer', 'client_approver', 'client_viewer']),
       moduleRestricted: z.boolean(),
+      allowedModuleIds: z.array(z.string()).default([]),
+      status: z.enum(['active', 'removed']).default('active'),
+      removedAt: z.string().nullable().default(null),
+      isFormerMember: z.boolean().default(false),
+      version: z.number().int().default(1),
     })
   ),
 });

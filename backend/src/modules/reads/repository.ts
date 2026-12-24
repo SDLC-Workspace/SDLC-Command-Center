@@ -1111,7 +1111,7 @@ export class ReadsRepository {
   }
 
   // 8. GET /api/v1/projects/:id/members (team only -> 403 for clients)
-  async getProjectMembers(identity: EffectiveIdentity, projectIdOrCode: string) {
+  async getProjectMembers(identity: EffectiveIdentity, projectIdOrCode: string, includeRemoved = false) {
     const scope = await this.resolveScope(identity);
     const project = assertFoundOrNotFound(await this.findProject(projectIdOrCode), 'Project not found.');
     scope.assertProject(project.id);
@@ -1120,9 +1120,12 @@ export class ReadsRepository {
       throw new AppError(403, 'forbidden', 'Members directory is internal to the delivery team.');
     }
     const members = await this.prisma.projectMember.findMany({
-      where: { projectId: project.id, status: 'active' },
-      include: { person: { select: { code: true, displayName: true, email: true, organisationName: true, jobTitle: true, platformSide: true, defaultRoleLabel: true } } },
-      orderBy: [{ role: 'asc' }, { person: { code: 'asc' } }],
+      where: includeRemoved ? { projectId: project.id } : { projectId: project.id, status: 'active' },
+      include: {
+        person: { select: { code: true, displayName: true, email: true, organisationName: true, jobTitle: true, platformSide: true, defaultRoleLabel: true } },
+        moduleAccess: { select: { moduleId: true } },
+      },
+      orderBy: [{ status: 'asc' }, { role: 'asc' }, { person: { code: 'asc' } }],
     });
     return {
       items: members.map((m) => ({
@@ -1136,6 +1139,11 @@ export class ReadsRepository {
         side: m.person.platformSide,
         role: m.role,
         moduleRestricted: m.moduleRestricted,
+        allowedModuleIds: m.moduleAccess.map((ma) => ma.moduleId),
+        status: m.status,
+        removedAt: m.removedAt ? m.removedAt.toISOString() : null,
+        isFormerMember: m.status === 'removed',
+        version: m.version,
       })),
     };
   }

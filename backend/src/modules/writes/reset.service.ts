@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import type { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
 import { AppError } from '../../lib/errors.js';
 import type { EffectiveIdentity } from '../../plugins/auth.js';
+import {
+  ALERT_EVAL_LOCK_KEY,
+  beginResetEvaluationHold,
+  endResetEvaluationHold,
+} from '../alerts/engine.js';
 import { defaultBundlePath, loadSeedBundle } from '../../seed/loader.js';
 import { reconcileSeededData } from '../seed/reconcile.js';
 import { noopBroadcaster, type RealtimeBroadcaster } from '../realtime/broadcaster.js';
@@ -87,55 +92,110 @@ export class ResetDemoService {
     }
   }
 
-  private async executeJob(jobId: string, identity: EffectiveIdentity, meta: RequestMeta): Promise<void> {
+  private async withAlertLockHeld<T>(fn: () => Promise<T>): Promise<T> {
+    const lockClient = new PrismaClient();
+    const maxWaitMs = 20_000;
+    const pollMs = 250;
     try {
-      const [expectedUsersCount, expectedLinkedPeopleCount] = await Promise.all([
-        this.prisma.user.count(),
-        this.prisma.person.count({ where: { authUserId: { not: null } } }),
-      ]);
-
-      const loadResult = await loadSeedBundle({
-        prisma: this.prisma,
-        bundlePath: defaultBundlePath(),
-        resetDemoData: true,
-      });
-
-      const reconcile = await reconcileSeededData(this.prisma, {
-        mode: 'reset',
-        expectedUsersCount,
-        expectedLinkedPeopleCount,
-      });
-
-      await writeAuditLog(this.prisma, {
-        projectId: null,
-        actorUserId: identity.userId,
-        actingPersonId: null,
-        action: 'demo.reset',
-        entityType: 'system',
-        entityId: jobId,
-        before: null,
-        after: {
-          seedRunId: loadResult.seedRunId,
-          bundleSha256: loadResult.sha256,
-          businessChecksum: loadResult.businessChecksum,
-          totalChecks: reconcile.totalChecks,
-          passed: reconcile.passed,
-          failed: reconcile.failed,
+      return await lockClient.$transaction(
+        async (tx) => {
+          const deadline = Date.now() + maxWaitMs;
+          let locked = false;
+          while (Date.now() < deadline) {
+            const rows = await tx.$queryRaw<Array<{ locked: boolean }>>`
+              SELECT pg_try_advisory_lock(${ALERT_EVAL_LOCK_KEY}) AS locked
+            `;
+            if (rows[0]?.locked) {
+              locked = true;
+              break;
+            }
+            await new Promise((r) => setTimeout(r, pollMs));
+          }
+          if (!locked) {
+            throw new AppError(409, 'reset_busy', 'An alert evaluation is still running. Try Reset again shortly.');
+          }
+          try {
+            return await fn();
+          } finally {
+            await tx.$queryRaw`SELECT pg_advisory_unlock(${ALERT_EVAL_LOCK_KEY})`.catch(() => {});
+          }
         },
-        reason: meta.reason ?? 'Admin demo data reset',
-        meta,
-      });
+        { maxWait: 10_000, timeout: 240_000 }
+      );
+    } finally {
+      await lockClient.$disconnect().catch(() => {});
+    }
+  }
 
-      if (reconcile.failed > 0) {
-        const failedNames = reconcile.checks
-          .filter((c) => !c.pass)
-          .map((c) => `${c.check} (exp=${c.expected} act=${c.actual})`)
-          .join('; ');
+  private async executeJob(jobId: string, identity: EffectiveIdentity, meta: RequestMeta): Promise<void> {
+    // Step 9F Part 2: Hold new evaluations immediately, wait for any in-flight evaluation via the
+    // shared Postgres advisory lock, run Reset + reconciliation while holding it, then keep
+    // evaluations paused for 10 seconds afterwards so no trailing evaluation mutates alerts.
+    beginResetEvaluationHold();
+    try {
+      await this.withAlertLockHeld(async () => {
+        const [expectedUsersCount, expectedLinkedPeopleCount] = await Promise.all([
+          this.prisma.user.count(),
+          this.prisma.person.count({ where: { authUserId: { not: null } } }),
+        ]);
+
+        const loadResult = await loadSeedBundle({
+          prisma: this.prisma,
+          bundlePath: defaultBundlePath(),
+          resetDemoData: true,
+        });
+
+        const reconcile = await reconcileSeededData(this.prisma, {
+          mode: 'reset',
+          expectedUsersCount,
+          expectedLinkedPeopleCount,
+        });
+
+        await writeAuditLog(this.prisma, {
+          projectId: null,
+          actorUserId: identity.userId,
+          actingPersonId: null,
+          action: 'demo.reset',
+          entityType: 'system',
+          entityId: jobId,
+          before: null,
+          after: {
+            seedRunId: loadResult.seedRunId,
+            bundleSha256: loadResult.sha256,
+            businessChecksum: loadResult.businessChecksum,
+            totalChecks: reconcile.totalChecks,
+            passed: reconcile.passed,
+            failed: reconcile.failed,
+          },
+          reason: meta.reason ?? 'Admin demo data reset',
+          meta,
+        });
+
+        if (reconcile.failed > 0) {
+          const failedNames = reconcile.checks
+            .filter((c) => !c.pass)
+            .map((c) => `${c.check} (exp=${c.expected} act=${c.actual})`)
+            .join('; ');
+          this.state = {
+            ...this.state,
+            status: 'failed',
+            finishedAt: new Date().toISOString(),
+            error: `Reconciliation failed (${reconcile.failed}/${reconcile.totalChecks}): ${failedNames}`,
+            reconciliation: {
+              totalChecks: reconcile.totalChecks,
+              passed: reconcile.passed,
+              failed: reconcile.failed,
+            },
+            businessChecksum: loadResult.businessChecksum,
+          };
+          return;
+        }
+
         this.state = {
           ...this.state,
-          status: 'failed',
+          status: 'succeeded',
           finishedAt: new Date().toISOString(),
-          error: `Reconciliation failed (${reconcile.failed}/${reconcile.totalChecks}): ${failedNames}`,
+          error: null,
           reconciliation: {
             totalChecks: reconcile.totalChecks,
             passed: reconcile.passed,
@@ -143,27 +203,13 @@ export class ResetDemoService {
           },
           businessChecksum: loadResult.businessChecksum,
         };
-        return;
-      }
-
-      this.state = {
-        ...this.state,
-        status: 'succeeded',
-        finishedAt: new Date().toISOString(),
-        error: null,
-        reconciliation: {
-          totalChecks: reconcile.totalChecks,
-          passed: reconcile.passed,
-          failed: reconcile.failed,
-        },
-        businessChecksum: loadResult.businessChecksum,
-      };
-      this.broadcaster.publishAfterCommit({
-        type: 'reset.completed',
-        projectId: null,
-        targetType: 'system',
-        targetId: jobId,
-        visibility: 'shared',
+        this.broadcaster.publishAfterCommit({
+          type: 'reset.completed',
+          projectId: null,
+          targetType: 'system',
+          targetId: jobId,
+          visibility: 'shared',
+        });
       });
     } catch (err) {
       this.state = {
@@ -172,6 +218,8 @@ export class ResetDemoService {
         finishedAt: new Date().toISOString(),
         error: err instanceof Error ? err.message : String(err),
       };
+    } finally {
+      endResetEvaluationHold(10_000);
     }
   }
 }

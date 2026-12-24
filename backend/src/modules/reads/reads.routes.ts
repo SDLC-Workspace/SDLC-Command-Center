@@ -13,6 +13,7 @@ import {
   homeResponseDto,
   idParamSchema,
   includeArchivedQuerySchema,
+  includeRemovedQuerySchema,
   libraryQuerySchema,
   moduleCoverageResponseDto,
   moduleOverviewResponseDto,
@@ -103,8 +104,20 @@ export async function registerReadsRoutes(
 
   app.get(
     '/api/v1/projects/:id/members',
-    { schema: { tags: ['Structure'], summary: 'Project members directory (internal team only)', params: idParamSchema, response: { 200: projectMembersResponseDto } }, preHandler: auth },
-    async (req) => projectMembersResponseDto.parse(await deps.repo.getProjectMembers(req.effectiveIdentity!, req.params.id))
+    {
+      schema: {
+        tags: ['Structure'],
+        summary: 'Project members directory (internal team only)',
+        params: idParamSchema,
+        querystring: includeRemovedQuerySchema,
+        response: { 200: projectMembersResponseDto },
+      },
+      preHandler: auth,
+    },
+    async (req) =>
+      projectMembersResponseDto.parse(
+        await deps.repo.getProjectMembers(req.effectiveIdentity!, req.params.id, Boolean(req.query.includeRemoved))
+      )
   );
 
   app.get(

@@ -518,3 +518,29 @@ Chronological record of every completed Helium step, migrations applied, known i
   - Live S26 E2E + Reset (`verify_9e_e2e_and_reset.mjs`): saved custom template, created `PR-005` (`10` modules) from template, cloned & edited doc template (`v2`), added project exit criteria override, then Reset → `struct=2/0`, `doc=5/0`, `crit=28/0`, `e2eProjLeft=0`, **`92/92 (failed=0)`**, checksum `f4bd4136cc08bda313a09970c1b5b289353c073ac9cb2c26cc8fe332b902aa69`, teammate account intact (`invitedExtras: 1/1/1`).
   - Secrets & hex scan (`secrets_scan_9e.mjs`): `30` files + `41` `dist/assets` → `exactHits=0`, `patternHits=0`, `hexHits=0`, `barePrefixInDist=1`.
 - **Open follow-up (deferred per user):** `"Remove member"` / role editing on `/projects/:id/members` remains flagged for Claude to schedule in **9D/9F**.
+
+---
+
+## Step 9F — Member Role Change/Removal & Reset Race Fix (Branch `step-9f`, Local Only)
+- **Date:** 2026-12-24
+- **Branch:** `step-9f` (branched from `step-9e` `e7aa1bd`, which was pushed to `origin/step-9e` for PR to `main`; **`main` untouched at `5e82e8f`, `step-9f` local only**).
+- **Migrations applied:**
+  - `20261224110000_project_members_version_step9f.sql` — adds `version integer NOT NULL DEFAULT 1 CHECK (version >= 1)` and `trg_project_members_bump_version` on `public.project_members` (`19` existing rows defaulted to `version = 1`).
+- **Summary:**
+  - **Part 1 — Member management (`S25`):**
+    - `backend/src/modules/members/{schemas,service,routes}.ts`: `PATCH /projects/:id/members/:memberId` (role among 6 project roles, `moduleRestricted` + `moduleIds`, `phaseRights` strictly untouched), `DELETE /projects/:id/members/:memberId?version=N` (soft remove: `status = 'removed'`, `removed_at`, allow-list and history kept, returns `openTasks` & `pendingApprovals` with zero silent edits), `POST /projects/:id/members/:memberId/reactivate`. RBAC: Admin (no persona) or active PM of that project; blocks self-change/self-remove (`422 self_modification_forbidden`) and demoting/removing the last active PM (`422 last_project_manager`); version check (`409 version_conflict`); writes `audit_log` (`member.update|remove|reactivate`), `activity_events`, and direct notification. Zero Prisma imports in `routes.ts`.
+    - Updated `reads/{schemas,repository,reads.routes}.ts` (`?includeRemoved=true`, plus `allowedModuleIds`, `status`, `removedAt`, `isFormerMember`, `version`), `realtime/routeNotifier.ts` (`member.updated`, `teamOnly: true`), `audit-labels.ts` (+3 labels), and `seed/loader.ts` (Reset restores KB-coded `project_members` back to seeded role/active/unrestricted while leaving invited people `person.code IS NULL` untouched). OpenAPI regenerated (**`102` paths**).
+    - Frontend: `frontend/src/components/structure/MemberDialogs.tsx` (`ChangeMemberRoleDialog`, `RestrictModulesDialog`, `RemoveMemberDialog`, `RemovalEffectsDialog`, `ReactivateMemberDialog`) and updated `MembersPage.tsx` (`Active | Former members` filter, row `...` menu hidden for self & client roles, `"Former member"` chip).
+  - **Part 2 — Reset race fix:**
+    - `backend/src/modules/alerts/engine.ts`: exported `ALERT_EVAL_LOCK_KEY = 720_702`, `beginResetEvaluationHold()`, `endResetEvaluationHold(10_000)`, `isEvaluationHeld()`. `evaluateProjectAlerts` exits immediately with `skipped: true` while Reset runs or during the 10-second post-Reset cooldown.
+    - `backend/src/modules/writes/reset.service.ts`: holds new evaluations immediately, waits for/acquires `pg_try_advisory_lock(720_702)` on a dedicated session connection (`withAlertLockHeld`), runs Reset + final `92/92` reconciliation while holding the lock, releases lock in `finally`, and holds the 10s cooldown afterwards.
+  - **Part 3 — Docs sync:**
+    - Copied `PROJECT_CONTEXT (1).md` (`v2.8`, `D-132`–`D-137`) verbatim to `docs/PROJECT_CONTEXT.md` (SHA-256 `A3592A5529A0E260A60DBD316C61209D86CA07A23269F950E4AB77FC917BB010`).
+    - Updated `docs/DEMO_SCRIPT.md` (+3-min new-features segment; Reset kept last), `docs/DEPLOY_RUNBOOK.md` (`SUPABASE_SERVICE_ROLE_KEY` for invitations/Storage/Realtime, `SUPABASE_STORAGE_BUCKET`, new CSP entries, Realtime/Storage troubleshooting), and `README.md` (`102` paths, `19` migrations, module layout, pooler note).
+- **Verification:**
+  - `backend`: `prisma:generate` (`0`), `typecheck` (`0`), `lint` (`0`), `build` (`0`), `openapi:generate` (**`102` paths**).
+  - Backend tests (serial `--fileParallelism=false`): `membersReset9f.test.ts` **`3/3` PASS** (`64.65s`, incl. concurrent Reset + eval → `7` alerts & `92/92`) + remaining `14/14` files **`72/72` PASS** (`300.67s`, `leakage.test.ts` exact `11/11/10`) = **`15/15` files, `75/75` tests green**.
+  - `frontend`: `api:types` (`618.5ms`), `typecheck` (`0`), `lint` (`0` errors, `0` warnings), `build` (`0`, entry `50.53 kB / gzip 14.61 kB`, `MembersPage` `25.23 kB / gzip 6.51 kB`).
+  - Playwright + axe (`verify_9f_playwright.mjs`, Chrome headless): **`7/7` views `0` violations / `0` overflow**.
+  - Live S25 E2E + Reset (`verify_9f_e2e_and_reset.mjs`): edited KB developer → `tester` / restricted + soft-removed (`openTasksFound: 1`, `pendingApprovalsFound: 0`) → `ResetDemoService` `succeeded`, **`92/92 (failed=0)`**, checksum `f4bd4136cc08bda313a09970c1b5b289353c073ac9cb2c26cc8fe332b902aa69`, KB member restored (`developer`, `active`, `removedAt: null`, `moduleRestricted: false`, `moduleAccessCount: 0`), `invitedMemberUntouched: true`, `alertCount: 7`.
+  - Secrets & hex scan (`secrets_scan_9f.mjs`): `23` files + `41` `dist/assets` → `exactHits=0`, `patternHits=0`, `hexHits=0`, `barePrefixInDist=1`.

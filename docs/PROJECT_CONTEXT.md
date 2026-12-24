@@ -5,10 +5,10 @@
 
 | Field | Value |
 |---|---|
-| File version | v2.7 |
+| File version | v2.8 |
 | Created | 2026-12-02 |
 | Last updated | 2026-12-20 (later) |
-| Current stage | Hosted demo live; 9A approved for merge. Deadline Monday 2026-12-28. Groq Copilot is built in a separate chat. Next in this chat: 9B (organisation and phase-tab CRUD), 9C (uploads, previews, editor), 9E (Realtime, Templates); 9D document generation pending the question of who builds it. Freeze Saturday 2026-12-26. |
+| Current stage | Steps 9A, 9B-1, 9B-2, 9C and 9E approved (stacked branches step-9b, step-9c, step-9e, to merge into main). Next: hosted check after merge, step 9F (members and Reset race fix), Copilot merge from another chat, optional 9D, Sunday final audit 11B. Deadline Monday 2026-12-28; freeze Saturday 2026-12-26. |
 | Hard deadline | **Mon 2026-12-28** (extended; supersedes D-83 dates) |
 
 **Status labels used everywhere:** `CONFIRMED` (user said yes) · `RECOMMENDED-PENDING` (my proposal, not yet approved) · `FUTURE` (deliberately later) · `UNRESOLVED` (needs an answer).
@@ -253,6 +253,12 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | D-129 | Reset also deletes user-created structure (clients, projects, categories, modules, memberships, tasks and the like not in the seed bundle) while keeping KB structure, users, allow-list, invitations and audit log. | RECOMMENDED-PENDING |
 | D-130 | Files (9C): private bucket, signed upload and download URLs, SVG rejected, magic-byte sniffing, Figma embeds allowed through CSP `frame-src`, environment URLs as new-tab link cards only, TipTap editor with Markdown round trip and a Markdown fallback; Reset removes user uploads. | RECOMMENDED-PENDING |
 | D-131 | Realtime (9E): Broadcast signals only on private per-user channels with one `realtime.messages` receive policy; 15-second polling stays as fallback. Templates screen S26 covers structure templates, document templates and exit-criteria defaults. | RECOMMENDED-PENDING |
+| D-132 | `audit_log.project_id` has no foreign key (immutable historical UUID) so Reset can delete user-created projects; audit names are resolved by batched lookup; `GET /admin/people` added for the PM picker. | CONFIRMED |
+| D-133 | Step 9B approved: structure CRUD (clients, projects, categories, modules, order, archive, move, dependencies) and phase-tab CRUD (tasks, criteria, requirements, milestones) on the 7A write pattern; Reset (D-129) removes user-created structure, 92 of 92. D-129 is CONFIRMED. | CONFIRMED |
+| D-134 | Step 9C approved: private `project-files` bucket via migration, signed upload and download URLs, streaming SHA-256 and magic-byte check, shared invalidation module, TipTap v2 with Markdown round trip and fallback, pdfjs and mammoth viewers, Figma embeds, environment link cards only, Reset removes uploads. D-130 is CONFIRMED. | CONFIRMED |
+| D-135 | Step 9E approved: Realtime Broadcast signals on private per-user channels with one `realtime.messages` receive policy, a single fail-closed post-commit notifier, 15-second polling kept as fallback; Templates screen S26 with system templates seeded and kept by Reset. D-131 is CONFIRMED. | CONFIRMED |
+| D-136 | Structure templates copy once (batched) into new projects and never stay linked; exit-criteria defaults apply only to phases created afterwards. | CONFIRMED |
+| D-137 | Step 9F added: member role change and soft removal (last PM protected) and a fix for the Reset versus background-evaluation race. Document generation (9D) waits for the Copilot branch to merge and reuses its Groq provider. | CONFIRMED |
 
 ---
 
@@ -281,9 +287,11 @@ All dated 2026-12-02 unless noted. Add new entries at the bottom; never edit old
 | `HELIUM_STEP_10C_HOSTED_SMOKE.md` | **Done (D-121)** |
 | `HELIUM_STEP_09A_INVITATIONS.md` | **Done (D-125)** |
 | `HELIUM_STEP_08_COPILOT.md` | **Reference only (built in another chat, D-128)** |
-| `HELIUM_STEP_09B_ORG_CRUD.md` | **Written, awaiting use** |
-| `HELIUM_STEP_09C_FILES_EDITOR.md` | **Written, awaiting use** |
-| `HELIUM_STEP_09E_REALTIME_TEMPLATES.md` | **Written, awaiting use** |
+| `HELIUM_STEP_09B_ORG_CRUD.md` | **Done (D-133)** |
+| `HELIUM_STEP_09C_FILES_EDITOR.md` | **Done (D-134)** |
+| `HELIUM_STEP_09E_REALTIME_TEMPLATES.md` | **Done (D-135)** |
+| `HELIUM_STEP_09F_MEMBERS_RESET_RACE.md` | **Written, awaiting use** |
+| `HELIUM_STEP_11B_FINAL_AUDIT.md` | **Written, run Sunday** |
 | `HELIUM_STEP_07C_NOTIFY_SEARCH_AUDIT.md` | **Written, awaiting use (after 7B)** |
 | `NEXT_STEPS.md` (what to do next, remaining steps, questions; replaced after every update) | **Written** |
 | `HELIUM_STEP_06_SCREENS.md` (parts 6A, 6B, 6C and deploy checkpoint) | **Written, awaiting use (after 5B)** |
@@ -317,7 +325,7 @@ For each major feature the architecture covers: purpose, users, UI location, int
 | Area | Status |
 |---|---|
 | Requirements clarification | **Completed** |
-| PROJECT_CONTEXT.md | **Completed** v2.7 |
+| PROJECT_CONTEXT.md | **Completed** v2.8 |
 | Architecture package (ARCHITECTURE, DATA_MODEL, UI_SPEC, DECISIONS, OPEN_QUESTIONS, MOCK_DATA_SPEC, diagrams) | **Approved (D-54)** |
 | Tech stack | Supabase + Node confirmed; rest RECOMMENDED-PENDING (D-38, U-04) |
 | Role and permission matrix | **Confirmed** (D-34) |
@@ -459,3 +467,4 @@ decisions; add new entries that supersede them).
 | 2026-12-22 | v2.5 | Added D-120 to D-124 (10B and 10C approved, hosted rollout, step 9A scope); added 9A prompt. |
 | 2026-12-23 | v2.6 | Added D-125 to D-127 (9A approved, deadline extended to 2026-12-28, extras order); added step 8 prompt. |
 | 2026-12-23 | v2.7 | Added D-128 to D-131; added 9B, 9C, 9E prompts; Copilot moved to another chat. |
+| 2026-12-24 | v2.8 | Added D-132 to D-137 (9B, 9C, 9E approved; 9F added); added 9F and 11B prompts. |

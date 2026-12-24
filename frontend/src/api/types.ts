@@ -209,3 +209,11 @@ export type ExitCriteriaPhaseGroupDto = ExitCriteriaDefaultsResponse['phases'][n
 export type ExitCriteriaDefaultItemDto = ExitCriteriaPhaseGroupDto['items'][number];
 export type UpsertExitCriteriaDefaultsRequest = PutJsonBody<'/api/v1/templates/exit-criteria'>;
 export type UpsertExitCriteriaDefaultsResponse = Put200<'/api/v1/templates/exit-criteria'>;
+
+// Step 9F: Member management (S25)
+export type MemberItemDto = ProjectMembersResponse['items'][number];
+export type UpdateMemberRequest = PatchJsonBody<'/api/v1/projects/{id}/members/{memberId}'>;
+export type UpdateMemberResponse = Patch200<'/api/v1/projects/{id}/members/{memberId}'>;
+export type RemoveMemberResponse = Delete200<'/api/v1/projects/{id}/members/{memberId}'>;
+export type ReactivateMemberRequest = PostJsonBody<'/api/v1/projects/{id}/members/{memberId}/reactivate'>;
+export type ReactivateMemberResponse = Post200<'/api/v1/projects/{id}/members/{memberId}/reactivate'>;

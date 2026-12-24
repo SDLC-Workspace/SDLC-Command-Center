@@ -15,6 +15,8 @@ import { InvitationsService } from './modules/invitations/service.js';
 import { registerFilesRoutes } from './modules/files/routes.js';
 import { FilesService } from './modules/files/service.js';
 import { createSupabaseStorageAdapter, type StorageProvider } from './modules/files/storage.js';
+import { registerMembersRoutes } from './modules/members/routes.js';
+import { MembersService } from './modules/members/service.js';
 import { registerOrgStructureRoutes } from './modules/org-structure/routes.js';
 import { OrgStructureService } from './modules/org-structure/service.js';
 import { registerPhaseCrudRoutes } from './modules/phase-crud/routes.js';
@@ -105,6 +107,7 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
   const org = new OrgStructureService(prisma);
   const phaseCrud = new PhaseCrudService(prisma);
   const templates = new TemplatesService(prisma);
+  const members = new MembersService(prisma);
   const storage = deps.storage ?? createSupabaseStorageAdapter({
     supabaseUrl: env.SUPABASE_URL,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -350,6 +353,12 @@ export async function buildApp(deps: BuildAppDeps = {}): Promise<FastifyInstance
 
   await registerTemplatesRoutes(app, {
     templates,
+    authenticate,
+    writeRateLimitMax: deps.writeRateLimitMax,
+  });
+
+  await registerMembersRoutes(app, {
+    members,
     authenticate,
     writeRateLimitMax: deps.writeRateLimitMax,
   });

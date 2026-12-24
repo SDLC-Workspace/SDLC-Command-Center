@@ -119,6 +119,11 @@ import type {
   UpdateDocumentTemplateRequest,
   UpsertExitCriteriaDefaultsRequest,
   UpsertExitCriteriaDefaultsResponse,
+  ReactivateMemberRequest,
+  ReactivateMemberResponse,
+  RemoveMemberResponse,
+  UpdateMemberRequest,
+  UpdateMemberResponse,
 } from './types';
 
 const POLL_MS = 15_000;
@@ -339,13 +344,15 @@ export function useProjectBudgetQuery(projectId: string | undefined, enabled = t
   });
 }
 
-export function useProjectMembersQuery(projectId: string | undefined, enabled = true) {
+export function useProjectMembersQuery(projectId: string | undefined, enabled = true, includeRemoved = false) {
   const { token, scopeKey } = useToken();
+  const qs = includeRemoved ? '?includeRemoved=true' : '';
   return useQuery<ProjectMembersResponse, ApiError>({
-    queryKey: ['project-members', scopeKey, projectId],
+    queryKey: ['project-members', scopeKey, projectId, includeRemoved ? 'all' : 'active'],
     enabled: Boolean(token && projectId && enabled),
     placeholderData: keepPreviousData,
-    queryFn: () => apiFetch<ProjectMembersResponse>(`/projects/${encodeURIComponent(projectId!)}/members`, { token }),
+    queryFn: () =>
+      apiFetch<ProjectMembersResponse>(`/projects/${encodeURIComponent(projectId!)}/members${qs}`, { token }),
   });
 }
 
@@ -1488,6 +1495,56 @@ export function useUpsertExitCriteriaDefaultsMutation() {
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['templates-exit-criteria'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+// ---------- Step 9F: Member management (S25) ----------
+
+export function useUpdateMemberMutation(projectId: string | undefined) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<UpdateMemberResponse, ApiError, { memberId: string; body: UpdateMemberRequest }>({
+    mutationFn: ({ memberId, body }) =>
+      apiFetch<UpdateMemberResponse>(
+        `/projects/${encodeURIComponent(projectId!)}/members/${encodeURIComponent(memberId)}`,
+        { method: 'PATCH', token, body }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-members'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useRemoveMemberMutation(projectId: string | undefined) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<RemoveMemberResponse, ApiError, { memberId: string; version: number }>({
+    mutationFn: ({ memberId, version }) =>
+      apiFetch<RemoveMemberResponse>(
+        `/projects/${encodeURIComponent(projectId!)}/members/${encodeURIComponent(memberId)}?version=${version}`,
+        { method: 'DELETE', token }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-members'] });
+      void qc.invalidateQueries({ queryKey: ['audit'] });
+    },
+  });
+}
+
+export function useReactivateMemberMutation(projectId: string | undefined) {
+  const { token } = useToken();
+  const qc = useQueryClient();
+  return useMutation<ReactivateMemberResponse, ApiError, { memberId: string; body: ReactivateMemberRequest }>({
+    mutationFn: ({ memberId, body }) =>
+      apiFetch<ReactivateMemberResponse>(
+        `/projects/${encodeURIComponent(projectId!)}/members/${encodeURIComponent(memberId)}/reactivate`,
+        { method: 'POST', token, body }
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['project-members'] });
       void qc.invalidateQueries({ queryKey: ['audit'] });
     },
   });

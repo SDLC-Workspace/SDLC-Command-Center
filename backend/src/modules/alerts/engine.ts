@@ -390,12 +390,36 @@ export interface EvaluateProjectResult {
   message?: string;
 }
 
-const ADVISORY_LOCK_KEY = 720_702;
+export const ALERT_EVAL_LOCK_KEY = 720_702;
+
+// Step 9F Part 2: In-process Reset hold blocks new alert evaluations while Reset runs and for 10s afterwards.
+let resetHoldActive = false;
+let resetHoldUntilMs = 0;
+
+export function beginResetEvaluationHold(): void {
+  resetHoldActive = true;
+}
+
+export function endResetEvaluationHold(cooldownMs = 10_000): void {
+  resetHoldActive = false;
+  resetHoldUntilMs = Date.now() + cooldownMs;
+}
+
+/** Test-only helper to clear cooldown between isolated test cases. */
+export function resetEvaluationHoldStateForTest(): void {
+  resetHoldActive = false;
+  resetHoldUntilMs = 0;
+}
+
+export function isEvaluationHeld(): boolean {
+  return resetHoldActive || Date.now() < resetHoldUntilMs;
+}
 
 /**
  * Evaluates enabled alert rules for a project against live DB state.
- * Guarded by a Postgres session advisory lock pinned inside a single transaction
- * (safe with Supabase PgBouncer Session pooler) so background and manual calls never race.
+ * Guarded by both the in-process Reset hold and a Postgres session advisory lock
+ * pinned inside a single transaction (safe with Supabase PgBouncer Session pooler)
+ * so background calls, manual calls, and Reset never race.
  * Preserves existing acknowledged/snoozed states, never duplicates fingerprints,
  * reopens expired snoozes, and auto-resolves only after 2 consecutive clear evaluations.
  */
@@ -403,10 +427,24 @@ export async function evaluateProjectAlerts(
   prisma: PrismaClient,
   projectId: string
 ): Promise<EvaluateProjectResult> {
+  if (isEvaluationHeld()) {
+    return {
+      projectId,
+      demoDate: '',
+      created: 0,
+      reopened: 0,
+      autoResolved: 0,
+      evaluatedRuleKeys: [],
+      candidatesFound: 0,
+      skipped: true,
+      message: 'Evaluation paused during demo data reset.',
+    };
+  }
+
   return prisma.$transaction(
     async (tx) => {
       const lockRows = await tx.$queryRaw<Array<{ locked: boolean }>>`
-        SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY}) AS locked
+        SELECT pg_try_advisory_lock(${ALERT_EVAL_LOCK_KEY}) AS locked
       `;
       if (!lockRows[0]?.locked) {
         return {
@@ -757,7 +795,7 @@ export async function evaluateProjectAlerts(
         await tx.$executeRaw`ROLLBACK TO SAVEPOINT alert_eval_sp`.catch(() => {});
         throw err;
       } finally {
-        await tx.$queryRaw`SELECT pg_advisory_unlock(${ADVISORY_LOCK_KEY})`.catch(() => {
+        await tx.$queryRaw`SELECT pg_advisory_unlock(${ALERT_EVAL_LOCK_KEY})`.catch(() => {
           // ignore unlock error on closed connection
         });
       }

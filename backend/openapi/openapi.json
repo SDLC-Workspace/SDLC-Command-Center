@@ -2300,6 +2300,18 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "in": "query",
+            "name": "includeRemoved",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1
             },
             "in": "path",
@@ -2364,6 +2376,34 @@
                           },
                           "moduleRestricted": {
                             "type": "boolean"
+                          },
+                          "allowedModuleIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "default": []
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "removed"
+                            ],
+                            "default": "active"
+                          },
+                          "removedAt": {
+                            "type": "string",
+                            "nullable": true,
+                            "default": null
+                          },
+                          "isFormerMember": {
+                            "type": "boolean",
+                            "default": false
+                          },
+                          "version": {
+                            "type": "integer",
+                            "default": 1
                           }
                         },
                         "required": [
@@ -18746,6 +18786,527 @@
                     "effectiveSource",
                     "itemCount",
                     "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/members/{memberId}": {
+      "patch": {
+        "summary": "Change member role or module access restrictions (Admin or PM; self/last-PM protected)",
+        "tags": [
+          "Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "project_manager",
+                      "developer",
+                      "tester",
+                      "designer",
+                      "client_approver",
+                      "client_viewer"
+                    ]
+                  },
+                  "moduleRestricted": {
+                    "type": "boolean"
+                  },
+                  "moduleIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 100
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "memberId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "personId": {
+                      "type": "string"
+                    },
+                    "personCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "project_manager",
+                        "developer",
+                        "tester",
+                        "designer",
+                        "client_approver",
+                        "client_viewer"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "removed"
+                      ]
+                    },
+                    "removedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleRestricted": {
+                      "type": "boolean"
+                    },
+                    "allowedModuleIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "isFormerMember": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "personId",
+                    "personCode",
+                    "name",
+                    "email",
+                    "role",
+                    "status",
+                    "removedAt",
+                    "moduleRestricted",
+                    "allowedModuleIds",
+                    "isFormerMember",
+                    "version"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Soft-remove a project member (keeps history/allow-list; lists open tasks & pending approvals)",
+        "tags": [
+          "Members"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": true,
+              "minimum": 0
+            },
+            "in": "query",
+            "name": "version",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "memberId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "member": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "projectCode": {
+                          "type": "string"
+                        },
+                        "personId": {
+                          "type": "string"
+                        },
+                        "personCode": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "project_manager",
+                            "developer",
+                            "tester",
+                            "designer",
+                            "client_approver",
+                            "client_viewer"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "removed"
+                          ]
+                        },
+                        "removedAt": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "moduleRestricted": {
+                          "type": "boolean"
+                        },
+                        "allowedModuleIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "isFormerMember": {
+                          "type": "boolean"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "projectId",
+                        "projectCode",
+                        "personId",
+                        "personCode",
+                        "name",
+                        "email",
+                        "role",
+                        "status",
+                        "removedAt",
+                        "moduleRestricted",
+                        "allowedModuleIds",
+                        "isFormerMember",
+                        "version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "openTasks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string"
+                          },
+                          "moduleCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "phase": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "title",
+                          "status",
+                          "moduleCode",
+                          "phase"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "pendingApprovals": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "phaseCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "moduleCode": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "approvalTypeLabel": {
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "code",
+                          "phaseCode",
+                          "moduleCode",
+                          "approvalTypeLabel"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "member",
+                    "openTasks",
+                    "pendingApprovals"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{id}/members/{memberId}/reactivate": {
+      "post": {
+        "summary": "Reactivate a former project member (Admin or PM)",
+        "tags": [
+          "Members"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "project_manager",
+                      "developer",
+                      "tester",
+                      "designer",
+                      "client_approver",
+                      "client_viewer"
+                    ]
+                  },
+                  "version": {
+                    "type": "integer",
+                    "exclusiveMinimum": true,
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "version"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": true
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "in": "path",
+            "name": "memberId",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "projectId": {
+                      "type": "string"
+                    },
+                    "projectCode": {
+                      "type": "string"
+                    },
+                    "personId": {
+                      "type": "string"
+                    },
+                    "personCode": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "project_manager",
+                        "developer",
+                        "tester",
+                        "designer",
+                        "client_approver",
+                        "client_viewer"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "active",
+                        "removed"
+                      ]
+                    },
+                    "removedAt": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "moduleRestricted": {
+                      "type": "boolean"
+                    },
+                    "allowedModuleIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "isFormerMember": {
+                      "type": "boolean"
+                    },
+                    "version": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "projectId",
+                    "projectCode",
+                    "personId",
+                    "personCode",
+                    "name",
+                    "email",
+                    "role",
+                    "status",
+                    "removedAt",
+                    "moduleRestricted",
+                    "allowedModuleIds",
+                    "isFormerMember",
+                    "version"
                   ],
                   "additionalProperties": false
                 }

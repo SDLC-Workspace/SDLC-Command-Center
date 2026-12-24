@@ -381,14 +381,18 @@ async function resolveSignalForRoute(
     };
   }
 
-  // Invitations (team-only)
-  if (route.includes('/invitations')) {
+  // Invitations & member management (team-only)
+  if (
+    route.includes('/invitations') ||
+    route === '/api/v1/projects/:id/members/:memberId' ||
+    route === '/api/v1/projects/:id/members/:memberId/reactivate'
+  ) {
     const projectId = await resolveProjectUuid(prisma, meta.projectId ?? params.id);
     return {
       type: 'member.updated',
       projectId,
-      targetType: 'invitation',
-      targetId: meta.id ?? params.id ?? null,
+      targetType: route.includes('/invitations') ? 'invitation' : 'project_member',
+      targetId: meta.id ?? params.memberId ?? params.id ?? null,
       visibility: 'internal',
       teamOnly: true,
     };

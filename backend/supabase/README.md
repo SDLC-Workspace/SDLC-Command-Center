@@ -24,6 +24,7 @@ Authoritative source of truth for the PostgreSQL 17 schema on Supabase project `
 | `20261223193000_audit_log_project_id_fk_step9b.sql` | *(Step 9B-1, applied via file)* | Drops `audit_log_project_id_fkey` so Reset Demo Data (`D-129`) can delete user-created projects while keeping `public.audit_log` strictly append-only (`project_id` retained as immutable historical UUID). |
 | `20261223230000_storage_bucket_step9c.sql` | *(Step 9C, applied via file)* | Creates private Supabase Storage bucket `project-files` (`public = false`, `25 MB` limit, allowed MIMEs PNG/JPEG/WebP/PDF/DOCX/Markdown/ZIP, **SVG excluded**), zero public policies. |
 | `20261224001500_realtime_messages_step9e.sql` | *(Step 9E, applied via file)* | Adds the **one** RLS policy in the entire database (`authenticated_receive_own_user_channel` on `realtime.messages`): `SELECT` only, `extension = 'broadcast'`, topic strictly `user:{auth.uid()}`. Zero `INSERT` policy — clients send nothing. |
+| `20261224110000_project_members_version_step9f.sql` | *(Step 9F, applied via file)* | Adds `version integer NOT NULL DEFAULT 1` and `trg_project_members_bump_version` on `public.project_members` for optimistic concurrency on role changes, removal, and reactivation. |
 
 ## How to rebuild an empty Supabase project from this repo
 1. Create a blank Supabase Postgres 17 project (or local Postgres 17 database).

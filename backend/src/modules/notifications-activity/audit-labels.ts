@@ -76,6 +76,9 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   'template.document_clone': 'Cloned document template',
   'template.document_update': 'Updated document template',
   'template.criteria_update': 'Updated exit criteria defaults',
+  'member.update': 'Updated project member',
+  'member.remove': 'Removed project member',
+  'member.reactivate': 'Reactivated project member',
   'demo.reset': 'Reset demo data',
 };
 

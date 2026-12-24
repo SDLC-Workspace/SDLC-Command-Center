@@ -895,7 +895,9 @@ export interface paths {
         /** Project members directory (internal team only) */
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeRemoved?: "true" | "false";
+                };
                 header?: never;
                 path: {
                     id: string;
@@ -924,6 +926,19 @@ export interface paths {
                                 /** @enum {string} */
                                 role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
                                 moduleRestricted: boolean;
+                                /** @default [] */
+                                allowedModuleIds: string[];
+                                /**
+                                 * @default active
+                                 * @enum {string}
+                                 */
+                                status: "active" | "removed";
+                                /** @default null */
+                                removedAt: string | null;
+                                /** @default false */
+                                isFormerMember: boolean;
+                                /** @default 1 */
+                                version: number;
                             }[];
                         };
                     };
@@ -7425,6 +7440,195 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-remove a project member (keeps history/allow-list; lists open tasks & pending approvals) */
+        delete: {
+            parameters: {
+                query: {
+                    version: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                    memberId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            member: {
+                                id: string;
+                                projectId: string;
+                                projectCode: string;
+                                personId: string;
+                                personCode: string | null;
+                                name: string;
+                                email: string;
+                                /** @enum {string} */
+                                role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                                /** @enum {string} */
+                                status: "active" | "removed";
+                                removedAt: string | null;
+                                moduleRestricted: boolean;
+                                allowedModuleIds: string[];
+                                isFormerMember: boolean;
+                                version: number;
+                            };
+                            openTasks: {
+                                id: string;
+                                code: string | null;
+                                title: string;
+                                status: string;
+                                moduleCode: string | null;
+                                phase: string | null;
+                            }[];
+                            pendingApprovals: {
+                                id: string;
+                                code: string | null;
+                                phaseCode: string | null;
+                                moduleCode: string | null;
+                                approvalTypeLabel: string | null;
+                            }[];
+                        };
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /** Change member role or module access restrictions (Admin or PM; self/last-PM protected) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    memberId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role?: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                        moduleRestricted?: boolean;
+                        moduleIds?: string[];
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            personId: string;
+                            personCode: string | null;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                            /** @enum {string} */
+                            status: "active" | "removed";
+                            removedAt: string | null;
+                            moduleRestricted: boolean;
+                            allowedModuleIds: string[];
+                            isFormerMember: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/members/{memberId}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a former project member (Admin or PM) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    memberId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role?: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                        version: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            projectId: string;
+                            projectCode: string;
+                            personId: string;
+                            personCode: string | null;
+                            name: string;
+                            email: string;
+                            /** @enum {string} */
+                            role: "project_manager" | "developer" | "tester" | "designer" | "client_approver" | "client_viewer";
+                            /** @enum {string} */
+                            status: "active" | "removed";
+                            removedAt: string | null;
+                            moduleRestricted: boolean;
+                            allowedModuleIds: string[];
+                            isFormerMember: boolean;
+                            version: number;
+                        };
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;

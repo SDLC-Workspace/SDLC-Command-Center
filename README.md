@@ -27,20 +27,27 @@ Demo dataset: **PepsiCo × IBM Corporate Website Development (`PR-001`)** with a
 
 ```text
 backend/
-  openapi/openapi.json        Generated OpenAPI 3.1 spec (65 paths)
+  openapi/openapi.json        Generated OpenAPI 3.1 spec (102 paths)
   prisma/schema.prisma        Prisma schema matching applied SQL migrations
   seed/                       KB parser, deterministic bundle loader, allow-list scripts
   src/
     __tests__/                Unit & live DB rolled-back transaction tests (Vitest)
     modules/
-      alerts/                 Deterministic rules engine + 15-min advisory-locked timer
+      alerts/                 Deterministic rules engine + advisory-locked timer (Reset-safe)
+      files/                  Private Storage uploads, signed URLs, magic-byte sniff, Figma/envs
       identity/               /me, persona switcher, allow-list
       identity-access/        RBAC policy matrix & visibility scope
+      invitations/            One-time copyable link invitations + isolated adminAuth
+      members/                Member role changes, module access, soft removal, reactivation
       notifications-activity/ Central notify(), Postgres FTS search, audit log, profile
-      reads/                  30 typed read endpoints + rollup repository
+      org-structure/          Clients, projects, categories, modules, ordering, dependencies
+      phase-crud/             Tasks, exit criteria, requirements, milestones CRUD
+      reads/                  Typed read endpoints + rollup repository
+      realtime/               Private Broadcast signal adapter & fail-closed route notifier
       seed/                   Shared chunking & 92-check reconciliation helper
+      templates/              Structure templates, document templates, exit-criteria defaults
       writes/                 Tasks, criteria, comments, transitions, approvals, reset
-  supabase/migrations/        14 numbered forward-only SQL migrations
+  supabase/migrations/        19 numbered forward-only SQL migrations
 frontend/
   src/
     api/                      Generated schema.d.ts, derived types.ts, TanStack Query hooks
@@ -75,7 +82,7 @@ Copy each `.env.example` to `.env` (never commit `.env` files):
 - `PORT` (`4000`), `NODE_ENV` (`development` | `production`)
 - `FRONTEND_ORIGINS` (comma-separated exact origins, no wildcard `*`)
 - `DATABASE_URL` (Supabase Session pooler; append `?connection_limit=5&pool_timeout=30` on hosted free tier)
-- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` *(seed/provision only — not needed on Render runtime)*, `SUPABASE_STORAGE_BUCKET`
+- `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` *(isolated server-side adapters only: invitations `adminAuth`, Storage `files/storage`, and Realtime `realtime/broadcaster`)*, `SUPABASE_STORAGE_BUCKET` (`project-files`)
 - `GROQ_API_KEY`, `GROQ_MODEL` *(reserved for AI Copilot/drafting — currently parked)*
 - `DEFAULT_DEMO_DATE` (`2026-12-11`)
 
@@ -133,9 +140,11 @@ See [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md):
 
 ---
 
-## Known Limits & Parked Extras
+## Known Limits & Upcoming Steps
 
-- **Parked (deferred post-demo):** Render + Vercel live deployment (`6D-2` / Step 10 Part C), Google OAuth toggle in Supabase Dashboard, Step 8 (AI Copilot / Groq), Step 9A (invitations / `S02`), Step 9B (rich TipTap editor / `S24` document generation / `S26` templates), Step 9C (`S18` image/text diff viewer).
-- **KB honest empty tabs:** Design gallery, Implementation items, Test runs history, and Environments render explicit empty states (`no_data`) because the KB source documents do not contain structured rows for those tabs.
+- **Live & verified in repo:** Invitations (`S25`/`S02`), Organisation & Phase-tab CRUD (`9B`), Private Storage uploads/previews/compare/TipTap editor (`9C`), Private Realtime Broadcast signals + Templates (`S26`/`9E`), Member role change/soft removal + Reset race fix (`9F`).
+- **Pending / separate branch:** AI Copilot / Groq (`step-8`, separate branch) and optional Document Generation (`9D`, waits for Copilot Groq adapter).
+- **KB honest empty tabs:** Design gallery, Implementation items, Test runs history, and Environments render explicit empty states (`no_data`) when no rows exist.
 - **Demo clock:** Fixed at `2026-12-11` (`public.app_demo_date()`); real UTC `now()` is used for timestamps (`created_at`, `read_at`, `audit_log`).
+- **Pooler note:** Run full backend Vitest suite serially (`npx vitest run --fileParallelism=false` from `backend/`) to stay under Supabase Session pooler `pool_size = 15`.
 

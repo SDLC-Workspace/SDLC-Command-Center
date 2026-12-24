@@ -226,6 +226,7 @@ model ProjectMember {
   removedAt        DateTime? @map("removed_at") @db.Timestamptz
   createdAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("created_at") @db.Timestamptz
   updatedAt        DateTime  @default(dbgenerated("timezone('utc', now())")) @map("updated_at") @db.Timestamptz
+  version          Int       @default(1)
 
   project      Project              @relation(fields: [projectId], references: [id], onDelete: Restrict)
   person       Person               @relation("MemberPerson", fields: [personId], references: [id], onDelete: Restrict)

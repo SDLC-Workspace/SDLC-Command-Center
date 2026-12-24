@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Check, CircleCheck, Clock, Copy, OctagonAlert, Plus, TriangleAlert } from 'lucide-react';
+import * as PopoverPrimitive from '@radix-ui/react-popover';
+import { Check, CircleCheck, Clock, Copy, MoreHorizontal, OctagonAlert, Plus, TriangleAlert } from 'lucide-react';
 import {
   useCreateInvitationMutation,
   useProjectInvitationsQuery,
@@ -9,10 +10,17 @@ import {
   useResendInvitationMutation,
   useRevokeInvitationMutation,
 } from '../api/queries';
-import type { InvitationItemDto } from '../api/types';
+import type { InvitationItemDto, MemberItemDto, RemoveMemberResponse } from '../api/types';
 import { useAuth } from '../auth/AuthProvider';
 import { Banner } from '../components/shell/Banner';
 import { WorkspaceLayout } from '../components/shell/WorkspaceLayout';
+import {
+  ChangeMemberRoleDialog,
+  ReactivateMemberDialog,
+  RemovalEffectsDialog,
+  RemoveMemberDialog,
+  RestrictModulesDialog,
+} from '../components/structure/MemberDialogs';
 import {
   Button,
   CheckboxField,
@@ -108,11 +116,20 @@ export function MembersPage() {
       Boolean(me?.memberships.some((m) => m.projectCode === projectId && m.role === 'project_manager')));
 
   const structQuery = useProjectStructureQuery(projectId);
-  const query = useProjectMembersQuery(projectId, true);
+  const query = useProjectMembersQuery(projectId, true, canManageInvites);
   const invitationsQuery = useProjectInvitationsQuery(projectId, canManageInvites);
   const createInviteMut = useCreateInvitationMutation(projectId);
   const resendInviteMut = useResendInvitationMutation();
   const revokeInviteMut = useRevokeInvitationMutation();
+
+  // Member filter & row action state (Step 9F)
+  const [memberFilter, setMemberFilter] = useState<'active' | 'former'>('active');
+  const [openRowMenuId, setOpenRowMenuId] = useState<string | null>(null);
+  const [roleTarget, setRoleTarget] = useState<MemberItemDto | null>(null);
+  const [modsTarget, setModsTarget] = useState<MemberItemDto | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<MemberItemDto | null>(null);
+  const [reactivateTarget, setReactivateTarget] = useState<MemberItemDto | null>(null);
+  const [removalEffects, setRemovalEffects] = useState<RemoveMemberResponse | null>(null);
 
   // Invite dialog state (S25 Invite member, 167:3037)
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -248,7 +265,50 @@ export function MembersPage() {
           <Skeleton className="h-[48px] w-[240px]" />
           <SkeletonCard rows={6} />
         </div>
-      </WorkspaceLayout>
+        <ChangeMemberRoleDialog
+        open={Boolean(roleTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRoleTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={roleTarget}
+      />
+
+      <RestrictModulesDialog
+        open={Boolean(modsTarget)}
+        onOpenChange={(open) => {
+          if (!open) setModsTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={modsTarget}
+        modules={projectModules}
+      />
+
+      <RemoveMemberDialog
+        open={Boolean(removeTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={removeTarget}
+        onRemovedWithEffects={(res) => setRemovalEffects(res)}
+      />
+
+      <RemovalEffectsDialog
+        result={removalEffects}
+        projectId={projectId ?? ''}
+        onClose={() => setRemovalEffects(null)}
+      />
+
+      <ReactivateMemberDialog
+        open={Boolean(reactivateTarget)}
+        onOpenChange={(open) => {
+          if (!open) setReactivateTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={reactivateTarget}
+      />
+    </WorkspaceLayout>
     );
   }
 
@@ -261,55 +321,220 @@ export function MembersPage() {
         ) : (
           <ErrorState requestId={query.error.requestId} onRetry={() => void query.refetch()} />
         )}
-      </WorkspaceLayout>
+        <ChangeMemberRoleDialog
+        open={Boolean(roleTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRoleTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={roleTarget}
+      />
+
+      <RestrictModulesDialog
+        open={Boolean(modsTarget)}
+        onOpenChange={(open) => {
+          if (!open) setModsTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={modsTarget}
+        modules={projectModules}
+      />
+
+      <RemoveMemberDialog
+        open={Boolean(removeTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={removeTarget}
+        onRemovedWithEffects={(res) => setRemovalEffects(res)}
+      />
+
+      <RemovalEffectsDialog
+        result={removalEffects}
+        projectId={projectId ?? ''}
+        onClose={() => setRemovalEffects(null)}
+      />
+
+      <ReactivateMemberDialog
+        open={Boolean(reactivateTarget)}
+        onOpenChange={(open) => {
+          if (!open) setReactivateTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={reactivateTarget}
+      />
+    </WorkspaceLayout>
     );
   }
 
-  const items = query.data?.items ?? [];
+  const allMembers = query.data?.items ?? [];
+  const activeMembers = allMembers.filter((m) => m.status !== 'removed');
+  const formerMembers = allMembers.filter((m) => m.status === 'removed');
+  const visibleMembers = memberFilter === 'former' ? formerMembers : activeMembers;
   const invitations = invitationsQuery.data?.items ?? [];
   const pendingCount = invitations.filter((i) => i.status === 'pending').length;
+
+  const isSelfMember = (m: MemberItemDto) =>
+    Boolean(me?.persona?.code && m.personCode && me.persona.code === m.personCode) ||
+    Boolean(me?.user.email && m.email.toLowerCase() === me.user.email.toLowerCase());
 
   const tabs = [
     {
       value: 'members',
       label: 'Members',
-      count: items.length,
+      count: activeMembers.length,
       content: (
-        <SurfaceCard padding="md">
-          <TableShell caption="Project members">
-            <thead>
-              <TableHeadRow>
-                <TableHeaderCell>Name</TableHeaderCell>
-                <TableHeaderCell>Email</TableHeaderCell>
-                <TableHeaderCell>Role</TableHeaderCell>
-                <TableHeaderCell>Module access</TableHeaderCell>
-                <TableHeaderCell>Status</TableHeaderCell>
-              </TableHeadRow>
-            </thead>
-            <tbody>
-              {items.map((m) => (
-                <TableBodyRow key={m.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-[var(--space-8)] whitespace-nowrap">
-                      <UserAvatar name={m.name} size={32} />
-                      <span className="font-medium text-ink">{m.name}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-secondary">{m.email}</TableCell>
-                  <TableCell>
-                    <RoleChip role={m.role} />
-                  </TableCell>
-                  <TableCell className="text-secondary">
-                    {m.moduleRestricted ? 'Restricted' : 'All modules'}
-                  </TableCell>
-                  <TableCell>
-                    <NeutralChip label="Active" />
-                  </TableCell>
-                </TableBodyRow>
-              ))}
-            </tbody>
-          </TableShell>
-        </SurfaceCard>
+        <div className="flex flex-col gap-[var(--space-16)]">
+          {canManageInvites && (
+            <div className="flex items-center gap-[var(--space-8)]" role="group" aria-label="Member status filter">
+              <Button
+                variant={memberFilter === 'active' ? 'primary' : 'secondary'}
+                size="s"
+                onClick={() => setMemberFilter('active')}
+              >
+                Active ({activeMembers.length})
+              </Button>
+              <Button
+                variant={memberFilter === 'former' ? 'primary' : 'secondary'}
+                size="s"
+                onClick={() => setMemberFilter('former')}
+              >
+                Former members ({formerMembers.length})
+              </Button>
+            </div>
+          )}
+
+          {visibleMembers.length === 0 ? (
+            <EmptyState
+              title={memberFilter === 'former' ? 'No former members.' : 'No active members.'}
+              description={
+                memberFilter === 'former'
+                  ? 'Removed members keep their history here and can be reactivated anytime.'
+                  : 'Invite a teammate or client to give them project access.'
+              }
+            />
+          ) : (
+            <SurfaceCard padding="md">
+              <TableShell caption={memberFilter === 'former' ? 'Former project members' : 'Project members'}>
+                <thead>
+                  <TableHeadRow>
+                    <TableHeaderCell>Name</TableHeaderCell>
+                    <TableHeaderCell>Email</TableHeaderCell>
+                    <TableHeaderCell>Role</TableHeaderCell>
+                    <TableHeaderCell>Module access</TableHeaderCell>
+                    <TableHeaderCell>Status</TableHeaderCell>
+                    {canManageInvites && <TableHeaderCell>Actions</TableHeaderCell>}
+                  </TableHeadRow>
+                </thead>
+                <tbody>
+                  {visibleMembers.map((m) => {
+                    const isSelf = isSelfMember(m);
+                    return (
+                      <TableBodyRow key={m.id}>
+                        <TableCell>
+                          <div className="flex items-center gap-[var(--space-8)] whitespace-nowrap">
+                            <UserAvatar name={m.name} size={32} />
+                            <span className="font-medium text-ink">{m.name}</span>
+                            {isSelf && <NeutralChip label="You" />}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-secondary">{m.email}</TableCell>
+                        <TableCell>
+                          <RoleChip role={m.role} />
+                        </TableCell>
+                        <TableCell className="text-secondary">
+                          {m.moduleRestricted
+                            ? `Restricted (${m.allowedModuleIds.length || 0})`
+                            : 'All modules'}
+                        </TableCell>
+                        <TableCell>
+                          <NeutralChip label={m.status === 'removed' ? 'Former member' : 'Active'} />
+                        </TableCell>
+                        {canManageInvites && (
+                          <TableCell>
+                            {isSelf ? (
+                              <span className="font-ui-12 text-secondary">—</span>
+                            ) : (
+                              <PopoverPrimitive.Root
+                                open={openRowMenuId === m.id}
+                                onOpenChange={(open) => setOpenRowMenuId(open ? m.id : null)}
+                              >
+                                <PopoverPrimitive.Trigger asChild>
+                                  <button
+                                    type="button"
+                                    aria-label={`Actions for ${m.name}`}
+                                    className="flex size-[32px] items-center justify-center rounded-control text-ink transition-colors hover:bg-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink"
+                                  >
+                                    <MoreHorizontal size={16} strokeWidth={1.5} aria-hidden="true" />
+                                  </button>
+                                </PopoverPrimitive.Trigger>
+                                <PopoverPrimitive.Portal>
+                                  <PopoverPrimitive.Content
+                                    align="end"
+                                    sideOffset={4}
+                                    className="z-50 flex w-[184px] flex-col gap-[2px] rounded-card border border-solid border-border bg-page p-[var(--space-4)]"
+                                  >
+                                    {m.status === 'removed' ? (
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setOpenRowMenuId(null);
+                                          setReactivateTarget(m);
+                                        }}
+                                        className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                                      >
+                                        Reactivate
+                                      </button>
+                                    ) : (
+                                      <>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenRowMenuId(null);
+                                            setRoleTarget(m);
+                                          }}
+                                          className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                                        >
+                                          Change role
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenRowMenuId(null);
+                                            setModsTarget(m);
+                                          }}
+                                          className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-ink hover:bg-hover"
+                                        >
+                                          Restrict to modules
+                                        </button>
+                                        <div className="my-[2px] h-px w-full bg-border" />
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setOpenRowMenuId(null);
+                                            setRemoveTarget(m);
+                                          }}
+                                          className="flex h-[32px] w-full items-center rounded-control px-[var(--space-8)] text-left font-ui-14 text-danger-text hover:bg-danger-tint"
+                                        >
+                                          Remove
+                                        </button>
+                                      </>
+                                    )}
+                                  </PopoverPrimitive.Content>
+                                </PopoverPrimitive.Portal>
+                              </PopoverPrimitive.Root>
+                            )}
+                          </TableCell>
+                        )}
+                      </TableBodyRow>
+                    );
+                  })}
+                </tbody>
+              </TableShell>
+            </SurfaceCard>
+          )}
+        </div>
       ),
     },
     ...(canManageInvites
@@ -627,6 +852,49 @@ export function MembersPage() {
           You can send a new invitation later if you want to grant access again.
         </p>
       </ModalDialog>
+      <ChangeMemberRoleDialog
+        open={Boolean(roleTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRoleTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={roleTarget}
+      />
+
+      <RestrictModulesDialog
+        open={Boolean(modsTarget)}
+        onOpenChange={(open) => {
+          if (!open) setModsTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={modsTarget}
+        modules={projectModules}
+      />
+
+      <RemoveMemberDialog
+        open={Boolean(removeTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRemoveTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={removeTarget}
+        onRemovedWithEffects={(res) => setRemovalEffects(res)}
+      />
+
+      <RemovalEffectsDialog
+        result={removalEffects}
+        projectId={projectId ?? ''}
+        onClose={() => setRemovalEffects(null)}
+      />
+
+      <ReactivateMemberDialog
+        open={Boolean(reactivateTarget)}
+        onOpenChange={(open) => {
+          if (!open) setReactivateTarget(null);
+        }}
+        projectId={projectId ?? ''}
+        member={reactivateTarget}
+      />
     </WorkspaceLayout>
   );
 }
